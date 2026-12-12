@@ -1,3 +1,4 @@
+using Pharmacy.Application.Common.Models;
 using Pharmacy.Domain.Entities;
 
 namespace Pharmacy.Application.Common.Abstractions;
@@ -10,6 +11,21 @@ public sealed record ShiftTotals(
     decimal NonCashSales,
     decimal DrawerNet);
 
+/// <summary>A row of the shift history: who held the drawer, what it should have held, and to whom it went.</summary>
+public sealed record ShiftListRow(
+    int Id,
+    int OpenedBy,
+    string OpenedByName,
+    DateTime OpenedAt,
+    DateTime? ClosedAt,
+    decimal OpeningCash,
+    decimal? ExpectedCash,
+    decimal? CountedCash,
+    decimal? Difference,
+    string? HandedOverToName,
+    int SalesCount,
+    decimal SalesTotal);
+
 /// <summary>Persistence for register shifts and their cash drawer movements.</summary>
 public interface IShiftRepository
 {
@@ -18,6 +34,8 @@ public interface IShiftRepository
     Task<Shift?> GetByIdAsync(int shiftId, CancellationToken cancellationToken);
 
     Task<ShiftTotals> GetTotalsAsync(int shiftId, CancellationToken cancellationToken);
+
+    Task<PagedResult<ShiftListRow>> SearchAsync(int page, int pageSize, CancellationToken cancellationToken);
 
     void Add(Shift shift);
 

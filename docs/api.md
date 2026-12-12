@@ -45,9 +45,19 @@ Errors are RFC 7807 problem responses; a validation failure lists the fields in 
 | GET | `/api/shifts/current` | any signed-in user | the caller's open shift, `204` when there is none |
 | POST | `/api/shifts/open` | all four roles | body `{ openingCash }`; `409` when a shift is already open |
 | POST | `/api/shifts/{id}/close` | opener, Administrator or Supervisor | body `{ countedCash }`; returns expected, counted and the difference, plus the shift's sales count and totals |
+| GET | `/api/shifts?page=&pageSize=` | all four roles | shift history: who held the drawer, opening float, expected, counted, difference, who it was handed to, sales total |
+| GET | `/api/shifts/{id}/totals` | all four roles | the running totals of one shift, including the expected cash, so the counter knows what to expect before counting |
+| GET | `/api/shifts/receivers` | all four roles | the active staff a drawer can be handed to |
+| POST | `/api/shifts/{id}/handover` | opener, Administrator or Supervisor | body `{ countedCash, toUserId }`; closes this shift and opens the receiver's shift with the counted cash as its float |
 
 Expected cash is the opening float plus the drawer's cash movements: a `Sale` row is written to
 `CashDrawerTransactions` for every cash sale, and refunds, expenses and withdrawals subtract from it.
+
+A handover is one step (FR-6): the counted drawer is recorded against the shift that produced it,
+`HandedOverTo` names the receiver, and a new shift starts for that receiver with the same count as its
+opening float, so the float stays continuous and the difference stays where it happened. The drawer
+cannot be handed to the person holding it, to an inactive account, or to someone who already has a
+shift open (`409`).
 
 ## Sales
 

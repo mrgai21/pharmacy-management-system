@@ -22,6 +22,10 @@ using Pharmacy.Application.Features.Purchases.Commands.CreatePurchase;
 using Pharmacy.Application.Features.Purchases.Queries.GetPurchase;
 using Pharmacy.Application.Features.Purchases.Queries.GetPurchases;
 using Pharmacy.Application.Features.Returns.Commands.CreateGeneralReturn;
+using Pharmacy.Application.Features.Shifts.Commands.HandoverShift;
+using Pharmacy.Application.Features.Shifts.Queries.GetShifts;
+using Pharmacy.Application.Features.Shifts.Queries.GetShiftTotals;
+using Pharmacy.Application.Features.Shifts.Queries.GetShiftReceivers;
 using Pharmacy.Application.Features.Returns.Commands.CreateSalesReturn;
 using Pharmacy.Application.Features.Returns.Queries.GetGeneralReturn;
 using Pharmacy.Application.Features.Returns.Queries.GetGeneralReturns;
@@ -101,6 +105,11 @@ public static class DependencyInjection
         services.AddScoped<ICommandHandler<CreatePurchaseCommand, PurchaseDto>, CreatePurchaseCommandHandler>();
         services.AddScoped<IQueryHandler<GetSuppliersQuery, IReadOnlyList<SupplierDto>>, GetSuppliersQueryHandler>();
         services.AddScoped<IQueryHandler<GetUsersQuery, IReadOnlyList<UserListItemDto>>, GetUsersQueryHandler>();
+
+        services.AddScoped<ICommandHandler<HandoverShiftCommand, ShiftHandoverDto>, HandoverShiftCommandHandler>();
+        services.AddScoped<IQueryHandler<GetShiftsQuery, PagedResult<ShiftListItemDto>>, GetShiftsQueryHandler>();
+        services.AddScoped<IQueryHandler<GetShiftReceiversQuery, IReadOnlyList<ShiftReceiverDto>>, GetShiftReceiversQueryHandler>();
+        services.AddScoped<IQueryHandler<GetShiftTotalsQuery, ShiftTotalsDto>, GetShiftTotalsQueryHandler>();
 
         services.AddScoped<ICommandHandler<CreateSalesReturnCommand, SalesReturnDto>, CreateSalesReturnCommandHandler>();
         services.AddScoped<ICommandHandler<CreateGeneralReturnCommand, GeneralReturnDto>, CreateGeneralReturnCommandHandler>();

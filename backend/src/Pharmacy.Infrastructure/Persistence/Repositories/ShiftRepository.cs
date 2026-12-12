@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Pharmacy.Application.Common.Abstractions;
+using Pharmacy.Application.Common.Models;
 using Pharmacy.Domain.Entities;
 using Pharmacy.Domain.Enums;
 
@@ -44,6 +45,60 @@ public sealed class ShiftRepository : IShiftRepository
         });
 
         return new ShiftTotals(invoices.Count, salesTotal, cashSales, salesTotal - cashSales, drawerNet);
+    }
+
+    public async Task<PagedResult<ShiftListRow>> SearchAsync(
+        int page,
+        int pageSize,
+        CancellationToken cancellationToken)
+    {
+        var total = await _db.Shifts.CountAsync(cancellationToken);
+
+        var rows = await _db.Shifts
+            .AsNoTracking()
+            .OrderByDescending(shift => shift.OpenedAt)
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
+            .Select(shift => new
+            {
+                shift.Id,
+                shift.OpenedBy,
+                OpenedByName = shift.OpenedByUser.Employee != null
+                    ? shift.OpenedByUser.Employee.FullName
+                    : shift.OpenedByUser.UserName,
+                shift.OpenedAt,
+                shift.ClosedAt,
+                shift.OpeningCash,
+                shift.ExpectedCash,
+                shift.CountedCash,
+                shift.Difference,
+                HandedOverToName = shift.HandedOverToUser != null
+                    ? (shift.HandedOverToUser.Employee != null
+                        ? shift.HandedOverToUser.Employee.FullName
+                        : shift.HandedOverToUser.UserName)
+                    : null,
+                SalesCount = shift.SalesInvoices.Count,
+                SalesTotal = shift.SalesInvoices.Sum(invoice => invoice.TotalAmount)
+            })
+            .ToListAsync(cancellationToken);
+
+        var items = rows
+            .Select(row => new ShiftListRow(
+                row.Id,
+                row.OpenedBy,
+                row.OpenedByName,
+                row.OpenedAt,
+                row.ClosedAt,
+                row.OpeningCash,
+                row.ExpectedCash,
+                row.CountedCash,
+                row.Difference,
+                row.HandedOverToName,
+                row.SalesCount,
+                row.SalesTotal))
+            .ToList();
+
+        return new PagedResult<ShiftListRow>(items, page, pageSize, total);
     }
 
     public void Add(Shift shift) => _db.Shifts.Add(shift);

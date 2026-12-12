@@ -1,7 +1,12 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Pharmacy.Application.Common.Messaging;
+using Pharmacy.Application.Common.Models;
 using Pharmacy.Application.Features.Shifts.Commands.CloseShift;
+using Pharmacy.Application.Features.Shifts.Commands.HandoverShift;
+using Pharmacy.Application.Features.Shifts.Queries.GetShifts;
+using Pharmacy.Application.Features.Shifts.Queries.GetShiftTotals;
+using Pharmacy.Application.Features.Shifts.Queries.GetShiftReceivers;
 using Pharmacy.Application.Features.Shifts.Commands.OpenShift;
 using Pharmacy.Application.Features.Shifts.Queries.GetCurrentShift;
 
@@ -33,6 +38,38 @@ public sealed class ShiftsController : ApiControllerBase
     }
 
     /// <summary>Opens a shift with the float counted in the drawer.</summary>
+    [HttpGet]
+    [ProducesResponseType<PagedResult<ShiftListItemDto>>(StatusCodes.Status200OK)]
+    public async Task<IActionResult> List(
+        [FromQuery] int page = 1,
+        [FromQuery] int pageSize = 20,
+        CancellationToken cancellationToken = default) =>
+        FromResult(await _sender.SendAsync(new GetShiftsQuery(page, pageSize), cancellationToken));
+
+    [HttpGet("{id:int}/totals")]
+    [ProducesResponseType<ShiftTotalsDto>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> Totals(int id, CancellationToken cancellationToken) =>
+        FromResult(await _sender.SendAsync(new GetShiftTotalsQuery(id), cancellationToken));
+
+    [HttpGet("receivers")]
+    [ProducesResponseType<IReadOnlyList<ShiftReceiverDto>>(StatusCodes.Status200OK)]
+    public async Task<IActionResult> Receivers(CancellationToken cancellationToken) =>
+        FromResult(await _sender.SendAsync(new GetShiftReceiversQuery(), cancellationToken));
+
+    /// <summary>Closes this shift with the counted drawer and opens the receiver's shift with that count.</summary>
+    [HttpPost("{id:int}/handover")]
+    [ProducesResponseType<ShiftHandoverDto>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> Handover(
+        int id,
+        [FromBody] HandoverShiftRequest request,
+        CancellationToken cancellationToken) =>
+        FromResult(await _sender.SendAsync(
+            new HandoverShiftCommand(id, request.CountedCash, request.ToUserId),
+            cancellationToken));
+
     [HttpPost("open")]
     [ProducesResponseType<ShiftDto>(StatusCodes.Status201Created)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]

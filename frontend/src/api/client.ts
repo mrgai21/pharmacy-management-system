@@ -311,4 +311,24 @@ export const api = {
       method: 'POST',
       body: JSON.stringify(input)
     })
+
+  ,
+
+  shifts: (params: { page?: number; pageSize?: number }) => {
+    const query = new URLSearchParams();
+    query.set('page', String(params.page ?? 1));
+    query.set('pageSize', String(params.pageSize ?? 10));
+
+    return request<import('./types').PagedResult<import('./types').ShiftListItem>>(`/api/shifts?${query}`);
+  },
+
+  shiftReceivers: () => request<import('./types').ShiftReceiver[]>('/api/shifts/receivers'),
+
+  shiftTotals: (id: number) => request<import('./types').ShiftTotals>(`/api/shifts/${id}/totals`),
+
+  handoverShift: (id: number, countedCash: number, toUserId: number) =>
+    request<import('./types').ShiftHandover>(`/api/shifts/${id}/handover`, {
+      method: 'POST',
+      body: JSON.stringify({ countedCash, toUserId })
+    })
 };

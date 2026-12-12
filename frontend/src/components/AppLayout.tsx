@@ -82,6 +82,13 @@ export function AppLayout() {
           </NavLink>
           <span className="sidebar__group">الإدارة</span>
           <NavLink
+            to="/shift"
+            className={({ isActive }) => `sidebar__link${isActive ? ' sidebar__link--active' : ''}`}
+          >
+            <BoxIcon />
+            الوردية والدرج
+          </NavLink>
+          <NavLink
             to="/users"
             className={({ isActive }) => `sidebar__link${isActive ? ' sidebar__link--active' : ''}`}
           >

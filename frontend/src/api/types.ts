@@ -482,3 +482,36 @@ export type GeneralReturnSummary = {
   settled: boolean;
   lineCount: number;
 };
+
+export type ShiftListItem = {
+  id: number;
+  openedByName: string;
+  openedAt: string;
+  closedAt: string | null;
+  openingCash: number;
+  expectedCash: number | null;
+  countedCash: number | null;
+  difference: number | null;
+  handedOverToName: string | null;
+  salesCount: number;
+  salesTotal: number;
+  isOpen: boolean;
+};
+
+export type ShiftReceiver = { id: number; displayName: string; roleLabel: string };
+
+export type ShiftTotals = {
+  shiftId: number;
+  openingCash: number;
+  salesCount: number;
+  salesTotal: number;
+  cashSales: number;
+  nonCashSales: number;
+  drawerNet: number;
+  expectedCash: number;
+};
+
+export type ShiftHandover = {
+  closed: ShiftSummary;
+  opened: Shift;
+};

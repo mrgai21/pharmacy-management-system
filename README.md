@@ -133,7 +133,8 @@ item; the inventory list; the point of sale (shift, cart, payment, confirmation,
 sales history with filters, summary cards and a sale detail; prescriptions; patients with the
 registration and edit form where the pharmacist ticks the chronic diseases; purchase invoices with
 the receiving form that puts each line into stock as a batch; returns (against an invoice, without an
-invoice, and the history of both); and the staff list. The design
+invoice, and the history of both); the shift and drawer page with the handover form and the shift
+history; and the staff list. The design
 language comes from the team's Figma mockups (see
 [docs/design-reference.md](docs/design-reference.md)).
 
@@ -164,8 +165,8 @@ an approved template name to send for real. No credentials are in the repository
 
 ```bash
 cd backend
-dotnet test        # 52 tests: prescription rule, unit conversion, FEFO allocation, discount limit,
-                   # return policy, chronic disease list, file storage
+dotnet test        # 58 tests: prescription rule, unit conversion, FEFO allocation, discount limit,
+                   # return policy, shift handover, chronic disease list, file storage
 ```
 
 ## Status
@@ -175,12 +176,13 @@ record and the prescription-only sale rule; register shifts with opening float a
 point of sale with unit conversion, first-expiry-first-out batch allocation, the cashier's discount
 limit, payment and receipt data; sales history with filters and summary cards; patients with the
 chronic diseases from the follow-up sheet, recorded by the pharmacist; purchase invoices that bring
-stock in as batches; returns against an invoice and without one, with the refund out of the drawer;
+stock in as batches; returns against an invoice and without one, with the refund out of the drawer; handing the drawer over
+from one employee to the next with the counted cash becoming the next float;
 the dashboard; the reminder bridge; and the login, dashboard, items, inventory, POS, sales,
 prescriptions, patients, purchases, returns and staff screens.
 
-Not built yet: cash drawer handover between employees, reports beyond the dashboard, the audit
-trail, backup/restore, the herbal search, editing items' prices from the purchase screen, and sending
-medication plans from the pharmacy to the bridge.
+Not built yet: reports beyond the dashboard, the audit trail, backup/restore, the herbal search,
+editing items' prices from the purchase screen, and sending medication plans from the pharmacy to the
+bridge.
 Each one slots in as another vertical slice; see [docs/architecture.md](docs/architecture.md) for
 the pattern.
