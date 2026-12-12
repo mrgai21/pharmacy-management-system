@@ -97,7 +97,7 @@ export type ReferenceData = {
   purchaseInvoiceStatuses: EnumOption[];
   salesInvoiceStatuses: EnumOption[];
   doseUnits: EnumOption[];
-  chronicConditions: EnumOption[];
+  chronicDiseases: EnumOption[];
   cashDrawerTransactionTypes: EnumOption[];
 };
 

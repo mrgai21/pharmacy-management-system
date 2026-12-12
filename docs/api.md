@@ -86,6 +86,25 @@ What the endpoint refuses, with the field it names in `errors`:
 Stock comes out first-expiry-first-out and every allocated batch is written to
 `SalesInvoiceItemStocks`, so a sale can be traced back to the batch it left.
 
+## Patients (customers)
+
+| Method | Path | Roles | Notes |
+| --- | --- | --- | --- |
+| GET | `/api/customers?search=&page=&pageSize=` | Admin, Pharmacist, Supervisor, Cashier | paged list; `search` matches name, code or phone |
+| GET | `/api/customers/{id}` | same | one patient with the chronic diseases recorded for them |
+| POST | `/api/customers` | Admin, Pharmacist | registers a patient; the system assigns `CUS-0001` style codes |
+| PUT | `/api/customers/{id}/chronic-diseases` | Admin, Pharmacist | replaces the set: `{ "diseases": ["Dm", "Htn"] }` |
+
+Chronic diseases are recorded by the pharmacist at the counter, not by the patient. `diseases`
+takes the `ChronicDisease` names; anything outside the enum returns `400` with
+`errors["chronicDiseases"]`. Replacing a set keeps the diagnosis date of diseases that stay.
+
+```json
+POST /api/customers
+{ "fullName": "سيد إبراهيم", "phone": "01000000001", "phone2": null,
+  "address": "الجيزة", "chronicDiseases": ["Dm", "Htn"] }
+```
+
 ## Reference data
 
 | Method | Path | Roles | Notes |

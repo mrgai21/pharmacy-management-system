@@ -22,7 +22,7 @@ public sealed class GetItemReferenceDataQueryHandler
             PurchaseInvoiceStatusExtensions.Options(),
             SalesInvoiceStatusExtensions.Options(),
             DoseUnitExtensions.Options(),
-            ChronicConditionExtensions.Options(),
+            ChronicDiseaseExtensions.Options(),
             CashDrawerTransactionTypeExtensions.Options());
 
         return Task.FromResult<Result<ItemReferenceDataDto>>(dto);

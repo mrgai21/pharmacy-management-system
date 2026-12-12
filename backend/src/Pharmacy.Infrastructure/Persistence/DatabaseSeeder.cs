@@ -237,7 +237,7 @@ public static class DatabaseSeeder
         db.CustomerConditions.Add(new CustomerCondition
         {
             CustomerId = customer.Id,
-            ChronicCondition = ChronicCondition.Diabetes,
+            ChronicDisease = ChronicDisease.Dm,
             DiagnosedDate = today.AddYears(-4),
             Notes = "متابعة دورية كل ثلاثة أشهر",
             IsActive = true

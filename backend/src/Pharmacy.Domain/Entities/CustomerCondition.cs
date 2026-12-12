@@ -4,7 +4,10 @@ using Pharmacy.Domain.Enums;
 
 namespace Pharmacy.Domain.Entities;
 
-/// <summary>A chronic condition recorded for a patient, used to decide follow-up (FR-10).</summary>
+/// <summary>
+/// One chronic disease recorded for a patient, from the fixed list on the Community Pharmacy Follow
+/// Up Sheet. A patient has one row per disease they have.
+/// </summary>
 [Table("CustomerConditions")]
 public class CustomerCondition
 {
@@ -15,8 +18,12 @@ public class CustomerCondition
     [Column("customerId")]
     public int CustomerId { get; set; }
 
+    /// <summary>
+    /// Kept under the ERD's column name (ChronicCondition) although the type is now the sheet's
+    /// ChronicDisease list, so the database still matches the team's diagram.
+    /// </summary>
     [Column("ChronicCondition")]
-    public ChronicCondition ChronicCondition { get; set; }
+    public ChronicDisease ChronicDisease { get; set; }
 
     [Column("DiagnosedDate")]
     public DateTime? DiagnosedDate { get; set; }

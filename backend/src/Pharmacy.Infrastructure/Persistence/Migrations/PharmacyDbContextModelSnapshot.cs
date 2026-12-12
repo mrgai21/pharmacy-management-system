@@ -16,7 +16,7 @@ partial class PharmacyDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261212135735_AddPerformanceIndexes";
+    public override string LastMigrationId => "20261212135954_AddChronicDiseaseEnum";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -249,7 +249,7 @@ partial class PharmacyDbContextModelSnapshot : ModelSnapshot
 
                 SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
 
-                b.Property<string>("ChronicCondition")
+                b.Property<string>("ChronicDisease")
                     .IsRequired()
                     .HasMaxLength(40)
                     .HasColumnType("nvarchar(40)")
@@ -274,7 +274,8 @@ partial class PharmacyDbContextModelSnapshot : ModelSnapshot
 
                 b.HasKey("Id");
 
-                b.HasIndex("CustomerId");
+                b.HasIndex("CustomerId", "ChronicDisease")
+                    .IsUnique();
 
                 b.ToTable("CustomerConditions");
             });

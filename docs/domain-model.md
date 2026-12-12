@@ -58,10 +58,16 @@ database follow the ERD; table names are normalised to plural.
 | `PaymentType` | Cash, Visa, HomeDelivery, Credit (آجل) |
 | `SalesInvoiceStatus` | Completed, PartiallyReturned, Returned, Cancelled |
 | `CashDrawerTransactionType` | Sale, Refund, Expense, Deposit, Withdrawal, Handover |
-| `ChronicCondition` | Diabetes, Hypertension, Asthma, Heart, Kidney, Liver, Thyroid, Arthritis, Other |
+| `ChronicDisease` | Dm, Htn, Ihd, Chf, Af, Ckd, Cld, CopdAsthma, PostCovid, HypoHyperThyroidism, OldCvs (the diseases on the Community Pharmacy Follow Up Sheet) |
 | `DoseUnit` | Tablet, Capsule, Milliliter, Drop, Puff, Sachet, Gram, Unit, Injection |
 | `UserRole` | Administrator, Pharmacist, Cashier, Supervisor |
 
 The class diagram left five enums empty (`SalesInvoiceStatus`, `CashDrawerTransactionType`,
 `ChronicCondition`, `DoseUnit`, `UserRole`); their values above are a proposal that follows the user
 stories, and the team should confirm them.
+
+`ChronicCondition` was replaced by `ChronicDisease`, whose values come from the clinic's follow-up
+sheet. The pharmacist ticks the diseases a patient has while registering or editing the patient; the
+patient never fills this in. The table keeps its ERD name and column (`CustomerConditions`,
+`ChronicCondition`), so the database still matches the ERD while the C# type carries the new name.
+The rest of the follow-up sheet (visits, labs, notes) is deliberately not modelled yet.

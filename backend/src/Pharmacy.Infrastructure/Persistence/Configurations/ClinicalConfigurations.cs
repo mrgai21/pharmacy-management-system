@@ -21,12 +21,15 @@ public sealed class CustomerConditionConfiguration : IEntityTypeConfiguration<Cu
 {
     public void Configure(EntityTypeBuilder<CustomerCondition> builder)
     {
-        builder.Property(x => x.ChronicCondition).HasConversion<string>().HasMaxLength(40);
+        builder.Property(x => x.ChronicDisease).HasConversion<string>().HasMaxLength(40);
 
         builder.HasOne(x => x.Customer)
             .WithMany(x => x.Conditions)
             .HasForeignKey(x => x.CustomerId)
             .OnDelete(DeleteBehavior.Cascade);
+
+        // A patient has each disease once.
+        builder.HasIndex(x => new { x.CustomerId, x.ChronicDisease }).IsUnique();
     }
 }
 

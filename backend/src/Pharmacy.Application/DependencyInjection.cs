@@ -1,5 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
 using Pharmacy.Application.Common.Abstractions;
+using Pharmacy.Application.DTOs.Customers;
 using Pharmacy.Application.Common.Messaging;
 using Pharmacy.Application.Common.Models;
 using Pharmacy.Application.Features.Auth.Commands.Login;
@@ -11,6 +12,10 @@ using Pharmacy.Application.Features.Items.Commands.CreateItem;
 using Pharmacy.Application.Features.Items.Queries.GetItem;
 using Pharmacy.Application.Features.Items.Queries.GetItems;
 using Pharmacy.Application.Features.Items.Commands.UpdateItem;
+using Pharmacy.Application.Features.Customers.Commands.SetChronicDiseases;
+using Pharmacy.Application.Features.Customers.Queries.GetCustomer;
+using Pharmacy.Application.Features.Customers.Commands.RegisterCustomer;
+using Pharmacy.Application.Features.Customers.Queries.SearchCustomers;
 using Pharmacy.Application.Features.Prescriptions;
 using Pharmacy.Application.Features.Prescriptions.Commands.CreatePrescription;
 using Pharmacy.Application.Features.Prescriptions.Queries.GetPrescription;
@@ -67,6 +72,12 @@ public static class DependencyInjection
         services.AddScoped<IQueryHandler<GetSaleQuery, SaleDto>, GetSaleQueryHandler>();
         services.AddScoped<IQueryHandler<GetSalePriceQuery, SalePriceDto>, GetSalePriceQueryHandler>();
         services.AddScoped<IQueryHandler<GetSalesSummaryQuery, SalesSummaryDto>, GetSalesSummaryQueryHandler>();
+
+        // Customers and their chronic diseases
+        services.AddScoped<IQueryHandler<SearchCustomersQuery, PagedResult<CustomerSummaryDto>>, SearchCustomersQueryHandler>();
+        services.AddScoped<IQueryHandler<GetCustomerQuery, CustomerDto>, GetCustomerQueryHandler>();
+        services.AddScoped<ICommandHandler<SetCustomerChronicDiseasesCommand, CustomerDto>, SetCustomerChronicDiseasesCommandHandler>();
+        services.AddScoped<ICommandHandler<RegisterCustomerCommand, CustomerDto>, RegisterCustomerCommandHandler>();
 
         // Reference data
         services.AddScoped<IQueryHandler<GetItemReferenceDataQuery, ItemReferenceDataDto>, GetItemReferenceDataQueryHandler>();
