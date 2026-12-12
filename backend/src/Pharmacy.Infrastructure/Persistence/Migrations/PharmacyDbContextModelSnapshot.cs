@@ -16,7 +16,7 @@ partial class PharmacyDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261212134549_AddMinStockLevelAndCapsuleUnit";
+    public override string LastMigrationId => "20261212135735_AddPerformanceIndexes";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -232,6 +232,8 @@ partial class PharmacyDbContextModelSnapshot : ModelSnapshot
 
                 b.HasIndex("Code")
                     .IsUnique();
+
+                b.HasIndex("FullName");
 
                 b.HasIndex("Phone");
 
@@ -652,6 +654,8 @@ partial class PharmacyDbContextModelSnapshot : ModelSnapshot
                 b.HasIndex("Barcode")
                     .IsUnique()
                     .HasFilter("[Barcode] IS NOT NULL");
+
+                b.HasIndex("Category");
 
                 b.HasIndex("Code")
                     .IsUnique();
@@ -1107,8 +1111,6 @@ partial class PharmacyDbContextModelSnapshot : ModelSnapshot
 
                 b.HasKey("Id");
 
-                b.HasIndex("BranchId");
-
                 b.HasIndex("CustomerId");
 
                 b.HasIndex("InvoiceDate");
@@ -1119,6 +1121,8 @@ partial class PharmacyDbContextModelSnapshot : ModelSnapshot
                 b.HasIndex("ShiftId");
 
                 b.HasIndex("UserId");
+
+                b.HasIndex("BranchId", "InvoiceDate");
 
                 b.ToTable("SalesInvoices");
             });

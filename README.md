@@ -13,13 +13,13 @@ them; where the code deliberately goes beyond the ERD, it is written down in
 ```
 backend/            ASP.NET Core 11 API, Clean Architecture (Domain / Application / Infrastructure / Api)
   src/Pharmacy.Domain         30 entities from the ERD, enums with Arabic labels, domain rules
-  src/Pharmacy.Application    use cases as vertical slices, Result/Error handling, interfaces
+  src/Pharmacy.Application    CQRS slices (Commands/Queries), DTOs/ and Mappings/ folders, Result/Error
   src/Pharmacy.Infrastructure EF Core (SQL Server), repositories, JWT, password hashing, file storage
   src/Pharmacy.Api            controllers, JWT authentication, Swagger, problem-details errors
   tests/Pharmacy.Tests        unit tests, including the prescription-only sale rule
 frontend/           React + Vite + TypeScript, Arabic RTL, follows the team's Figma mockups
 whatsapp-bridge/    separate ASP.NET Core service that receives reminders and sends them over WhatsApp
-docs/               architecture, domain model, API reference, ERD revision notes, design reference
+docs/               architecture, domain model, API reference, ERD revision notes, design reference, performance
 docker-compose.yml  SQL Server for local development
 ```
 

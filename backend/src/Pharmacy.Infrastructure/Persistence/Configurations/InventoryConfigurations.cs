@@ -86,6 +86,12 @@ public sealed class SalesInvoiceConfiguration : IEntityTypeConfiguration<SalesIn
         builder.HasIndex(x => x.InvoiceNo).IsUnique();
         builder.HasIndex(x => x.InvoiceDate);
 
+        // The sales screen filters by branch and date, the shift report reads by shift, and the
+        // customer history reads by customer. These three cover those paths.
+        builder.HasIndex(x => new { x.BranchId, x.InvoiceDate });
+        builder.HasIndex(x => x.ShiftId);
+        builder.HasIndex(x => x.CustomerId);
+
         builder.HasOne(x => x.Customer)
             .WithMany(x => x.SalesInvoices)
             .HasForeignKey(x => x.CustomerId)

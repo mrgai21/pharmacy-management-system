@@ -32,6 +32,7 @@ public sealed class ItemConfiguration : IEntityTypeConfiguration<Item>
         builder.HasIndex(x => x.Code).IsUnique();
         builder.HasIndex(x => x.Barcode).IsUnique().HasFilter("[Barcode] IS NOT NULL");
         builder.HasIndex(x => x.NameAr);
+        builder.HasIndex(x => x.Category);
 
         builder.HasOne(x => x.Company)
             .WithMany(x => x.Items)

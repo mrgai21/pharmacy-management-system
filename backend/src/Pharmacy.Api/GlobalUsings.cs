@@ -1,0 +1,9 @@
+// Response models and request models are referenced by every controller, so they are global here
+// rather than repeated as a using in each one.
+global using Pharmacy.Application.DTOs.Auth;
+global using Pharmacy.Application.DTOs.Inventory;
+global using Pharmacy.Application.DTOs.Items;
+global using Pharmacy.Application.DTOs.Prescriptions;
+global using Pharmacy.Application.DTOs.ReferenceData;
+global using Pharmacy.Application.DTOs.Sales;
+global using Pharmacy.Application.DTOs.Shifts;

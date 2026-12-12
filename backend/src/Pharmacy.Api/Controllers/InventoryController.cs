@@ -2,9 +2,8 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Pharmacy.Application.Common.Messaging;
 using Pharmacy.Application.Common.Models;
-using Pharmacy.Application.Features.Inventory;
-using Pharmacy.Application.Features.Inventory.AddStock;
-using Pharmacy.Application.Features.Inventory.GetStock;
+using Pharmacy.Application.Features.Inventory.Commands.AddStock;
+using Pharmacy.Application.Features.Inventory.Queries.GetStock;
 
 namespace Pharmacy.Api.Controllers;
 
@@ -12,16 +11,9 @@ namespace Pharmacy.Api.Controllers;
 [Route("api/inventory")]
 public sealed class InventoryController : ApiControllerBase
 {
-    private readonly IQueryHandler<GetStockQuery, PagedResult<StockBatchDto>> _getStock;
-    private readonly ICommandHandler<AddStockCommand, StockBatchDto> _addStock;
+    private readonly ISender _sender;
 
-    public InventoryController(
-        IQueryHandler<GetStockQuery, PagedResult<StockBatchDto>> getStock,
-        ICommandHandler<AddStockCommand, StockBatchDto> addStock)
-    {
-        _getStock = getStock;
-        _addStock = addStock;
-    }
+    public InventoryController(ISender sender) => _sender = sender;
 
     /// <summary>Stock batches, filterable by item and branch.</summary>
     [HttpGet("stock")]
@@ -33,7 +25,7 @@ public sealed class InventoryController : ApiControllerBase
         [FromQuery] int page = 1,
         [FromQuery] int pageSize = 50,
         CancellationToken cancellationToken = default) =>
-        FromResult(await _getStock.HandleAsync(
+        FromResult(await _sender.SendAsync(
             new GetStockQuery(itemId, branchId, includeExpired, page, pageSize),
             cancellationToken));
 
@@ -46,6 +38,6 @@ public sealed class InventoryController : ApiControllerBase
         [FromBody] AddStockCommand command,
         CancellationToken cancellationToken) =>
         FromResult(
-            await _addStock.HandleAsync(command, cancellationToken),
+            await _sender.SendAsync(command, cancellationToken),
             StatusCodes.Status201Created);
 }

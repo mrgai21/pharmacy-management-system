@@ -36,7 +36,13 @@ public static class DependencyInjection
 
             services.AddDbContext<PharmacyDbContext>(options =>
                 options.UseSqlServer(connectionString, sql =>
-                    sql.MigrationsAssembly(typeof(PharmacyDbContext).Assembly.FullName)));
+                {
+                    sql.MigrationsAssembly(typeof(PharmacyDbContext).Assembly.FullName);
+
+                    // A dropped connection in the middle of a sale should be retried, not surfaced
+                    // to the pharmacist as a failed invoice.
+                    sql.EnableRetryOnFailure(3, TimeSpan.FromSeconds(5), null);
+                }));
         }
 
         services.AddScoped<IItemRepository, ItemRepository>();

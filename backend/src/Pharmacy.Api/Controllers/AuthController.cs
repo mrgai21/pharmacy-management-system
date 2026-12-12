@@ -2,7 +2,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Pharmacy.Application.Common.Abstractions;
 using Pharmacy.Application.Common.Messaging;
-using Pharmacy.Application.Features.Auth.Login;
+using Pharmacy.Application.Features.Auth.Commands.Login;
 using Pharmacy.Domain.Enums;
 
 namespace Pharmacy.Api.Controllers;
@@ -11,14 +11,12 @@ namespace Pharmacy.Api.Controllers;
 [Route("api/auth")]
 public sealed class AuthController : ApiControllerBase
 {
-    private readonly ICommandHandler<LoginCommand, LoginResponse> _login;
+    private readonly ISender _sender;
     private readonly ICurrentUser _currentUser;
 
-    public AuthController(
-        ICommandHandler<LoginCommand, LoginResponse> login,
-        ICurrentUser currentUser)
+    public AuthController(ISender sender, ICurrentUser currentUser)
     {
-        _login = login;
+        _sender = sender;
         _currentUser = currentUser;
     }
 
@@ -29,7 +27,7 @@ public sealed class AuthController : ApiControllerBase
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized)]
     public async Task<IActionResult> Login([FromBody] LoginCommand command, CancellationToken cancellationToken) =>
-        FromResult(await _login.HandleAsync(command, cancellationToken));
+        FromResult(await _sender.SendAsync(command, cancellationToken));
 
     /// <summary>Returns the identity carried by the current token, so the app can restore a session.</summary>
     [HttpGet("me")]

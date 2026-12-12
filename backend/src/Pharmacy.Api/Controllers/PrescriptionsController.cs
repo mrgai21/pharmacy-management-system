@@ -3,6 +3,8 @@ using Microsoft.AspNetCore.Mvc;
 using Pharmacy.Application.Common.Abstractions;
 using Pharmacy.Application.Common.Messaging;
 using Pharmacy.Application.Features.Prescriptions;
+using Pharmacy.Application.Features.Prescriptions.Commands.CreatePrescription;
+using Pharmacy.Application.Features.Prescriptions.Queries.GetPrescription;
 
 namespace Pharmacy.Api.Controllers;
 
@@ -15,19 +17,9 @@ public sealed class PrescriptionsController : ApiControllerBase
 {
     private const long MaxUploadBytes = 12 * 1024 * 1024;
 
-    private readonly ICommandHandler<CreatePrescriptionCommand, PrescriptionDto> _create;
-    private readonly IQueryHandler<GetPrescriptionQuery, PrescriptionDto> _get;
-    private readonly IQueryHandler<GetPrescriptionImageQuery, StoredFileContent> _getImage;
+    private readonly ISender _sender;
 
-    public PrescriptionsController(
-        ICommandHandler<CreatePrescriptionCommand, PrescriptionDto> create,
-        IQueryHandler<GetPrescriptionQuery, PrescriptionDto> get,
-        IQueryHandler<GetPrescriptionImageQuery, StoredFileContent> getImage)
-    {
-        _create = create;
-        _get = get;
-        _getImage = getImage;
-    }
+    public PrescriptionsController(ISender sender) => _sender = sender;
 
     /// <summary>
     /// Files a prescription: the item, the patient, the prescription image, and optionally the
@@ -72,7 +64,7 @@ public sealed class PrescriptionsController : ApiControllerBase
                     : new UploadedFile(idCardStream, patientIdCardImage.FileName, patientIdCardImage.ContentType, patientIdCardImage.Length));
 
             return FromResult(
-                await _create.HandleAsync(command, cancellationToken),
+                await _sender.SendAsync(command, cancellationToken),
                 StatusCodes.Status201Created);
         }
         finally
@@ -89,7 +81,7 @@ public sealed class PrescriptionsController : ApiControllerBase
     [ProducesResponseType<PrescriptionDto>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> GetById(int id, CancellationToken cancellationToken) =>
-        FromResult(await _get.HandleAsync(new GetPrescriptionQuery(id), cancellationToken));
+        FromResult(await _sender.SendAsync(new GetPrescriptionQuery(id), cancellationToken));
 
     /// <summary>Returns the stored image: the prescription itself, or the patient's identity card.</summary>
     [HttpGet("{id:int}/images/{kind}")]
@@ -104,7 +96,7 @@ public sealed class PrescriptionsController : ApiControllerBase
             ? PrescriptionImageKind.PatientIdCard
             : PrescriptionImageKind.Prescription;
 
-        var result = await _getImage.HandleAsync(new GetPrescriptionImageQuery(id, imageKind), cancellationToken);
+        var result = await _sender.SendAsync(new GetPrescriptionImageQuery(id, imageKind), cancellationToken);
 
         if (result.IsFailure)
         {

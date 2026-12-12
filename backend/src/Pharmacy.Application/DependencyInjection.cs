@@ -2,27 +2,29 @@ using Microsoft.Extensions.DependencyInjection;
 using Pharmacy.Application.Common.Abstractions;
 using Pharmacy.Application.Common.Messaging;
 using Pharmacy.Application.Common.Models;
-using Pharmacy.Application.Features.Auth.Login;
+using Pharmacy.Application.Features.Auth.Commands.Login;
 using Pharmacy.Application.Features.Inventory;
-using Pharmacy.Application.Features.Inventory.AddStock;
-using Pharmacy.Application.Features.Inventory.GetStock;
+using Pharmacy.Application.Features.Inventory.Commands.AddStock;
+using Pharmacy.Application.Features.Inventory.Queries.GetStock;
 using Pharmacy.Application.Features.Items;
-using Pharmacy.Application.Features.Items.CreateItem;
-using Pharmacy.Application.Features.Items.GetItem;
-using Pharmacy.Application.Features.Items.GetItems;
-using Pharmacy.Application.Features.Items.UpdateItem;
+using Pharmacy.Application.Features.Items.Commands.CreateItem;
+using Pharmacy.Application.Features.Items.Queries.GetItem;
+using Pharmacy.Application.Features.Items.Queries.GetItems;
+using Pharmacy.Application.Features.Items.Commands.UpdateItem;
 using Pharmacy.Application.Features.Prescriptions;
-using Pharmacy.Application.Features.ReferenceData;
+using Pharmacy.Application.Features.Prescriptions.Commands.CreatePrescription;
+using Pharmacy.Application.Features.Prescriptions.Queries.GetPrescription;
+using Pharmacy.Application.Features.ReferenceData.Queries.GetItemReferenceData;
 using Pharmacy.Application.Features.Sales;
-using Pharmacy.Application.Features.Sales.CreateSale;
-using Pharmacy.Application.Features.Sales.GetSale;
-using Pharmacy.Application.Features.Sales.GetSalePrice;
-using Pharmacy.Application.Features.Sales.GetSales;
-using Pharmacy.Application.Features.Sales.GetSalesSummary;
+using Pharmacy.Application.Features.Sales.Commands.CreateSale;
+using Pharmacy.Application.Features.Sales.Queries.GetSale;
+using Pharmacy.Application.Features.Sales.Queries.GetSalePrice;
+using Pharmacy.Application.Features.Sales.Queries.GetSales;
+using Pharmacy.Application.Features.Sales.Queries.GetSalesSummary;
 using Pharmacy.Application.Features.Shifts;
-using Pharmacy.Application.Features.Shifts.CloseShift;
-using Pharmacy.Application.Features.Shifts.GetCurrentShift;
-using Pharmacy.Application.Features.Shifts.OpenShift;
+using Pharmacy.Application.Features.Shifts.Commands.CloseShift;
+using Pharmacy.Application.Features.Shifts.Queries.GetCurrentShift;
+using Pharmacy.Application.Features.Shifts.Commands.OpenShift;
 
 namespace Pharmacy.Application;
 
@@ -34,6 +36,8 @@ public static class DependencyInjection
 {
     public static IServiceCollection AddApplication(this IServiceCollection services)
     {
+        services.AddScoped<ISender, Sender>();
+
         // Authentication
         services.AddScoped<ICommandHandler<LoginCommand, LoginResponse>, LoginCommandHandler>();
 

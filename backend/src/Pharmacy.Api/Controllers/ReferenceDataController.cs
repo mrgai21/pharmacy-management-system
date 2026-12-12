@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using Pharmacy.Application.Common.Messaging;
-using Pharmacy.Application.Features.ReferenceData;
+using Pharmacy.Application.Features.ReferenceData.Queries.GetItemReferenceData;
 
 namespace Pharmacy.Api.Controllers;
 
@@ -8,13 +8,12 @@ namespace Pharmacy.Api.Controllers;
 [Route("api/reference-data")]
 public sealed class ReferenceDataController : ApiControllerBase
 {
-    private readonly IQueryHandler<GetItemReferenceDataQuery, ItemReferenceDataDto> _getReferenceData;
+    private readonly ISender _sender;
 
-    public ReferenceDataController(IQueryHandler<GetItemReferenceDataQuery, ItemReferenceDataDto> getReferenceData) =>
-        _getReferenceData = getReferenceData;
+    public ReferenceDataController(ISender sender) => _sender = sender;
 
     [HttpGet("items")]
     [ProducesResponseType<ItemReferenceDataDto>(StatusCodes.Status200OK)]
     public async Task<IActionResult> GetItemReferenceData(CancellationToken cancellationToken) =>
-        FromResult(await _getReferenceData.HandleAsync(new GetItemReferenceDataQuery(), cancellationToken));
+        FromResult(await _sender.SendAsync(new GetItemReferenceDataQuery(), cancellationToken));
 }

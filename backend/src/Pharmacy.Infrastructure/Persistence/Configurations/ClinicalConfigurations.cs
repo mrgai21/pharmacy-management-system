@@ -13,6 +13,7 @@ public sealed class CustomerConfiguration : IEntityTypeConfiguration<Customer>
 
         builder.HasIndex(x => x.Code).IsUnique();
         builder.HasIndex(x => x.Phone);
+        builder.HasIndex(x => x.FullName);
     }
 }
 

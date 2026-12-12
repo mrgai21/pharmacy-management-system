@@ -50,53 +50,35 @@ public sealed class SalesRepository : ISalesRepository
                     .ThenInclude(allocation => allocation.InventoryStock)
             .FirstOrDefaultAsync(invoice => invoice.Id == id, cancellationToken);
 
-    public async Task<PagedResult<SalesInvoice>> SearchAsync(
+    public async Task<PagedResult<SalesListRow>> SearchAsync(
         SalesSearchCriteria criteria,
         CancellationToken cancellationToken)
     {
-        var query = _db.SalesInvoices
-            .AsNoTracking()
-            .Include(invoice => invoice.Customer)
-            .Include(invoice => invoice.User)
-                .ThenInclude(user => user!.Employee)
-            .Include(invoice => invoice.Items)
-            .AsQueryable();
-
-        if (criteria.From is { } from)
-        {
-            var start = from.Date;
-            query = query.Where(invoice => invoice.InvoiceDate >= start);
-        }
-
-        if (criteria.To is { } to)
-        {
-            var end = to.Date.AddDays(1);
-            query = query.Where(invoice => invoice.InvoiceDate < end);
-        }
-
-        if (criteria.PaymentType is { } paymentType)
-        {
-            query = query.Where(invoice => invoice.PaymentType == paymentType);
-        }
-
-        if (!string.IsNullOrWhiteSpace(criteria.Search))
-        {
-            var term = criteria.Search.Trim();
-            query = query.Where(invoice =>
-                invoice.InvoiceNo.Contains(term) ||
-                (invoice.Customer != null && invoice.Customer.FullName.Contains(term)));
-        }
+        var query = BuildFilteredQuery(criteria.From, criteria.To, criteria.PaymentType, criteria.Search);
 
         var total = await query.CountAsync(cancellationToken);
 
-        var invoices = await query
+        // Projection only: the customer name, the cashier name and the line count come from the
+        // query itself, so the invoice is never materialised with its lines.
+        var rows = await query
             .OrderByDescending(invoice => invoice.InvoiceDate)
             .ThenByDescending(invoice => invoice.Id)
             .Skip((criteria.Page - 1) * criteria.PageSize)
             .Take(criteria.PageSize)
+            .Select(invoice => new SalesListRow(
+                invoice.Id,
+                invoice.InvoiceNo,
+                invoice.InvoiceDate,
+                invoice.Customer != null ? invoice.Customer.FullName : null,
+                invoice.User!.Employee != null ? invoice.User.Employee.FullName : invoice.User.UserName,
+                invoice.PaymentType,
+                invoice.TotalAmount,
+                invoice.Discount,
+                invoice.Items.Count,
+                invoice.Status))
             .ToListAsync(cancellationToken);
 
-        return new PagedResult<SalesInvoice>(invoices, criteria.Page, criteria.PageSize, total);
+        return new PagedResult<SalesListRow>(rows, criteria.Page, criteria.PageSize, total);
     }
 
     public async Task<SalesSummaryTotals> GetSummaryAsync(
@@ -106,12 +88,17 @@ public sealed class SalesRepository : ISalesRepository
         string? search,
         CancellationToken cancellationToken)
     {
-        var query = BuildFilteredQuery(from, to, paymentType, search);
+        // One round trip: count and sum together instead of two queries.
+        var row = await BuildFilteredQuery(from, to, paymentType, search)
+            .GroupBy(_ => 1)
+            .Select(group => new
+            {
+                Count = group.Count(),
+                Total = group.Sum(invoice => invoice.TotalAmount)
+            })
+            .FirstOrDefaultAsync(cancellationToken);
 
-        var count = await query.CountAsync(cancellationToken);
-        var total = await query.SumAsync(invoice => (decimal?)invoice.TotalAmount, cancellationToken) ?? 0m;
-
-        return new SalesSummaryTotals(count, total);
+        return row is null ? new SalesSummaryTotals(0, 0m) : new SalesSummaryTotals(row.Count, row.Total);
     }
 
     public Task<bool> IsPrescriptionUsedAsync(int prescriptionId, CancellationToken cancellationToken) =>
@@ -125,7 +112,12 @@ public sealed class SalesRepository : ISalesRepository
         PaymentType? paymentType,
         string? search)
     {
-        var query = _db.SalesInvoices.AsNoTracking().AsQueryable();
+        var query = _db.SalesInvoices
+            .AsNoTracking()
+            .Include(invoice => invoice.Customer)
+            .Include(invoice => invoice.User)
+                .ThenInclude(user => user!.Employee)
+            .AsQueryable();
 
         if (from is { } fromDate)
         {

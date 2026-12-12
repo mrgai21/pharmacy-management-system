@@ -1,10 +1,9 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Pharmacy.Application.Common.Messaging;
-using Pharmacy.Application.Features.Shifts;
-using Pharmacy.Application.Features.Shifts.CloseShift;
-using Pharmacy.Application.Features.Shifts.GetCurrentShift;
-using Pharmacy.Application.Features.Shifts.OpenShift;
+using Pharmacy.Application.Features.Shifts.Commands.CloseShift;
+using Pharmacy.Application.Features.Shifts.Commands.OpenShift;
+using Pharmacy.Application.Features.Shifts.Queries.GetCurrentShift;
 
 namespace Pharmacy.Api.Controllers;
 
@@ -13,19 +12,9 @@ namespace Pharmacy.Api.Controllers;
 [Authorize(Roles = "Administrator,Pharmacist,Cashier,Supervisor")]
 public sealed class ShiftsController : ApiControllerBase
 {
-    private readonly ICommandHandler<OpenShiftCommand, ShiftDto> _open;
-    private readonly ICommandHandler<CloseShiftCommand, ShiftSummaryDto> _close;
-    private readonly IQueryHandler<GetCurrentShiftQuery, ShiftDto?> _current;
+    private readonly ISender _sender;
 
-    public ShiftsController(
-        ICommandHandler<OpenShiftCommand, ShiftDto> open,
-        ICommandHandler<CloseShiftCommand, ShiftSummaryDto> close,
-        IQueryHandler<GetCurrentShiftQuery, ShiftDto?> current)
-    {
-        _open = open;
-        _close = close;
-        _current = current;
-    }
+    public ShiftsController(ISender sender) => _sender = sender;
 
     /// <summary>The caller's open shift, or 204 when they have not opened one.</summary>
     [HttpGet("current")]
@@ -33,7 +22,7 @@ public sealed class ShiftsController : ApiControllerBase
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> GetCurrent(CancellationToken cancellationToken)
     {
-        var result = await _current.HandleAsync(new GetCurrentShiftQuery(), cancellationToken);
+        var result = await _sender.SendAsync(new GetCurrentShiftQuery(), cancellationToken);
 
         if (result.IsFailure)
         {
@@ -50,7 +39,7 @@ public sealed class ShiftsController : ApiControllerBase
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
     public async Task<IActionResult> Open([FromBody] OpenShiftRequest request, CancellationToken cancellationToken) =>
         FromResult(
-            await _open.HandleAsync(new OpenShiftCommand(request.OpeningCash), cancellationToken),
+            await _sender.SendAsync(new OpenShiftCommand(request.OpeningCash), cancellationToken),
             StatusCodes.Status201Created);
 
     /// <summary>Closes a shift against the cash counted in the drawer and returns the closing report.</summary>
@@ -62,7 +51,7 @@ public sealed class ShiftsController : ApiControllerBase
         int id,
         [FromBody] CloseShiftRequest request,
         CancellationToken cancellationToken) =>
-        FromResult(await _close.HandleAsync(new CloseShiftCommand(id, request.CountedCash), cancellationToken));
+        FromResult(await _sender.SendAsync(new CloseShiftCommand(id, request.CountedCash), cancellationToken));
 
     public sealed record OpenShiftRequest(decimal OpeningCash);
 

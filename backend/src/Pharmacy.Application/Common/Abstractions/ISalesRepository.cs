@@ -18,6 +18,22 @@ public sealed record SalesSummaryTotals(int SalesCount, decimal TotalAmount)
     public decimal AverageSale => SalesCount == 0 ? 0m : Math.Round(TotalAmount / SalesCount, 2);
 }
 
+/// <summary>
+/// A row of the sales history table. Read straight from a projection, so listing sales never loads
+/// the invoice with all of its lines.
+/// </summary>
+public sealed record SalesListRow(
+    int Id,
+    string InvoiceNo,
+    DateTime InvoiceDate,
+    string? CustomerName,
+    string CashierName,
+    PaymentType PaymentType,
+    decimal TotalAmount,
+    decimal Discount,
+    int ItemCount,
+    SalesInvoiceStatus? Status);
+
 /// <summary>Persistence for sales invoices.</summary>
 public interface ISalesRepository
 {
@@ -26,7 +42,7 @@ public interface ISalesRepository
 
     Task<SalesInvoice?> GetByIdAsync(int id, CancellationToken cancellationToken);
 
-    Task<PagedResult<SalesInvoice>> SearchAsync(SalesSearchCriteria criteria, CancellationToken cancellationToken);
+    Task<PagedResult<SalesListRow>> SearchAsync(SalesSearchCriteria criteria, CancellationToken cancellationToken);
 
     /// <summary>Count and total for the same filters as <see cref="SearchAsync"/>, across all pages.</summary>
     Task<SalesSummaryTotals> GetSummaryAsync(

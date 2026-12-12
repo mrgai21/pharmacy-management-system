@@ -2,13 +2,12 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Pharmacy.Application.Common.Messaging;
 using Pharmacy.Application.Common.Models;
-using Pharmacy.Application.Features.Inventory;
-using Pharmacy.Application.Features.Inventory.GetStock;
 using Pharmacy.Application.Features.Items;
-using Pharmacy.Application.Features.Items.CreateItem;
-using Pharmacy.Application.Features.Items.GetItem;
-using Pharmacy.Application.Features.Items.GetItems;
-using Pharmacy.Application.Features.Items.UpdateItem;
+using Pharmacy.Application.Features.Items.Commands.CreateItem;
+using Pharmacy.Application.Features.Items.Commands.UpdateItem;
+using Pharmacy.Application.Features.Items.Queries.GetItem;
+using Pharmacy.Application.Features.Items.Queries.GetItems;
+using Pharmacy.Application.Features.Inventory.Queries.GetStock;
 using Pharmacy.Domain.Enums;
 
 namespace Pharmacy.Api.Controllers;
@@ -17,25 +16,9 @@ namespace Pharmacy.Api.Controllers;
 [Route("api/items")]
 public sealed class ItemsController : ApiControllerBase
 {
-    private readonly IQueryHandler<GetItemsQuery, PagedResult<ItemSummaryDto>> _getItems;
-    private readonly IQueryHandler<GetItemQuery, ItemDetailDto> _getItem;
-    private readonly ICommandHandler<CreateItemCommand, ItemDetailDto> _createItem;
-    private readonly ICommandHandler<UpdateItemCommand, ItemDetailDto> _updateItem;
-    private readonly IQueryHandler<GetStockQuery, PagedResult<StockBatchDto>> _getStock;
+    private readonly ISender _sender;
 
-    public ItemsController(
-        IQueryHandler<GetItemsQuery, PagedResult<ItemSummaryDto>> getItems,
-        IQueryHandler<GetItemQuery, ItemDetailDto> getItem,
-        ICommandHandler<CreateItemCommand, ItemDetailDto> createItem,
-        ICommandHandler<UpdateItemCommand, ItemDetailDto> updateItem,
-        IQueryHandler<GetStockQuery, PagedResult<StockBatchDto>> getStock)
-    {
-        _getItems = getItems;
-        _getItem = getItem;
-        _createItem = createItem;
-        _updateItem = updateItem;
-        _getStock = getStock;
-    }
+    public ItemsController(ISender sender) => _sender = sender;
 
     /// <summary>Paged item list; <paramref name="search"/> matches code, barcode and both names.</summary>
     [HttpGet]
@@ -48,7 +31,7 @@ public sealed class ItemsController : ApiControllerBase
         [FromQuery] int page = 1,
         [FromQuery] int pageSize = 20,
         CancellationToken cancellationToken = default) =>
-        FromResult(await _getItems.HandleAsync(
+        FromResult(await _sender.SendAsync(
             new GetItemsQuery(search, category, subCategory, includeSuspended, page, pageSize),
             cancellationToken));
 
@@ -57,7 +40,7 @@ public sealed class ItemsController : ApiControllerBase
     [ProducesResponseType<ItemDetailDto>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> GetItem(int id, CancellationToken cancellationToken) =>
-        FromResult(await _getItem.HandleAsync(new GetItemQuery(id), cancellationToken));
+        FromResult(await _sender.SendAsync(new GetItemQuery(id), cancellationToken));
 
     /// <summary>Creates an item. The system assigns the item code.</summary>
     [HttpPost]
@@ -66,7 +49,7 @@ public sealed class ItemsController : ApiControllerBase
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> CreateItem([FromBody] ItemInput input, CancellationToken cancellationToken) =>
         FromResult(
-            await _createItem.HandleAsync(new CreateItemCommand(input), cancellationToken),
+            await _sender.SendAsync(new CreateItemCommand(input), cancellationToken),
             StatusCodes.Status201Created);
 
     /// <summary>Updates an item's editable fields. The code cannot be changed.</summary>
@@ -79,7 +62,7 @@ public sealed class ItemsController : ApiControllerBase
         int id,
         [FromBody] ItemInput input,
         CancellationToken cancellationToken) =>
-        FromResult(await _updateItem.HandleAsync(new UpdateItemCommand(id, input), cancellationToken));
+        FromResult(await _sender.SendAsync(new UpdateItemCommand(id, input), cancellationToken));
 
     /// <summary>Stock batches of one item, nearest expiry first. Expired batches are hidden unless asked for.</summary>
     [HttpGet("{id:int}/stock")]
@@ -90,7 +73,7 @@ public sealed class ItemsController : ApiControllerBase
         [FromQuery] int page = 1,
         [FromQuery] int pageSize = 50,
         CancellationToken cancellationToken = default) =>
-        FromResult(await _getStock.HandleAsync(
+        FromResult(await _sender.SendAsync(
             new GetStockQuery(id, null, includeExpired, page, pageSize),
             cancellationToken));
 }
