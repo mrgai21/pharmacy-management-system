@@ -135,8 +135,7 @@ sales history with filters, summary cards and a sale detail; prescriptions; pati
 registration and edit form where the pharmacist ticks the chronic diseases; purchase invoices with
 the receiving form that puts each line into stock as a batch; returns (against an invoice, without an
 invoice, and the history of both); the shift and drawer page with the handover form and the shift
-history; reports for sales over a period and for the stock; the activity log; backup and restore (download the
-whole database as one JSON file, restore it into an empty one); the herbal reference (search by disease,
+history; reports for sales over a period and for the stock; the activity log; the herbal reference (search by disease,
 by active ingredient or by name, and read the monograph); and the staff list. The design
 language comes from the team's Figma mockups (see
 [docs/design-reference.md](docs/design-reference.md)).
@@ -166,20 +165,15 @@ an approved template name to send for real. No credentials are in the repository
 
 ## Backup and restore
 
-Administrators get a screen (and an endpoint) that writes the whole database to one JSON file and reads
-it back into an empty database. Ids are reassigned on restore and every reference is remapped, so a file
-taken on one machine restores on another. The file contains staff accounts, so keep it somewhere safe.
-On SQL Server the native `BACKUP DATABASE` is still the production path; see
-[docs/api.md](docs/api.md) for both endpoints and the guards.
+Backup is the database's job, not the app's: there is no backup screen and no backup endpoint. On SQL
+Server use `BACKUP DATABASE ... TO DISK` on a schedule and copy the `.bak` off the machine, and restore
+with `RESTORE DATABASE ... WITH REPLACE` while the API is stopped. The uploaded prescription images live
+under `App_Data/uploads`, outside the database, so copy that folder alongside the `.bak`. The exact
+commands and the checks to run first are in [docs/api.md](docs/api.md).
 
-## Herbal reference
-
-The pharmacist can search the herbal reference by the disease the patient mentions, by an active
-ingredient or by the herb's name, and read the monograph: constituents, contraindications, warnings,
-interactions, pregnancy and driving notes, side effects, overdose, and the doses recorded for each
-disease. Each result says whether the herb is on the shelf. Search folds the Arabic letter variants and
-strips diacritics, so a query typed quickly still matches. The content ships as seed reference data; see
-[docs/api.md](docs/api.md) for the endpoints.
+There is also a developer data file (JSON export and import) behind an administrator-only page at
+`/dev-tools`, titled "أدوات المطور". It is not linked from the sidebar and is not the pharmacy's backup:
+it exists to move data between machines and providers, and it imports into an empty database only.
 
 ## Tests
 

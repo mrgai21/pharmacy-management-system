@@ -59,7 +59,6 @@ public static class DependencyInjection
         services.AddScoped<IReturnRepository, ReturnRepository>();
         services.AddScoped<IReportRepository, ReportRepository>();
         services.AddScoped<IAuditRepository, AuditRepository>();
-        services.AddScoped<IBackupRepository, BackupRepository>();
         services.AddScoped<IHerbRepository, HerbRepository>();
         services.AddScoped<IUnitOfWork, UnitOfWork>();
 

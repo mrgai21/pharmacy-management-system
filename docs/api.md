@@ -129,28 +129,76 @@ number. An expiry date on or before the invoice date is rejected with
 
 ## Backup and restore
 
+Backup is SQL Server's own, not an application feature: the pharmacy has no backup screen and no backup
+endpoint. Use `BACKUP DATABASE` and `RESTORE DATABASE` on the database server, which is the path that
+covers everything the application writes, keeps the constraints and indexes, and can be scheduled by the
+database itself.
+
+Take a backup:
+
+```sql
+BACKUP DATABASE [Pharmacy]
+TO DISK = N'D:\Backups\Pharmacy-' + FORMAT(GETDATE(), 'yyyyMMdd-HHmm') + N'.bak'
+WITH INIT, COMPRESSION, CHECKSUM, STATS = 10;
+```
+
+Copy the `.bak` off the machine that holds the database; a backup that stays on the same disk does not
+survive that disk.
+
+Restore it. `WITH REPLACE` overwrites the existing database, so run it against a database nobody is
+using, and stop the API first so no connection holds it:
+
+```sql
+ALTER DATABASE [Pharmacy] SET SINGLE_USER WITH ROLLBACK IMMEDIATE;
+RESTORE DATABASE [Pharmacy]
+FROM DISK = N'D:\Backups\Pharmacy-20261212-1530.bak'
+WITH REPLACE, RECOVERY, STATS = 10;
+ALTER DATABASE [Pharmacy] SET MULTI_USER;
+```
+
+Check the file before restoring over live data:
+
+```sql
+RESTORE VERIFYONLY FROM DISK = N'D:\Backups\Pharmacy-20261212-1530.bak' WITH CHECKSUM;
+RESTORE HEADERONLY FROM DISK = N'D:\Backups\Pharmacy-20261212-1530.bak';
+```
+
+Two things a database backup does **not** carry:
+
+- The uploaded files: prescription images and patient ID-card images are files under
+  `FileStorage:RootPath` (`App_Data/uploads` by default), not rows. Copy that folder with the `.bak`.
+- Anything that was only ever in memory. The development InMemory provider has no backup at all; the
+  seeder rebuilds its data on every start.
+
+If the build is newer than the backup, run the migrations after the restore (`dotnet ef database update`).
+
+## Developer tools: the JSON data file
+
+Not the pharmacy's backup. This is a developer path for moving the data between machines and between
+providers: the whole database as one JSON file, and importing one back. The endpoints and the page are
+**administrator only**, and the page (`/dev-tools` in the app, titled "أدوات المطور") is deliberately not
+in the sidebar, so no pharmacy screen points at it.
+
 | Method | Path | Roles | Notes |
 | --- | --- | --- | --- |
-| GET | `/api/backup` | Administrator | the whole database as one JSON file, downloaded as `pharmacy-backup-yyyyMMdd-HHmm.json` |
-| GET | `/api/backup/status` | any | `{ hasData, schemaVersion }`, so the screen knows whether a restore would be refused |
-| POST | `/api/backup/restore` | Administrator | restores a file into a database that has no accounts |
-| POST | `/api/backup/restore-fresh` | none, while the database is empty | bootstrap restore for a fresh server where nobody can sign in yet; refuses as soon as one account exists |
+| GET | `/api/dev-tools/data/status` | Administrator | `{ hasData, schemaVersion }`, so the page knows whether an import would be refused |
+| GET | `/api/dev-tools/data` | Administrator | the whole database as one JSON file, downloaded as `pharmacy-data-yyyyMMdd-HHmm.json` |
+| POST | `/api/dev-tools/data/import` | Administrator | imports a file into a database that has no accounts |
 
 The file holds every table the system needs to run, in dependency order: branches, companies, active
 ingredients, permissions, employees, users, suppliers, items, purchase invoices and their lines, stock
 batches, patients and their chronic diseases, shifts, sales with their batch allocations, both kinds of
-return, prescriptions, medication plans, settings and the activity log.
+return, prescriptions, medication plans, settings and the activity log. It carries the schema version, so
+a file from another build is rejected before anything is written.
 
-Restore writes into an **empty** database only, and reassigns ids as it goes: every reference is
-remapped to the id the target database assigned, which is what makes a file taken on one machine
-restore on another. Two guards stand in front of it: the file's schema version must match the build,
-and the database must hold no accounts (`409` otherwise). Merging a backup into a pharmacy that already
-has data is deliberately not offered; there is no safe way to guess which side wins.
+Import writes into an **empty** database only, and reassigns ids as it goes: every reference is remapped
+to the id the target database assigned, which is what makes a file taken on one machine load on another.
+It answers `409` as soon as one account exists. Merging a file into a pharmacy that already has data is
+deliberately not offered; there is no safe way to guess which side wins. There is no anonymous import
+path: an import needs an administrator login, and a fresh server gets its first account from the seeder.
 
-The file contains staff accounts, including password hashes, because a backup without them cannot be
-restored. Treat it as sensitive: it is downloadable by an administrator only, and the screen warns
-about it. For a SQL Server deployment, the native `BACKUP DATABASE` remains the production path; this
-is the portable copy that works on any provider and can be carried between machines.
+The file contains staff accounts, including password hashes, because data without them cannot be loaded.
+Treat it as sensitive.
 
 ## Activity log
 

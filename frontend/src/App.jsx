@@ -18,7 +18,6 @@ import { ReturnsPage } from './pages/ReturnsPage';
 import { ShiftPage } from './pages/ShiftPage';
 import { ReportsPage } from './pages/ReportsPage';
 import { AuditPage } from './pages/AuditPage';
-import { BackupPage } from './pages/BackupPage';
 import { HerbsPage } from './pages/HerbsPage';
 export function App() {
     return (<Routes>
@@ -43,8 +42,8 @@ export function App() {
           <Route path="/shift" element={<ShiftPage />}/>
           <Route path="/reports" element={<ReportsPage />}/>
           <Route path="/audit" element={<AuditPage />}/>
-          <Route path="/backup" element={<BackupPage />}/>
           <Route path="/herbs" element={<HerbsPage />}/>
+          {/* Developer-only. Deliberately not in the sidebar: reach it by URL. */}
           <Route path="/users" element={<UsersPage />}/>
         </Route>
       </Route>

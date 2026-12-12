@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 1,
+  "diseases": [
+    { "nameAr": "الأرق", "nameEn": "Insomnia" },
+    { "nameAr": "عسر الهضم", "nameEn": "Indigestion" },
+    { "nameAr": "السعال", "nameEn": "Cough" }
+  ],
+  "herbs": [
+    {
+      "nameAr": "بابونج",
+      "nameEn": "Chamomile",
+      "scientificName": "Matricaria chamomilla",
+      "constituents": "زيوت طيارة (ألفا-بيسابولول)، فلافونويدات",
+      "contraindications": "حساسية من نباتات العائلة المركبة",
+      "warnings": "قد يسبب نعاساً",
+      "interactions": "قد يزيد تأثير مضادات التخثر ومهدئات الجهاز العصبي",
+      "pregnancy": "يُستخدم بحذر في الحمل",
+      "driving": "قد يقلل التركيز",
+      "sideEffects": "نادراً: حساسية جلدية",
+      "overdose": "غثيان ودوار",
+      "uses": [
+        { "disease": "الأرق", "dose": "كوب قبل النوم", "methodOfUse": "منقوع: ملعقة صغيرة في كوب ماء مغلي 10 دقائق" },
+        { "disease": "عسر الهضم", "dose": "كوب بعد الأكل", "methodOfUse": "منقوع" }
+      ],
+      "item": {
+        "nameAr": "بابونج مجفف 100 جم",
+        "nameEn": "Dried Chamomile 100 g",
+        "barcode": "6221001000011",
+        "costPerUnit": 12.5,
+        "quantity": 40,
+        "batch": "HB-2401",
+        "expDate": "2027-06-30",
+        "minStockLevel": 5
+      }
+    },
+    {
+      "nameAr": "زعتر",
+      "nameEn": "Thyme",
+      "scientificName": "Thymus vulgaris",
+      "constituents": "ثيمول، كارفاكرول، فلافونويدات",
+      "contraindications": "حساسية من العائلة الشفوية",
+      "warnings": "الزيت النقي لا يُستخدم للأطفال",
+      "interactions": "لا تداخلات مهمة بالجرعات المعتادة",
+      "pregnancy": "يُستخدم بحذر في الحمل",
+      "driving": "آمن بالجرعات المعتادة",
+      "sideEffects": "نادراً: حساسية جلدية",
+      "overdose": "اضطراب معوي بجرعات عالية",
+      "uses": [
+        { "disease": "السعال", "dose": "كوب 3 مرات يومياً", "methodOfUse": "منقوع" }
+      ]
+    }
+  ]
+}
