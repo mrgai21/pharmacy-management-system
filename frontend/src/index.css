@@ -860,3 +860,70 @@ tbody tr:hover {
   font-weight: 800;
   color: var(--navy-900);
 }
+
+/*
+  The point of sale's cart carries seven columns of controls in half the screen. At 1440 the table was
+  wider than its card, so the line total sat behind a horizontal scroll. Fixed layout with explicit
+  widths for the control columns keeps every column inside the card at 1280 and up, without changing the
+  font, dropping the delete button or touching any other table.
+*/
+main.content:has(#pos-search) .table-wrap table {
+  table-layout: fixed;
+  width: 100%;
+}
+
+main.content:has(#pos-search) .table-wrap th,
+main.content:has(#pos-search) .table-wrap td {
+  padding: 10px 4px;
+}
+
+main.content:has(#pos-search) .table-wrap th:nth-child(1) {
+  width: auto;
+}
+
+main.content:has(#pos-search) .table-wrap th:nth-child(2) {
+  width: 78px;
+}
+
+main.content:has(#pos-search) .table-wrap th:nth-child(3) {
+  width: 62px;
+}
+
+main.content:has(#pos-search) .table-wrap th:nth-child(4) {
+  width: 76px;
+}
+
+main.content:has(#pos-search) .table-wrap th:nth-child(5) {
+  width: 62px;
+}
+
+main.content:has(#pos-search) .table-wrap th:nth-child(6) {
+  width: 66px;
+}
+
+main.content:has(#pos-search) .table-wrap th:nth-child(7) {
+  width: 50px;
+}
+
+main.content:has(#pos-search) .table-wrap td {
+  white-space: normal;
+}
+
+main.content:has(#pos-search) .table-wrap input,
+main.content:has(#pos-search) .table-wrap select {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  padding: 6px 4px;
+}
+
+/* The prescription number sits next to its chip inside the item cell. It keeps its width where there is
+   room and wraps under the chip instead of pushing out of the cell when the card is narrow. */
+main.content:has(#pos-search) .table-wrap td:first-child > div {
+  flex-wrap: wrap;
+}
+
+main.content:has(#pos-search) .table-wrap td:first-child input {
+  max-width: 100% !important;
+  min-width: 0;
+}
