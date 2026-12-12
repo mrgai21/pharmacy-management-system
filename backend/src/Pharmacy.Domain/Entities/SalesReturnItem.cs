@@ -22,6 +22,13 @@ public class SalesReturnItem
     public decimal Quantity { get; set; }
 
     /// <summary>
+    /// The money this row gave back, carrying its share of any discount on the whole invoice. Stored
+    /// rather than recomputed so the receipt, the return record and the drawer always agree.
+    /// </summary>
+    [Column("RefundAmount", TypeName = "decimal(18,2)")]
+    public decimal RefundAmount { get; set; }
+
+    /// <summary>
     /// False when the batch had expired by the time it came back: the customer is still refunded, but
     /// the medicine does not go back on the shelf. The record keeps the difference visible.
     /// </summary>

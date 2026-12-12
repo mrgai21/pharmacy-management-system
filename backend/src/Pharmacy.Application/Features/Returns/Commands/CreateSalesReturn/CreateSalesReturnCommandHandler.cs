@@ -76,6 +76,18 @@ public sealed class CreateSalesReturnCommandHandler
         }
 
         var alreadyReturned = await _returns.GetReturnedQuantitiesAsync(invoice.Id, cancellationToken);
+
+        // The invoice discount is not written on any line, so it is split across the lines here before
+        // anything is paid back; otherwise a return would hand over money the customer never paid.
+        var lines = invoice.Items.OrderBy(line => line.Id).ToList();
+        var invoiceLevelDiscount = Math.Max(0m, invoice.Discount - lines.Sum(line => line.Discount));
+        var shares = RefundAllocation.AllocateInvoiceDiscount(
+            invoiceLevelDiscount,
+            lines.Select(line => line.Subtotal).ToList());
+        var paidByLine = lines
+            .Select((line, index) => new { line.Id, Paid = RefundAllocation.PaidForLine(line.Subtotal, shares[index]) })
+            .ToDictionary(row => row.Id, row => row.Paid);
+
         var errors = new Dictionary<string, string[]>();
         var prepared = new List<(SalesInvoiceItem Line, decimal Quantity, decimal BaseQuantity, decimal Refund, bool Restock)>();
 
@@ -101,15 +113,15 @@ public sealed class CreateSalesReturnCommandHandler
                 continue;
             }
 
-            // The price the customer paid for one unit, after the line's own discount.
-            var refundPerUnit = line.Quantity <= 0 ? 0m : line.Subtotal / line.Quantity;
+            // What this line earned after its share of the invoice discount, paid back in proportion to
+            // the quantity coming back now, on top of whatever already came back.
+            var refund = RefundAllocation.RefundForReturn(
+                paidByLine.GetValueOrDefault(line.Id),
+                line.Quantity * factor,
+                returnedBase,
+                requestedBase);
 
-            prepared.Add((
-                line,
-                input.Quantity,
-                requestedBase,
-                Math.Round(refundPerUnit * input.Quantity, 2),
-                input.Restock));
+            prepared.Add((line, input.Quantity, requestedBase, refund, input.Restock));
         }
 
         if (errors.Count > 0)
@@ -117,35 +129,21 @@ public sealed class CreateSalesReturnCommandHandler
             return Error.Validation(errors);
         }
 
-        var total = prepared.Sum(line => line.Refund);
-        var cashRefund = invoice.PaymentType == PaymentType.Cash ? total : 0m;
-        var debtReduction = 0m;
-        if (invoice.PaymentType == PaymentType.Credit)
-        {
-            if (invoice.CustomerId is not { } customerId)
-            {
-                return Error.Conflict("الفاتورة الآجلة غير مرتبطة بحساب عميل. راجع مسؤول النظام.");
-            }
-
-            var balance = await _credit.GetBalanceAsync(customerId, cancellationToken);
-            (debtReduction, cashRefund) = ReturnPolicy.SettleCreditReturn(total, balance);
-        }
-
+        // The rows come first: each one carries the money it gives back, and the return total is the sum
+        // of the rows, so the record, the receipt and the drawer can never disagree.
         var salesReturn = new SalesReturn
         {
             OriginalInvoiceId = invoice.Id,
             Date = now,
             UserId = userId,
-            ShiftId = shift.Id,
-            RefundAmount = total,
-            DebtReduction = debtReduction,
-            CashRefund = cashRefund
+            ShiftId = shift.Id
         };
 
         foreach (var (line, quantity, baseQuantity, refund, restock) in prepared)
         {
-            _ = refund;
+            _ = quantity;
             var remaining = baseQuantity;
+            var rows = new List<(InventoryStock Stock, decimal Take, bool Restock)>();
 
             // Put the quantity back into the batches it came out of, latest expiry first, so what goes
             // back on the shelf is the stock the pharmacy would sell last.
@@ -164,23 +162,52 @@ public sealed class CreateSalesReturnCommandHandler
                 }
 
                 remaining -= take;
+                rows.Add((
+                    allocation.InventoryStock,
+                    take,
+                    restock && ReturnPolicy.CanRestock(allocation.InventoryStock.ExpDate, today)));
+            }
 
-                var canRestock = restock && ReturnPolicy.CanRestock(allocation.InventoryStock.ExpDate, today);
+            var refunds = RefundAllocation.SplitRefund(refund, rows.Select(row => row.Take).ToList());
+
+            for (var index = 0; index < rows.Count; index++)
+            {
+                var (stock, take, canRestock) = rows[index];
 
                 if (canRestock)
                 {
-                    allocation.InventoryStock.Quantity += take;
+                    stock.Quantity += take;
                 }
 
                 salesReturn.Items.Add(new SalesReturnItem
                 {
                     SalesInvoiceItemId = line.Id,
-                    StockId = allocation.InventoryStockId,
+                    StockId = stock.Id,
                     Quantity = take,
-                    Restocked = canRestock
+                    Restocked = canRestock,
+                    RefundAmount = refunds[index]
                 });
             }
         }
+
+        var total = salesReturn.Items.Sum(item => item.RefundAmount);
+        var cashRefund = invoice.PaymentType == PaymentType.Cash ? total : 0m;
+        var debtReduction = 0m;
+
+        if (invoice.PaymentType == PaymentType.Credit)
+        {
+            if (invoice.CustomerId is not { } customerId)
+            {
+                return Error.Conflict("الفاتورة الآجلة غير مرتبطة بحساب عميل. راجع مسؤول النظام.");
+            }
+
+            var balance = await _credit.GetBalanceAsync(customerId, cancellationToken);
+            (debtReduction, cashRefund) = ReturnPolicy.SettleCreditReturn(total, balance);
+        }
+
+        salesReturn.RefundAmount = total;
+        salesReturn.DebtReduction = debtReduction;
+        salesReturn.CashRefund = cashRefund;
 
         _returns.Add(salesReturn);
 

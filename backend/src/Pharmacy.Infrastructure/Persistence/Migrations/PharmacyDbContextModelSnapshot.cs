@@ -16,7 +16,7 @@ partial class PharmacyDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261212190432_ManageSuppliers";
+    public override string LastMigrationId => "20261212193701_RecordSalesReturnLineRefund";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -1482,6 +1482,10 @@ partial class PharmacyDbContextModelSnapshot : ModelSnapshot
                 b.Property<decimal>("Quantity")
                     .HasColumnType("decimal(18,3)")
                     .HasColumnName("Quantity");
+
+                b.Property<decimal>("RefundAmount")
+                    .HasColumnType("decimal(18,2)")
+                    .HasColumnName("RefundAmount");
 
                 b.Property<bool>("Restocked")
                     .HasColumnType("bit")

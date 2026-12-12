@@ -3,6 +3,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Pharmacy.Application.Common.Abstractions;
+using Pharmacy.Application.Features.Returns;
 using Pharmacy.Domain.Entities;
 using Pharmacy.Domain.Enums;
 
@@ -613,7 +614,13 @@ public static class DatabaseSeeder
                 continue;
             }
 
-            var refundPerUnit = line.Subtotal / line.Quantity;
+            var returnedBase = Math.Min(allocation.DedicatedQuantity, returnQuantity * factor);
+            var invoiceLines = invoice.Items.OrderBy(item => item.Id).ToList();
+            var shares = RefundAllocation.AllocateInvoiceDiscount(
+                Math.Max(0m, invoice.Discount - invoiceLines.Sum(item => item.Discount)),
+                invoiceLines.Select(item => item.Subtotal).ToList());
+            var paidForLine = RefundAllocation.PaidForLine(line.Subtotal, shares[invoiceLines.IndexOf(line)]);
+            var refund = RefundAllocation.RefundForReturn(paidForLine, line.Quantity * factor, 0m, returnedBase);
 
             salesReturns.Add(new SalesReturn
             {
@@ -621,15 +628,18 @@ public static class DatabaseSeeder
                 Date = invoice.InvoiceDate.AddHours(2),
                 UserId = cashier.Id,
                 ShiftId = invoice.ShiftId,
-                RefundAmount = Math.Round(refundPerUnit * returnQuantity, 2),
+                RefundAmount = refund,
+                DebtReduction = 0m,
+                CashRefund = refund,
                 Items =
                 {
                     new SalesReturnItem
                     {
                         SalesInvoiceItemId = line.Id,
                         StockId = allocation.InventoryStockId,
-                        Quantity = Math.Min(allocation.DedicatedQuantity, returnQuantity * factor),
-                        Restocked = true
+                        Quantity = returnedBase,
+                        Restocked = true,
+                        RefundAmount = refund
                     }
                 }
             });

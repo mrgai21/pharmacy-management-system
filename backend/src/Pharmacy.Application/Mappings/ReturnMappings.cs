@@ -27,14 +27,13 @@ public static class ReturnMappings
                     item.SalesInvoiceItem?.Item?.NameAr ?? string.Empty,
                     item.Quantity,
                     item.SalesInvoiceItem?.SelectedUnit.ToArabic() ?? string.Empty,
-                    item.SalesInvoiceItem is { Quantity: > 0 } line
-                        ? Math.Round(line.Subtotal / line.Quantity, 2)
-                        : 0m,
-                    Math.Round(
-                        item.SalesInvoiceItem is { Quantity: > 0 } source
-                            ? source.Subtotal / source.Quantity * item.Quantity
+                    // What the customer paid for one unit of this row, after every discount on the invoice.
+                    item.Quantity > 0
+                        ? Math.Round(item.RefundAmount / item.Quantity, 2)
+                        : item.SalesInvoiceItem is { Quantity: > 0 } line
+                            ? Math.Round(line.Subtotal / line.Quantity, 2)
                             : 0m,
-                        2),
+                    item.RefundAmount,
                     item.Stock?.Batch,
                     item.Stock?.ExpDate ?? default,
                     item.Restocked))
