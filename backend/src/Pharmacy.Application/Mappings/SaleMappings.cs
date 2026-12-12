@@ -1,4 +1,5 @@
 using Pharmacy.Application.DTOs.Sales;
+using Pharmacy.Application.Features.Settings;
 using Pharmacy.Domain.Entities;
 using Pharmacy.Domain.Enums;
 
@@ -22,7 +23,7 @@ public static class SaleMappings
         this SalesInvoice invoice,
         decimal? paidAmount = null,
         decimal? change = null,
-        string pharmacyName = "صيدلية",
+        IReadOnlyDictionary<string, string?>? settings = null,
         decimal? onAccount = null)
     {
         var lines = invoice.Items
@@ -75,7 +76,7 @@ public static class SaleMappings
             change,
             onAccount,
             lines,
-            BuildReceipt(invoice, lines, grossAmount, netAmount, paidAmount, change, pharmacyName, onAccount));
+            BuildReceipt(invoice, lines, grossAmount, netAmount, paidAmount, change, settings, onAccount));
     }
 
     private static ReceiptDto BuildReceipt(
@@ -85,7 +86,7 @@ public static class SaleMappings
         decimal netAmount,
         decimal? paidAmount,
         decimal? change,
-        string pharmacyName,
+        IReadOnlyDictionary<string, string?>? settings,
         decimal? onAccount)
     {
         var receiptLines = lines
@@ -100,7 +101,7 @@ public static class SaleMappings
             .ToList();
 
         return new ReceiptDto(
-            pharmacyName,
+            settings?.GetValueOrDefault(SettingsPolicy.PharmacyName) ?? "صيدلية",
             invoice.InvoiceNo,
             invoice.InvoiceDate,
             invoice.User?.Employee?.FullName ?? invoice.User?.UserName ?? string.Empty,
@@ -114,6 +115,9 @@ public static class SaleMappings
             invoice.PaymentType.ToArabic(),
             paidAmount,
             change,
-            onAccount);
+            onAccount,
+            settings?.GetValueOrDefault(SettingsPolicy.PharmacyPhone),
+            settings?.GetValueOrDefault(SettingsPolicy.PharmacyAddress),
+            settings?.GetValueOrDefault(SettingsPolicy.ReceiptFooter));
     }
 }

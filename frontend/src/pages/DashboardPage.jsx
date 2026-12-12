@@ -77,7 +77,7 @@ export function DashboardPage() {
               </span>
             </Link>
             <Link to="/inventory?filter=expiring" className="kpi kpi--link">
-              <span className="muted">دفعات تنتهي خلال 90 يوم</span>
+              <span className="muted">دفعات تنتهي خلال {data.expiryAlertDays} يوم</span>
               <span className="kpi__value">{data.expiringSoonCount}</span>
               <span className="muted" style={{ fontSize: 12 }}>
                 رتّب البيع عليها أولاً (FEFO)

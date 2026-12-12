@@ -16,6 +16,7 @@ import { PurchasesPage } from './pages/PurchasesPage';
 import { PrescriptionsPage } from './pages/PrescriptionsPage';
 import { UsersPage } from './pages/UsersPage';
 import { ReturnsPage } from './pages/ReturnsPage';
+import { SettingsPage } from './pages/SettingsPage';
 import { ShiftPage } from './pages/ShiftPage';
 import { ReportsPage } from './pages/ReportsPage';
 import { AuditPage } from './pages/AuditPage';
@@ -46,6 +47,7 @@ export function App() {
           <Route path="/shift" element={<ShiftPage />}/>
           <Route path="/reports" element={<ReportsPage />}/>
           <Route path="/audit" element={<AuditPage />}/>
+          <Route path="/settings" element={<SettingsPage />}/>
           <Route path="/herbs" element={<HerbsPage />}/>
           <Route path="/plans" element={<MedicationPlansPage />}/>
           <Route path="/trade-ins" element={<TradeInsPage />}/>

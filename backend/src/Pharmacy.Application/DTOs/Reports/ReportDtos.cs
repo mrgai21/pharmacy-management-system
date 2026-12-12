@@ -37,6 +37,7 @@ public sealed record StockReportDto(
     decimal StockValue,
     int LowStockCount,
     int ExpiringSoonCount,
+    int ExpiryAlertDays,
     int ExpiredCount,
     decimal ExpiredValue,
     IReadOnlyList<StockCategoryDto> ByCategory);

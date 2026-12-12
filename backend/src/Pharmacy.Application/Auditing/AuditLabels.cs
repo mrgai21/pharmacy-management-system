@@ -28,7 +28,8 @@ public static class AuditLabels
         ["CreateSalesReturnCommand"] = ("تسجيل مرتجع بيع", "SalesReturn"),
         ["CreateGeneralReturnCommand"] = ("تسجيل مرتجع بدون فاتورة", "GeneralReturn"),
         ["RecordCustomerPaymentCommand"] = ("تحصيل دفعة من حساب عميل", "CustomerCreditEntry"),
-        ["AdjustCustomerAccountCommand"] = ("تسوية حساب عميل", "CustomerCreditEntry")
+        ["AdjustCustomerAccountCommand"] = ("تسوية حساب عميل", "CustomerCreditEntry"),
+        ["UpdateSettingsCommand"] = ("تعديل إعدادات الصيدلية", "Setting")
     };
 
     public static bool TryGet(string action, out string summary, out string entity)

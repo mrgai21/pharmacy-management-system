@@ -968,7 +968,8 @@ public static class DatabaseSeeder
             new Setting { Key = "receipt.footer", Value = "شكراً لتعاملكم معنا - الشفاء تمنياتنا" },
             // 0 means the pharmacy accepts a return at any time; set it to a number of days to enforce
             // a window. The returns handlers read it on every request.
-            new Setting { Key = "returns.windowDays", Value = "0" });
+            new Setting { Key = "returns.windowDays", Value = "0" },
+            new Setting { Key = "expiry.alertDays", Value = "90" });
 
         await db.SaveChangesAsync(cancellationToken);
 

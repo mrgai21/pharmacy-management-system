@@ -8,12 +8,12 @@ namespace Pharmacy.Application.Features.Sales.Queries.GetSale;
 public sealed class GetSaleQueryHandler : IQueryHandler<GetSaleQuery, SaleDto>
 {
     private readonly ISalesRepository _sales;
-    private readonly IReferenceDataRepository _referenceData;
+    private readonly ISettingsRepository _settings;
 
-    public GetSaleQueryHandler(ISalesRepository sales, IReferenceDataRepository referenceData)
+    public GetSaleQueryHandler(ISalesRepository sales, ISettingsRepository settings)
     {
         _sales = sales;
-        _referenceData = referenceData;
+        _settings = settings;
     }
 
     public async Task<Result<SaleDto>> HandleAsync(GetSaleQuery query, CancellationToken cancellationToken)
@@ -25,8 +25,8 @@ public sealed class GetSaleQueryHandler : IQueryHandler<GetSaleQuery, SaleDto>
             return Error.NotFound($"لا توجد فاتورة بيع بالرقم {query.Id}.");
         }
 
-        var pharmacyName = await _referenceData.GetSettingAsync("pharmacy.name", cancellationToken) ?? "صيدلية";
+        var details = await _settings.GetAllAsync(cancellationToken);
 
-        return invoice.ToDto(pharmacyName: pharmacyName);
+        return invoice.ToDto(settings: details);
     }
 }

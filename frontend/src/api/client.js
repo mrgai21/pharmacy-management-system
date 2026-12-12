@@ -154,6 +154,11 @@ export const api = {
         body: JSON.stringify(input)
     }),
     debtReport: () => request('/api/reports/debts'),
+    settings: () => request('/api/settings'),
+    updateSettings: (input) => request('/api/settings', {
+        method: 'PUT',
+        body: JSON.stringify(input)
+    }),
     suppliers: () => request('/api/suppliers'),
     purchases: (params) => {
         const query = new URLSearchParams();

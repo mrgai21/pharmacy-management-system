@@ -2,6 +2,9 @@ using Microsoft.Extensions.DependencyInjection;
 using Pharmacy.Application.Common.Abstractions;
 using Pharmacy.Application.DTOs.Customers;
 using Pharmacy.Application.DTOs.Reports;
+using Pharmacy.Application.DTOs.Settings;
+using Pharmacy.Application.Features.Settings.Commands.UpdateSettings;
+using Pharmacy.Application.Features.Settings.Queries.GetSettings;
 using Pharmacy.Application.Common.Messaging;
 using Pharmacy.Application.Common.Models;
 using Pharmacy.Application.Auditing;
@@ -153,6 +156,10 @@ public static class DependencyInjection
         services.AddScoped<IQueryHandler<GetSalesReportQuery, SalesReportDto>, GetSalesReportQueryHandler>();
         services.AddScoped<IQueryHandler<GetStockReportQuery, StockReportDto>, GetStockReportQueryHandler>();
         services.AddScoped<IQueryHandler<GetDebtReportQuery, DebtReportDto>, GetDebtReportQueryHandler>();
+
+        // System configuration (FR-CFG)
+        services.AddScoped<IQueryHandler<GetSettingsQuery, SettingsDto>, GetSettingsQueryHandler>();
+        services.AddScoped<ICommandHandler<UpdateSettingsCommand, SettingsDto>, UpdateSettingsCommandHandler>();
 
         services.AddScoped<ICommandHandler<HandoverShiftCommand, ShiftHandoverDto>, HandoverShiftCommandHandler>();
         services.AddScoped<IQueryHandler<GetShiftsQuery, PagedResult<ShiftListItemDto>>, GetShiftsQueryHandler>();

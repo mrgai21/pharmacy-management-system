@@ -37,7 +37,10 @@ public sealed record ReceiptDto(
     string PaymentTypeLabel,
     decimal? PaidAmount,
     decimal? Change,
-    decimal? OnAccount);
+    decimal? OnAccount,
+    string? PharmacyPhone,
+    string? PharmacyAddress,
+    string? Footer);
 
 public sealed record ReceiptLineDto(
     string ItemName,

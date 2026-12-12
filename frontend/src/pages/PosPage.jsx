@@ -304,6 +304,8 @@ export function PosPage() {
           <div style={{ textAlign: 'center', marginBottom: 12 }}>
             <div style={{ fontWeight: 800, fontSize: 18 }}>{receipt.receipt.pharmacyName}</div>
             <div className="muted">{receipt.receipt.branchName}</div>
+            {receipt.receipt.pharmacyAddress && <div className="muted">{receipt.receipt.pharmacyAddress}</div>}
+            {receipt.receipt.pharmacyPhone && <div className="muted" dir="ltr">{receipt.receipt.pharmacyPhone}</div>}
             <div className="muted" style={{ fontSize: 12 }}>
               فاتورة {receipt.receipt.invoiceNo} — {new Date(receipt.receipt.issuedAt).toLocaleString('ar-EG')}
             </div>
@@ -361,6 +363,7 @@ export function PosPage() {
                 <span>{receipt.receipt.change.toFixed(2)}</span>
               </div>)}
           </div>
+          {receipt.receipt.footer && <p style={{ textAlign: 'center', marginTop: 14 }}>{receipt.receipt.footer}</p>}
         </div>
       </>);
     }

@@ -31,6 +31,7 @@ public sealed record DashboardDto(
     int CustomersCount,
     int LowStockCount,
     int ExpiringSoonCount,
+    int ExpiryAlertDays,
     int ExpiredCount,
     decimal StockValue,
     DashboardOpenShiftDto? OpenShift,

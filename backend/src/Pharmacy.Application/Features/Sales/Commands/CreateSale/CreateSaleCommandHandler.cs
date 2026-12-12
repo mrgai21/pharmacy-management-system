@@ -21,6 +21,7 @@ public sealed class CreateSaleCommandHandler : ICommandHandler<CreateSaleCommand
     private readonly ICustomerRepository _customers;
     private readonly ICustomerCreditRepository _credit;
     private readonly IReferenceDataRepository _referenceData;
+    private readonly ISettingsRepository _settings;
     private readonly IUnitOfWork _unitOfWork;
     private readonly ICurrentUser _currentUser;
     private readonly IDateTimeProvider _clock;
@@ -35,6 +36,7 @@ public sealed class CreateSaleCommandHandler : ICommandHandler<CreateSaleCommand
         ICustomerRepository customers,
         ICustomerCreditRepository credit,
         IReferenceDataRepository referenceData,
+        ISettingsRepository settings,
         IUnitOfWork unitOfWork,
         ICurrentUser currentUser,
         IDateTimeProvider clock)
@@ -48,6 +50,7 @@ public sealed class CreateSaleCommandHandler : ICommandHandler<CreateSaleCommand
         _customers = customers;
         _credit = credit;
         _referenceData = referenceData;
+        _settings = settings;
         _unitOfWork = unitOfWork;
         _currentUser = currentUser;
         _clock = clock;
@@ -364,9 +367,9 @@ public sealed class CreateSaleCommandHandler : ICommandHandler<CreateSaleCommand
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         var saved = await _sales.GetByIdAsync(invoice.Id, cancellationToken);
-        var pharmacyName = await _referenceData.GetSettingAsync("pharmacy.name", cancellationToken) ?? "صيدلية";
+        var details = await _settings.GetAllAsync(cancellationToken);
 
-        return saved!.ToDto(paidAmount, change, pharmacyName, onAccount);
+        return saved!.ToDto(paidAmount, change, details, onAccount);
     }
 
     private static string[] FirstMessage(Common.Errors.Error? error) =>

@@ -2,6 +2,7 @@ using Pharmacy.Application.Common.Abstractions;
 using Pharmacy.Application.Common.Messaging;
 using Pharmacy.Application.Common.Results;
 using Pharmacy.Domain.Enums;
+using Pharmacy.Application.Features.Settings;
 
 namespace Pharmacy.Application.Features.Dashboard.Queries.GetDashboard;
 
@@ -11,11 +12,13 @@ public sealed class GetDashboardQueryHandler : IQueryHandler<GetDashboardQuery, 
 
     private readonly IDashboardRepository _dashboard;
     private readonly IDateTimeProvider _clock;
+    private readonly IReferenceDataRepository _referenceData;
 
-    public GetDashboardQueryHandler(IDashboardRepository dashboard, IDateTimeProvider clock)
+    public GetDashboardQueryHandler(IDashboardRepository dashboard, IDateTimeProvider clock, IReferenceDataRepository referenceData)
     {
         _dashboard = dashboard;
         _clock = clock;
+        _referenceData = referenceData;
     }
 
     public async Task<Result<DashboardDto>> HandleAsync(GetDashboardQuery query, CancellationToken cancellationToken)
@@ -25,7 +28,9 @@ public sealed class GetDashboardQueryHandler : IQueryHandler<GetDashboardQuery, 
         var monthStart = new DateTime(today.Year, today.Month, 1);
         var weekStart = today.AddDays(-6);
 
-        var counters = await _dashboard.GetCountersAsync(today, monthStart, today.AddDays(90), cancellationToken);
+        var alertDays = SettingsPolicy.ExpiryDays(
+            await _referenceData.GetSettingAsync(SettingsPolicy.ExpiryAlertDays, cancellationToken));
+        var counters = await _dashboard.GetCountersAsync(today, monthStart, today.AddDays(alertDays), cancellationToken);
         var openShift = await _dashboard.GetOpenShiftAsync(today, cancellationToken);
         var topItems = await _dashboard.GetTopItemsAsync(monthStart, 5, cancellationToken);
         var days = await _dashboard.GetDailyTotalsAsync(weekStart, today.AddDays(1), cancellationToken);
@@ -51,6 +56,7 @@ public sealed class GetDashboardQueryHandler : IQueryHandler<GetDashboardQuery, 
             counters.CustomersCount,
             counters.LowStockCount,
             counters.ExpiringSoonCount,
+            alertDays,
             counters.ExpiredCount,
             counters.StockValue,
             openShift is null

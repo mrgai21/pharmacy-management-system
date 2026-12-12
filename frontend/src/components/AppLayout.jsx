@@ -87,6 +87,10 @@ export function AppLayout() {
             <BoxIcon />
             سجل النشاط
           </NavLink>
+          {user?.role === 'Administrator' && (<NavLink to="/settings" className={({ isActive }) => `sidebar__link${isActive ? ' sidebar__link--active' : ''}`}>
+              <BoxIcon />
+              إعدادات الصيدلية
+            </NavLink>)}
         </nav>
 
         <div className="sidebar__footer">

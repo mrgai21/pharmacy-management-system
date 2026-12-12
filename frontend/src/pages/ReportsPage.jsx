@@ -231,7 +231,7 @@ export function ReportsPage() {
                 {stock.expiredCount}
               </span>
               <span className="muted" style={{ fontSize: 12 }}>
-                قيمتها {stock.expiredValue.toFixed(2)} ج.م — تنتهي خلال 90 يوم: {stock.expiringSoonCount}
+                قيمتها {stock.expiredValue.toFixed(2)} ج.م — تنتهي خلال {stock.expiryAlertDays} يوم: {stock.expiringSoonCount}
               </span>
             </div>
           </div>
