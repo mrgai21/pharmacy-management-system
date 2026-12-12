@@ -16,7 +16,7 @@ partial class PharmacyDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261212185715_AddStockReconciliation";
+    public override string LastMigrationId => "20261212190116_AddInventoryAlertHistory";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -623,6 +623,87 @@ partial class PharmacyDbContextModelSnapshot : ModelSnapshot
                 b.HasIndex("ItemId");
 
                 b.ToTable("GeneralReturnItems");
+            });
+
+        modelBuilder.Entity("Pharmacy.Domain.Entities.InventoryAlert", b =>
+            {
+                var id = b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("int");
+
+                SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
+
+                b.Property<string>("Batch")
+                    .HasMaxLength(60)
+                    .HasColumnType("nvarchar(60)");
+
+                b.Property<int>("BranchId")
+                    .HasColumnType("int");
+
+                b.Property<string>("ConditionKey")
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .HasColumnType("nvarchar(100)");
+
+                b.Property<DateTime?>("Expiry")
+                    .HasColumnType("datetime2");
+
+                b.Property<int>("ItemId")
+                    .HasColumnType("int");
+
+                b.Property<string>("Kind")
+                    .IsRequired()
+                    .HasMaxLength(32)
+                    .HasColumnType("nvarchar(32)");
+
+                b.Property<int?>("MinimumQuantity")
+                    .HasColumnType("int");
+
+                b.Property<decimal>("Quantity")
+                    .HasColumnType("decimal(18,3)");
+
+                b.Property<DateTime>("RaisedAt")
+                    .HasColumnType("datetime2");
+
+                b.Property<DateTime?>("ResolvedAt")
+                    .HasColumnType("datetime2");
+
+                b.Property<int?>("StockId")
+                    .HasColumnType("int");
+
+                b.HasKey("Id");
+
+                b.HasIndex("BranchId");
+
+                b.HasIndex("ConditionKey")
+                    .IsUnique()
+                    .HasFilter("[ResolvedAt] IS NULL");
+
+                b.HasIndex("ItemId");
+
+                b.HasIndex("RaisedAt");
+
+                b.HasIndex("StockId");
+
+                b.ToTable("InventoryAlerts");
+            });
+
+        modelBuilder.Entity("Pharmacy.Domain.Entities.InventoryAlertRead", b =>
+            {
+                b.Property<int>("AlertId")
+                    .HasColumnType("int");
+
+                b.Property<int>("UserId")
+                    .HasColumnType("int");
+
+                b.Property<DateTime>("ReadAt")
+                    .HasColumnType("datetime2");
+
+                b.HasKey("AlertId", "UserId");
+
+                b.HasIndex("UserId");
+
+                b.ToTable("InventoryAlertReads");
             });
 
         modelBuilder.Entity("Pharmacy.Domain.Entities.InventoryStock", b =>
@@ -1907,6 +1988,47 @@ partial class PharmacyDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("Item");
             });
 
+        modelBuilder.Entity("Pharmacy.Domain.Entities.InventoryAlert", b =>
+            {
+                b.HasOne("Pharmacy.Domain.Entities.Branch", "Branch")
+                    .WithMany()
+                    .HasForeignKey("BranchId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.HasOne("Pharmacy.Domain.Entities.Item", "Item")
+                    .WithMany()
+                    .HasForeignKey("ItemId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.HasOne("Pharmacy.Domain.Entities.InventoryStock", null)
+                    .WithMany()
+                    .HasForeignKey("StockId")
+                    .OnDelete(DeleteBehavior.Restrict);
+
+                b.Navigation("Branch");
+
+                b.Navigation("Item");
+            });
+
+        modelBuilder.Entity("Pharmacy.Domain.Entities.InventoryAlertRead", b =>
+            {
+                b.HasOne("Pharmacy.Domain.Entities.InventoryAlert", "Alert")
+                    .WithMany("Reads")
+                    .HasForeignKey("AlertId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.HasOne("Pharmacy.Domain.Entities.AppUser", null)
+                    .WithMany()
+                    .HasForeignKey("UserId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.Navigation("Alert");
+            });
+
         modelBuilder.Entity("Pharmacy.Domain.Entities.InventoryStock", b =>
             {
                 b.HasOne("Pharmacy.Domain.Entities.Branch", "Branch")
@@ -2421,6 +2543,11 @@ partial class PharmacyDbContextModelSnapshot : ModelSnapshot
         modelBuilder.Entity("Pharmacy.Domain.Entities.GeneralReturnItem", b =>
             {
                 b.Navigation("Stock");
+            });
+
+        modelBuilder.Entity("Pharmacy.Domain.Entities.InventoryAlert", b =>
+            {
+                b.Navigation("Reads");
             });
 
         modelBuilder.Entity("Pharmacy.Domain.Entities.InventoryStock", b =>

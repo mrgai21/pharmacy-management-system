@@ -11,6 +11,7 @@ using Pharmacy.Application.Auditing;
 using Pharmacy.Application.Features.Audit.Queries.GetAuditEntries;
 using Pharmacy.Application.Features.Auth.Commands.Login;
 using Pharmacy.Application.Features.Inventory;
+using Pharmacy.Application.Features.Inventory.Alerts;
 using Pharmacy.Application.Features.Inventory.Commands.AddStock;
 using Pharmacy.Application.Features.Inventory.Commands.ReconcileStock;
 using Pharmacy.Application.Features.Inventory.Queries.GetStockAdjustments;
@@ -105,6 +106,9 @@ public static class DependencyInjection
 
         // Inventory
         services.AddScoped<IQueryHandler<GetStockQuery, PagedResult<StockBatchDto>>, GetStockQueryHandler>();
+        services.AddScoped<IQueryHandler<GetInventoryAlertsQuery, PagedResult<InventoryAlertDto>>, GetInventoryAlertsQueryHandler>();
+        services.AddScoped<IQueryHandler<GetReorderSuggestionsQuery, IReadOnlyList<ReorderSuggestionDto>>, GetReorderSuggestionsQueryHandler>();
+        services.AddScoped<ICommandHandler<MarkInventoryAlertReadCommand, InventoryAlertReadResult>, MarkInventoryAlertReadCommandHandler>();
         services.AddScoped<ICommandHandler<AddStockCommand, StockBatchDto>, AddStockCommandHandler>();
         services.AddScoped<ICommandHandler<ReconcileStockCommand, StockAdjustmentDto>, ReconcileStockCommandHandler>();
         services.AddScoped<IQueryHandler<GetStockAdjustmentsQuery, PagedResult<StockAdjustmentDto>>, GetStockAdjustmentsQueryHandler>();

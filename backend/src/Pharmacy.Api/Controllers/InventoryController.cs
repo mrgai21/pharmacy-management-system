@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Pharmacy.Application.Common.Messaging;
 using Pharmacy.Application.Common.Models;
+using Pharmacy.Application.Features.Inventory.Alerts;
 using Pharmacy.Application.Features.Inventory.Commands.AddStock;
 using Pharmacy.Application.Features.Inventory.Commands.ReconcileStock;
 using Pharmacy.Application.Features.Inventory.Queries.GetStockAdjustments;
@@ -30,6 +31,22 @@ public sealed class InventoryController : ApiControllerBase
         FromResult(await _sender.SendAsync(
             new GetStockQuery(itemId, branchId, includeExpired, page, pageSize),
             cancellationToken));
+
+    [HttpGet("alerts")]
+    [Authorize(Roles = "Administrator,Pharmacist,Supervisor")]
+    public async Task<IActionResult> Alerts([FromQuery] bool unreadOnly = false, [FromQuery] int page = 1,
+        [FromQuery] int pageSize = 20, CancellationToken ct = default) =>
+        FromResult(await _sender.SendAsync(new GetInventoryAlertsQuery(unreadOnly, page, pageSize), ct));
+
+    [HttpPut("alerts/{id:int}/read")]
+    [Authorize(Roles = "Administrator,Pharmacist,Supervisor")]
+    public async Task<IActionResult> MarkAlertRead(int id, CancellationToken ct) =>
+        FromResult(await _sender.SendAsync(new MarkInventoryAlertReadCommand(id), ct));
+
+    [HttpGet("reorder-suggestions")]
+    [Authorize(Roles = "Administrator,Pharmacist,Supervisor")]
+    public async Task<IActionResult> ReorderSuggestions(CancellationToken ct) =>
+        FromResult(await _sender.SendAsync(new GetReorderSuggestionsQuery(), ct));
 
     [HttpPost("stock/{stockId:int}/adjustments")]
     [Authorize(Roles = "Administrator,Pharmacist,Supervisor")]

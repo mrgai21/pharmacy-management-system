@@ -78,6 +78,9 @@ export const api = {
         method: 'POST', body: JSON.stringify(input)
     }),
     stockAdjustments: (id, page = 1) => request(`/api/inventory/stock/${id}/adjustments?page=${page}`),
+    inventoryAlerts: (page, unreadOnly) => request(`/api/inventory/alerts?page=${page}&unreadOnly=${unreadOnly}`),
+    markInventoryAlertRead: (id) => request(`/api/inventory/alerts/${id}/read`, { method: 'PUT' }),
+    reorderSuggestions: () => request('/api/inventory/reorder-suggestions'),
     inventoryStock: (includeExpired) => request(`/api/inventory/stock?includeExpired=${includeExpired}&pageSize=100`),
     referenceData: () => request('/api/reference-data/items'),
     currentShift: () => request('/api/shifts/current'),

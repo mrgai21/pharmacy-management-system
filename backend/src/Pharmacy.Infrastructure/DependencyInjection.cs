@@ -47,6 +47,7 @@ public static class DependencyInjection
         }
 
         services.AddScoped<IItemRepository, ItemRepository>();
+        services.AddScoped<IInventoryAlertRepository, InventoryAlertRepository>();
         services.AddScoped<IInventoryStockRepository, InventoryStockRepository>();
         services.AddScoped<IUserRepository, UserRepository>();
         services.AddScoped<IReferenceDataRepository, ReferenceDataRepository>();
