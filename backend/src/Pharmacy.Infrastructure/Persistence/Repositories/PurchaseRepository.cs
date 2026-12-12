@@ -93,4 +93,6 @@ public sealed class PurchaseRepository : IPurchaseRepository
     }
 
     public void Add(PurchaseInvoice invoice) => _db.PurchaseInvoices.Add(invoice);
+
+    public void Remove(PurchaseInvoice invoice) => _db.PurchaseInvoices.Remove(invoice);
 }

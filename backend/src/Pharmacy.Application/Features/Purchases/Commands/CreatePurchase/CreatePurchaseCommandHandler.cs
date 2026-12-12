@@ -82,7 +82,7 @@ public sealed class CreatePurchaseCommandHandler : ICommandHandler<CreatePurchas
             SupplierInvoiceNo = string.IsNullOrWhiteSpace(command.SupplierInvoiceNo)
                 ? await _purchases.NextInvoiceNumberAsync(invoiceDate, cancellationToken)
                 : command.SupplierInvoiceNo.Trim(),
-            Status = PurchaseInvoiceStatus.Completed,
+            Status = command.SaveAsDraft ? PurchaseInvoiceStatus.Draft : PurchaseInvoiceStatus.Completed,
             Notes = string.IsNullOrWhiteSpace(command.Notes) ? null : command.Notes.Trim()
         };
 
@@ -151,6 +151,12 @@ public sealed class CreatePurchaseCommandHandler : ICommandHandler<CreatePurchas
             };
 
             invoice.Items.Add(purchaseLine);
+
+            // A draft is only paper: nothing reaches the shelf until it is posted.
+            if (command.SaveAsDraft)
+            {
+                continue;
+            }
 
             _stocks.Add(new InventoryStock
             {

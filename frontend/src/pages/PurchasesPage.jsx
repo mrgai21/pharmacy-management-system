@@ -107,7 +107,27 @@ export function PurchasesPage() {
             // The price is only a suggestion; the receiver can type it.
         }
     }
-    async function save() {
+    async function postDraft(id) {
+        setError(null);
+        try {
+            await api.postPurchase(id);
+            await load();
+        }
+        catch (exception) {
+            setError(exception instanceof ApiError ? exception.message : 'تعذر ترحيل المسودة.');
+        }
+    }
+    async function deleteDraft(id) {
+        setError(null);
+        try {
+            await api.deletePurchaseDraft(id);
+            await load();
+        }
+        catch (exception) {
+            setError(exception instanceof ApiError ? exception.message : 'تعذر حذف المسودة.');
+        }
+    }
+    async function save(asDraft) {
         setSaving(true);
         setError(null);
         setFieldErrors({});
@@ -118,6 +138,7 @@ export function PurchasesPage() {
                 supplierInvoiceNo: invoiceNo || null,
                 invoiceDate: null,
                 notes: notes || null,
+                saveAsDraft: Boolean(asDraft),
                 discount: Number(discount) || 0,
                 expenses: Number(expenses) || 0,
                 tax: Number(tax) || 0,
@@ -256,7 +277,11 @@ export function PurchasesPage() {
                     <td>{purchase.lineCount}</td>
                     <td style={{ fontWeight: 600 }}>{purchase.totalCost.toFixed(2)} ج.م</td>
                     <td>
-                      <span className="badge badge--success">{purchase.statusLabel}</span>
+                      <span className={`badge ${purchase.status === 'Draft' ? 'badge--warning' : 'badge--success'}`}>{purchase.statusLabel}</span>
+                      {purchase.status === 'Draft' && (<div style={{ display: 'flex', gap: 6, marginTop: 6 }}>
+                          <button type="button" className="btn btn--ghost" onClick={(event) => { event.stopPropagation(); void postDraft(purchase.id); }}>ترحيل</button>
+                          <button type="button" className="btn btn--ghost" onClick={(event) => { event.stopPropagation(); void deleteDraft(purchase.id); }}>حذف</button>
+                        </div>)}
                     </td>
                   </tr>))}
               </tbody>
@@ -411,8 +436,11 @@ export function PurchasesPage() {
             </div>
 
             <div className="form-actions">
-              <button type="button" className="btn btn--primary" onClick={() => void save()} disabled={saving}>
+              <button type="button" className="btn btn--primary" onClick={() => void save(false)} disabled={saving}>
                 {saving ? 'جارٍ الحفظ…' : 'حفظ الفاتورة وإدخال المخزون'}
+              </button>
+              <button type="button" className="btn btn--ghost" onClick={() => void save(true)} disabled={saving}>
+                حفظ كمسودة
               </button>
               <button type="button" className="btn btn--ghost" onClick={() => setFormOpen(false)}>
                 إلغاء

@@ -40,6 +40,8 @@ using Pharmacy.Application.Features.Dashboard.Queries.GetDashboard;
 using Pharmacy.Application.Features.Prescriptions.Queries.GetPrescriptions;
 using Pharmacy.Application.Features.Purchases.Commands.CreatePurchase;
 using Pharmacy.Application.Features.Purchases.Commands.UpdatePurchasePrices;
+using Pharmacy.Application.Features.Purchases.Commands.PostPurchase;
+using Pharmacy.Application.Features.Purchases.Commands.DeletePurchaseDraft;
 using Pharmacy.Application.Features.Purchases.Queries.GetPurchase;
 using Pharmacy.Application.Features.Purchases.Queries.GetPurchases;
 using Pharmacy.Application.Features.Reports.Queries.GetDebtReport;
@@ -155,6 +157,8 @@ public static class DependencyInjection
         services.AddScoped<IQueryHandler<GetPurchaseQuery, PurchaseDto>, GetPurchaseQueryHandler>();
         services.AddScoped<ICommandHandler<CreatePurchaseCommand, PurchaseDto>, CreatePurchaseCommandHandler>();
         services.AddScoped<ICommandHandler<UpdatePurchasePricesCommand, PurchaseDto>, UpdatePurchasePricesCommandHandler>();
+        services.AddScoped<ICommandHandler<PostPurchaseCommand, PurchaseDto>, PostPurchaseCommandHandler>();
+        services.AddScoped<ICommandHandler<DeletePurchaseDraftCommand, bool>, DeletePurchaseDraftCommandHandler>();
         services.AddScoped<IQueryHandler<FindSuppliersQuery, PagedResult<SupplierDto>>, FindSuppliersQueryHandler>();
         services.AddScoped<ICommandHandler<SaveSupplierCommand, SupplierDto>, SaveSupplierCommandHandler>();
         services.AddScoped<IQueryHandler<GetSuppliersQuery, IReadOnlyList<SupplierDto>>, GetSuppliersQueryHandler>();

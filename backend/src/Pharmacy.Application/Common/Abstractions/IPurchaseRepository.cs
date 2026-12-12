@@ -36,4 +36,6 @@ public interface IPurchaseRepository
     Task<string> NextInvoiceNumberAsync(DateTime date, CancellationToken cancellationToken);
 
     void Add(PurchaseInvoice invoice);
+
+    void Remove(PurchaseInvoice invoice);
 }

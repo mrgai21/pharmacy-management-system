@@ -15,4 +15,5 @@ public sealed record CreatePurchaseCommand(
     decimal Discount,
     decimal Expenses,
     decimal Tax,
+    bool SaveAsDraft,
     IReadOnlyList<PurchaseLineInput> Lines) : ICommand<PurchaseDto>;

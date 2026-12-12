@@ -3,6 +3,8 @@ using Microsoft.AspNetCore.Mvc;
 using Pharmacy.Application.Common.Messaging;
 using Pharmacy.Application.Common.Models;
 using Pharmacy.Application.Features.Purchases.Commands.CreatePurchase;
+using Pharmacy.Application.Features.Purchases.Commands.PostPurchase;
+using Pharmacy.Application.Features.Purchases.Commands.DeletePurchaseDraft;
 using Pharmacy.Application.Features.Purchases.Commands.UpdatePurchasePrices;
 using Pharmacy.Application.Features.Purchases.Queries.GetPurchase;
 using Pharmacy.Application.Features.Purchases.Queries.GetPurchases;
@@ -46,6 +48,25 @@ public sealed class PurchasesController : ApiControllerBase
             StatusCodes.Status201Created);
 
     /// <summary>Changes the selling price on the invoice's lines, so the counter charges the new price.</summary>
+    /// <summary>Posts a draft invoice: its lines reach stock and it becomes history.</summary>
+    [HttpPost("{id:int}/post")]
+    [Authorize(Policy = "perm:purchases.create")]
+    [ProducesResponseType<PurchaseDto>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> Post(int id, CancellationToken cancellationToken) =>
+        FromResult(await _sender.SendAsync(new PostPurchaseCommand(id), cancellationToken));
+
+    /// <summary>Throws away a draft invoice. Completed invoices are never deleted.</summary>
+    [HttpDelete("{id:int}")]
+    [Authorize(Policy = "perm:purchases.create")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    public async Task<IActionResult> DeleteDraft(int id, CancellationToken cancellationToken)
+    {
+        var result = await _sender.SendAsync(new DeletePurchaseDraftCommand(id), cancellationToken);
+
+        return result.IsSuccess ? NoContent() : ProblemResponse(result.Error!);
+    }
+
     [HttpPut("{id:int}/prices")]
     [Authorize(Policy = "perm:purchases.create")]
     [ProducesResponseType<PurchaseDto>(StatusCodes.Status200OK)]

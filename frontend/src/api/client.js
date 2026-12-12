@@ -189,6 +189,8 @@ export const api = {
         method: 'POST',
         body: JSON.stringify(input)
     }),
+    postPurchase: (id) => request(`/api/purchases/${id}/post`, { method: 'POST' }),
+    deletePurchaseDraft: (id) => request(`/api/purchases/${id}`, { method: 'DELETE' }),
     prescriptions: (params) => {
         const query = new URLSearchParams();
         if (params.search)
