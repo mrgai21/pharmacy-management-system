@@ -7,6 +7,7 @@ const emptyForm = {
     phone2: '',
     address: '',
     isActive: true,
+    creditLimit: '0',
     diseases: []
 };
 export function CustomerFormPage() {
@@ -40,6 +41,7 @@ export function CustomerFormPage() {
                         phone2: customer.phone2 ?? '',
                         address: customer.address ?? '',
                         isActive: customer.isActive,
+                        creditLimit: String(customer.creditLimit ?? 0),
                         diseases: customer.chronicDiseases.map((item) => item.disease)
                     });
                     setDiagnosed(Object.fromEntries(customer.chronicDiseases.map((item) => [item.disease, item.diagnosedDate])));
@@ -77,7 +79,8 @@ export function CustomerFormPage() {
             phone: form.phone || null,
             phone2: form.phone2 || null,
             address: form.address || null,
-            chronicDiseases: form.diseases
+            chronicDiseases: form.diseases,
+            creditLimit: Number(form.creditLimit) || 0
         };
         try {
             if (customerId) {
@@ -144,6 +147,15 @@ export function CustomerFormPage() {
             <label htmlFor="address">العنوان</label>
             <input id="address" value={form.address} onChange={(event) => setForm({ ...form, address: event.target.value })} placeholder="المدينة أو الشارع"/>
           </div>
+        </div>
+
+        <div className="field field--plain" style={{ marginTop: 16, maxWidth: 320 }}>
+          <label htmlFor="creditLimit">حد الائتمان (آجل)</label>
+          <input id="creditLimit" type="number" min={0} step="50" value={form.creditLimit} onChange={(event) => setForm({ ...form, creditLimit: event.target.value })}/>
+          <span className="muted" style={{ fontSize: 12 }}>
+            أقصى مبلغ يُسمح للمريض بأخذه على حسابه. اتركه صفراً لحساب بلا حد.
+          </span>
+          {fieldErrors.creditLimit && <span className="field__error">{fieldErrors.creditLimit[0]}</span>}
         </div>
 
         {customerId && (<div className="field field--plain" style={{ marginTop: 16, maxWidth: 240 }}>

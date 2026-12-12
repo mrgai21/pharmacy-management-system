@@ -16,7 +16,7 @@ partial class PharmacyDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261212162942_AddTradeIn";
+    public override string LastMigrationId => "20261212182926_AddCustomerCredit";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -262,6 +262,10 @@ partial class PharmacyDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("nvarchar(40)")
                     .HasColumnName("Code");
 
+                b.Property<decimal>("CreditLimit")
+                    .HasColumnType("decimal(18,2)")
+                    .HasColumnName("CreditLimit");
+
                 b.Property<string>("FullName")
                     .IsRequired()
                     .HasMaxLength(200)
@@ -332,6 +336,78 @@ partial class PharmacyDbContextModelSnapshot : ModelSnapshot
                     .IsUnique();
 
                 b.ToTable("CustomerConditions");
+            });
+
+        modelBuilder.Entity("Pharmacy.Domain.Entities.CustomerCreditEntry", b =>
+            {
+                var id = b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("int")
+                    .HasColumnName("customer_credit_entry_id");
+
+                SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
+
+                b.Property<decimal>("Amount")
+                    .HasColumnType("decimal(18,2)")
+                    .HasColumnName("Amount");
+
+                b.Property<DateTime>("CreatedAt")
+                    .HasColumnType("datetime2")
+                    .HasColumnName("CreatedAt");
+
+                b.Property<int>("CustomerId")
+                    .HasColumnType("int")
+                    .HasColumnName("customer_id");
+
+                b.Property<DateTime>("EntryDate")
+                    .HasColumnType("datetime2")
+                    .HasColumnName("EntryDate");
+
+                b.Property<string>("Note")
+                    .HasMaxLength(300)
+                    .HasColumnType("nvarchar(300)")
+                    .HasColumnName("Note");
+
+                b.Property<string>("Reference")
+                    .HasMaxLength(40)
+                    .HasColumnType("nvarchar(40)")
+                    .HasColumnName("Reference");
+
+                b.Property<int?>("SalesInvoiceId")
+                    .HasColumnType("int")
+                    .HasColumnName("SalesInvoiceId");
+
+                b.Property<int?>("SalesReturnId")
+                    .HasColumnType("int")
+                    .HasColumnName("SalesReturnId");
+
+                b.Property<int?>("ShiftId")
+                    .HasColumnType("int")
+                    .HasColumnName("ShiftId");
+
+                b.Property<string>("Type")
+                    .IsRequired()
+                    .HasMaxLength(40)
+                    .HasColumnType("nvarchar(40)")
+                    .HasColumnName("Type");
+
+                b.Property<int>("UserId")
+                    .HasColumnType("int")
+                    .HasColumnName("user_id");
+
+                b.HasKey("Id");
+
+                b.HasIndex("SalesInvoiceId");
+
+                b.HasIndex("SalesReturnId");
+
+                b.HasIndex("ShiftId");
+
+                b.HasIndex("UserId");
+
+                b.HasIndex("CustomerId", "EntryDate");
+
+                b.ToTable("CustomerCreditEntries");
             });
 
         modelBuilder.Entity("Pharmacy.Domain.Entities.Disease", b =>
@@ -1666,6 +1742,46 @@ partial class PharmacyDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("Customer");
             });
 
+        modelBuilder.Entity("Pharmacy.Domain.Entities.CustomerCreditEntry", b =>
+            {
+                b.HasOne("Pharmacy.Domain.Entities.Customer", "Customer")
+                    .WithMany("CreditEntries")
+                    .HasForeignKey("CustomerId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.HasOne("Pharmacy.Domain.Entities.SalesInvoice", "SalesInvoice")
+                    .WithMany()
+                    .HasForeignKey("SalesInvoiceId")
+                    .OnDelete(DeleteBehavior.Restrict);
+
+                b.HasOne("Pharmacy.Domain.Entities.SalesReturn", "SalesReturn")
+                    .WithMany()
+                    .HasForeignKey("SalesReturnId")
+                    .OnDelete(DeleteBehavior.Restrict);
+
+                b.HasOne("Pharmacy.Domain.Entities.Shift", "Shift")
+                    .WithMany()
+                    .HasForeignKey("ShiftId")
+                    .OnDelete(DeleteBehavior.Restrict);
+
+                b.HasOne("Pharmacy.Domain.Entities.AppUser", "User")
+                    .WithMany()
+                    .HasForeignKey("UserId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.Navigation("Customer");
+
+                b.Navigation("SalesInvoice");
+
+                b.Navigation("SalesReturn");
+
+                b.Navigation("Shift");
+
+                b.Navigation("User");
+            });
+
         modelBuilder.Entity("Pharmacy.Domain.Entities.DiseaseMonograph", b =>
             {
                 b.HasOne("Pharmacy.Domain.Entities.Disease", "Disease")
@@ -2207,6 +2323,8 @@ partial class PharmacyDbContextModelSnapshot : ModelSnapshot
         modelBuilder.Entity("Pharmacy.Domain.Entities.Customer", b =>
             {
                 b.Navigation("Conditions");
+
+                b.Navigation("CreditEntries");
 
                 b.Navigation("MedicationPlans");
 

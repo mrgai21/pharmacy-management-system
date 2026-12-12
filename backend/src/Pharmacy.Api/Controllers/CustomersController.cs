@@ -2,10 +2,13 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Pharmacy.Application.Common.Messaging;
 using Pharmacy.Application.Common.Models;
+using Pharmacy.Application.Features.Customers.Commands.AdjustCustomerAccount;
+using Pharmacy.Application.Features.Customers.Commands.RecordCustomerPayment;
 using Pharmacy.Application.Features.Customers.Commands.RegisterCustomer;
 using Pharmacy.Application.Features.Customers.Commands.SetChronicDiseases;
 using Pharmacy.Application.Features.Customers.Commands.UpdateCustomer;
 using Pharmacy.Application.Features.Customers.Queries.GetCustomer;
+using Pharmacy.Application.Features.Customers.Queries.GetCustomerAccount;
 using Pharmacy.Application.Features.Customers.Queries.SearchCustomers;
 
 namespace Pharmacy.Api.Controllers;
@@ -64,7 +67,15 @@ public sealed class CustomersController : ApiControllerBase
         [FromBody] UpdateCustomerRequest request,
         CancellationToken cancellationToken) =>
         FromResult(await _sender.SendAsync(
-            new UpdateCustomerCommand(id, request.FullName, request.Phone, request.Phone2, request.Address, request.IsActive, request.ChronicDiseases),
+            new UpdateCustomerCommand(
+                id,
+                request.FullName,
+                request.Phone,
+                request.Phone2,
+                request.Address,
+                request.IsActive,
+                request.ChronicDiseases,
+                request.CreditLimit),
             cancellationToken));
 
     [HttpPut("{id:int}/chronic-diseases")]
@@ -77,6 +88,47 @@ public sealed class CustomersController : ApiControllerBase
         CancellationToken cancellationToken) =>
         FromResult(await _sender.SendAsync(
             new SetCustomerChronicDiseasesCommand(id, request.Diseases),
+            cancellationToken));
+
+    /// <summary>
+    /// A patient's account (آجل): what they owe now, what the agreed limit leaves them, and the lines of
+    /// the statement for the period asked for.
+    /// </summary>
+    [HttpGet("{id:int}/account")]
+    [ProducesResponseType<CustomerAccountDto>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> Account(
+        int id,
+        [FromQuery] DateTime? from,
+        [FromQuery] DateTime? to,
+        CancellationToken cancellationToken = default) =>
+        FromResult(await _sender.SendAsync(new GetCustomerAccountQuery(id, from, to), cancellationToken));
+
+    /// <summary>A payment against what the patient owes. Cash goes into the employee's open drawer.</summary>
+    [HttpPost("{id:int}/payments")]
+    [ProducesResponseType<CustomerAccountDto>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> RecordPayment(
+        int id,
+        [FromBody] RecordPaymentRequest request,
+        CancellationToken cancellationToken = default) =>
+        FromResult(await _sender.SendAsync(
+            new RecordCustomerPaymentCommand(id, request.Amount, request.Method, request.Note),
+            cancellationToken));
+
+    /// <summary>A correction to an account. Only an administrator may change what a patient owes.</summary>
+    [HttpPost("{id:int}/adjustments")]
+    [Authorize(Roles = "Administrator")]
+    [ProducesResponseType<CustomerAccountDto>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> Adjust(
+        int id,
+        [FromBody] AdjustAccountRequest request,
+        CancellationToken cancellationToken = default) =>
+        FromResult(await _sender.SendAsync(
+            new AdjustCustomerAccountCommand(id, request.Amount, request.Note),
             cancellationToken));
 
     public sealed record SetChronicDiseasesRequest(IReadOnlyList<Domain.Enums.ChronicDisease> Diseases);

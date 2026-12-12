@@ -29,7 +29,7 @@ export function CustomersPage() {
         <div>
           <h2 className="page-title">المرضى</h2>
           <div className="page-subtitle">
-            {result ? `${result.totalCount} مريض مسجّل` : 'جارٍ التحميل…'} — الصيدلي هو من يسجّل بيانات المريض والأمراض المزمنة
+            {result ? `${result.totalCount} مريض مسجّل` : 'جارٍ التحميل…'} — الصيدلي يسجّل بيانات المريض، وحساب الآجل يظهر بجانب اسمه
           </div>
         </div>
         <Link to="/customers/new" className="btn btn--primary">
@@ -63,12 +63,14 @@ export function CustomersPage() {
                   <th>الاسم</th>
                   <th>الموبايل</th>
                   <th>الأمراض المزمنة</th>
+                  <th>المستحق على الحساب</th>
+                  <th>حد الائتمان</th>
                   <th />
                 </tr>
               </thead>
               <tbody>
                 {result?.items.map((customer) => (<tr key={customer.id}>
-                    <td className="muted">{customer.code}</td>
+                    <td className="muted" style={{ whiteSpace: 'nowrap' }}>{customer.code}</td>
                     <td style={{ fontWeight: 600 }}>{customer.fullName}</td>
                     <td>{customer.phone ?? '—'}</td>
                     <td>
@@ -78,8 +80,15 @@ export function CustomersPage() {
                             </span>))}
                         </div>)}
                     </td>
-                    <td style={{ textAlign: 'left' }}>
-                      <Link to={`/customers/${customer.id}`} className="link-button">
+                    <td style={{ whiteSpace: 'nowrap', fontWeight: customer.balance > 0 ? 600 : 400, color: customer.balance > 0 ? 'var(--danger)' : undefined }}>
+                      {customer.balance > 0 ? `${customer.balance.toFixed(2)} ج.م` : '—'}
+                    </td>
+                    <td className="muted" style={{ whiteSpace: 'nowrap' }}>{customer.creditLimit > 0 ? `${customer.creditLimit.toFixed(2)} ج.م` : 'بلا حد'}</td>
+                    <td style={{ textAlign: 'left', whiteSpace: 'nowrap' }}>
+                      <Link to={`/customers/${customer.id}/account`} className="link-button">
+                        الحساب
+                      </Link>
+                      <Link to={`/customers/${customer.id}`} className="link-button" style={{ marginInlineStart: 10 }}>
                         تعديل
                       </Link>
                     </td>

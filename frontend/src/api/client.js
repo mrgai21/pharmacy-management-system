@@ -136,6 +136,24 @@ export const api = {
         method: 'PUT',
         body: JSON.stringify(input)
     }),
+    customerAccount: (id, params = {}) => {
+        const query = new URLSearchParams();
+        if (params.from)
+            query.set('from', params.from);
+        if (params.to)
+            query.set('to', params.to);
+        const suffix = query.toString();
+        return request(`/api/customers/${id}/account${suffix ? `?${suffix}` : ''}`);
+    },
+    recordCustomerPayment: (id, input) => request(`/api/customers/${id}/payments`, {
+        method: 'POST',
+        body: JSON.stringify(input)
+    }),
+    adjustCustomerAccount: (id, input) => request(`/api/customers/${id}/adjustments`, {
+        method: 'POST',
+        body: JSON.stringify(input)
+    }),
+    debtReport: () => request('/api/reports/debts'),
     suppliers: () => request('/api/suppliers'),
     purchases: (params) => {
         const query = new URLSearchParams();

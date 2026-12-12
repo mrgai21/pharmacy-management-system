@@ -12,4 +12,5 @@ public sealed record RegisterCustomerCommand(
     string? Phone,
     string? Phone2,
     string? Address,
-    IReadOnlyList<ChronicDisease> ChronicDiseases) : ICommand<CustomerDto>;
+    IReadOnlyList<ChronicDisease> ChronicDiseases,
+    decimal CreditLimit) : ICommand<CustomerDto>;

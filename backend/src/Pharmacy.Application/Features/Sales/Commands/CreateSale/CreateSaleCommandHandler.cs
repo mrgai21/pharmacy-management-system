@@ -18,6 +18,8 @@ public sealed class CreateSaleCommandHandler : ICommandHandler<CreateSaleCommand
     private readonly IInventoryStockRepository _stock;
     private readonly IPrescriptionRepository _prescriptions;
     private readonly IUserRepository _users;
+    private readonly ICustomerRepository _customers;
+    private readonly ICustomerCreditRepository _credit;
     private readonly IReferenceDataRepository _referenceData;
     private readonly IUnitOfWork _unitOfWork;
     private readonly ICurrentUser _currentUser;
@@ -30,6 +32,8 @@ public sealed class CreateSaleCommandHandler : ICommandHandler<CreateSaleCommand
         IInventoryStockRepository stock,
         IPrescriptionRepository prescriptions,
         IUserRepository users,
+        ICustomerRepository customers,
+        ICustomerCreditRepository credit,
         IReferenceDataRepository referenceData,
         IUnitOfWork unitOfWork,
         ICurrentUser currentUser,
@@ -41,6 +45,8 @@ public sealed class CreateSaleCommandHandler : ICommandHandler<CreateSaleCommand
         _stock = stock;
         _prescriptions = prescriptions;
         _users = users;
+        _customers = customers;
+        _credit = credit;
         _referenceData = referenceData;
         _unitOfWork = unitOfWork;
         _currentUser = currentUser;
@@ -229,6 +235,8 @@ public sealed class CreateSaleCommandHandler : ICommandHandler<CreateSaleCommand
         var total = grossTotal - discountTotal;
         decimal? paidAmount = null;
         decimal? change = null;
+        decimal? onAccount = null;
+        Customer? creditCustomer = null;
 
         if (command.PaymentType == PaymentType.Cash)
         {
@@ -239,6 +247,38 @@ public sealed class CreateSaleCommandHandler : ICommandHandler<CreateSaleCommand
 
             paidAmount = paid;
             change = paid - total;
+        }
+        else if (command.PaymentType == PaymentType.Credit)
+        {
+            // The account sale: what the patient does not pay now is charged to their account, and the
+            // agreed limit decides whether that is allowed at all.
+            creditCustomer = await _customers.GetWithConditionsAsync(command.CustomerId!.Value, cancellationToken);
+
+            if (creditCustomer is null)
+            {
+                return Error.Validation("customerId", "العميل غير موجود.");
+            }
+
+            if (!creditCustomer.IsActive)
+            {
+                return Error.Validation("customerId", $"حساب {creditCustomer.FullName} غير نشط، لا يمكن البيع عليه آجل.");
+            }
+
+            var split = CustomerCreditPolicy.SplitPayment(total, command.PaidAmount);
+            var balance = await _credit.GetBalanceAsync(creditCustomer.Id, cancellationToken);
+
+            if (CustomerCreditPolicy.ValidateCharge(balance, creditCustomer.CreditLimit, split.OnAccount, creditCustomer.FullName) is { } limitError)
+            {
+                return Error.Validation("customerId", limitError);
+            }
+
+            paidAmount = split.Paid;
+            onAccount = split.OnAccount;
+
+            if (command.PaidAmount is { } handed && handed > total)
+            {
+                change = decimal.Round(handed - total, 2);
+            }
         }
 
         var invoice = new SalesInvoice
@@ -291,13 +331,42 @@ public sealed class CreateSaleCommandHandler : ICommandHandler<CreateSaleCommand
                 Amount = total
             });
         }
+        else if (command.PaymentType == PaymentType.Credit)
+        {
+            // A part payment taken at the counter is money in the drawer even though the sale is on account.
+            if (paidAmount is > 0)
+            {
+                _shifts.AddCashDrawerTransaction(new CashDrawerTransaction
+                {
+                    ShiftId = shift.Id,
+                    Type = CashDrawerTransactionType.Sale,
+                    Amount = paidAmount.Value
+                });
+            }
+
+            if (onAccount is > 0)
+            {
+                _credit.Add(new CustomerCreditEntry
+                {
+                    CustomerId = creditCustomer!.Id,
+                    EntryDate = now,
+                    Type = CustomerCreditEntryType.Invoice,
+                    Amount = onAccount.Value,
+                    Reference = invoice.InvoiceNo,
+                    SalesInvoice = invoice,
+                    ShiftId = shift.Id,
+                    UserId = userId,
+                    CreatedAt = now
+                });
+            }
+        }
 
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         var saved = await _sales.GetByIdAsync(invoice.Id, cancellationToken);
         var pharmacyName = await _referenceData.GetSettingAsync("pharmacy.name", cancellationToken) ?? "صيدلية";
 
-        return saved!.ToDto(paidAmount, change, pharmacyName);
+        return saved!.ToDto(paidAmount, change, pharmacyName, onAccount);
     }
 
     private static string[] FirstMessage(Common.Errors.Error? error) =>

@@ -16,6 +16,7 @@ export function ReportsPage() {
     const [to, setTo] = useState(presets[2].to);
     const [report, setReport] = useState(null);
     const [stock, setStock] = useState(null);
+    const [debts, setDebts] = useState(null);
     const [error, setError] = useState(null);
     const [loading, setLoading] = useState(true);
     const load = useCallback(async () => {
@@ -25,8 +26,11 @@ export function ReportsPage() {
             if (tab === 'sales') {
                 setReport(await api.salesReport({ from, to }));
             }
-            else {
+            else if (tab === 'stock') {
                 setStock(await api.stockReport());
+            }
+            else {
+                setDebts(await api.debtReport());
             }
         }
         catch (exception) {
@@ -45,7 +49,7 @@ export function ReportsPage() {
       <div className="card__header" style={{ marginBottom: 0 }}>
         <div>
           <h2 className="page-title">التقارير</h2>
-          <div className="page-subtitle">المبيعات والمرتجعات على فترة، وقيمة المخزون وتوزيعه</div>
+          <div className="page-subtitle">المبيعات والمرتجعات على فترة، وقيمة المخزون وتوزيعه، ومديونية المرضى</div>
         </div>
       </div>
 
@@ -56,6 +60,9 @@ export function ReportsPage() {
           </button>
           <button type="button" className={`btn ${tab === 'stock' ? 'btn--primary' : 'btn--ghost'}`} onClick={() => setTab('stock')}>
             تقرير المخزون
+          </button>
+          <button type="button" className={`btn ${tab === 'debts' ? 'btn--primary' : 'btn--ghost'}`} onClick={() => setTab('debts')}>
+            مديونية المرضى
           </button>
         </div>
 
@@ -251,6 +258,69 @@ export function ReportsPage() {
                 </tbody>
               </table>
             </div>
+          </div>
+        </>) : tab === 'debts' && debts ? (<>
+          <div className="kpi-grid">
+            <div className="kpi">
+              <span className="muted">إجمالي المديونية على المرضى</span>
+              <span className="kpi__value">{debts.totalReceivables.toFixed(2)} ج.م</span>
+              <span className="muted" style={{ fontSize: 12 }}>
+                {debts.customersWithDebt} مريض عليهم رصيد
+              </span>
+            </div>
+            <div className="kpi">
+              <span className="muted">تجاوزوا حد الائتمان</span>
+              <span className="kpi__value" style={{ color: debts.overLimitCount > 0 ? 'var(--danger)' : undefined }}>
+                {debts.overLimitCount}
+              </span>
+              <span className="muted" style={{ fontSize: 12 }}>
+                بإجمالي {debts.overLimitTotal.toFixed(2)} ج.م
+              </span>
+            </div>
+          </div>
+
+          <div className="card">
+            <div className="card__header">
+              <h3 style={{ fontSize: 16 }}>أرصدة المرضى</h3>
+              <span className="muted" style={{ fontSize: 12 }}>الأكبر مديونية أولاً</span>
+            </div>
+
+            {debts.customers.length === 0 ? (<div className="empty">
+                <strong>لا توجد مديونيات</strong>
+                <span className="muted">كل حسابات المرضى مسدّدة.</span>
+              </div>) : (<div className="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>الكود</th>
+                      <th>المريض</th>
+                      <th>الموبايل</th>
+                      <th>المستحق</th>
+                      <th>حد الائتمان</th>
+                      <th>المتاح</th>
+                      <th>آخر حركة</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {debts.customers.map((customer) => (<tr key={customer.customerId}>
+                        <td className="muted">{customer.code}</td>
+                        <td style={{ fontWeight: 600 }}>{customer.fullName}</td>
+                        <td>{customer.phone ?? '—'}</td>
+                        <td style={{ fontWeight: 600, color: 'var(--danger)' }}>{customer.balance.toFixed(2)} ج.م</td>
+                        <td className="muted">{customer.creditLimit > 0 ? `${customer.creditLimit.toFixed(2)} ج.م` : 'بلا حد'}</td>
+                        <td style={{ color: customer.overLimit ? 'var(--danger)' : undefined }}>
+                          {customer.availableCredit === null ? '—' : `${customer.availableCredit.toFixed(2)} ج.م`}
+                          {customer.overLimit ? ' (تجاوز)' : ''}
+                        </td>
+                        <td className="muted">
+                          {customer.lastEntryDate
+                    ? new Date(customer.lastEntryDate).toLocaleDateString('ar-EG')
+                    : '—'}
+                        </td>
+                      </tr>))}
+                  </tbody>
+                </table>
+              </div>)}
           </div>
         </>) : null}
     </>);

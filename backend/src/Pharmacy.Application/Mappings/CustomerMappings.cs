@@ -6,7 +6,7 @@ namespace Pharmacy.Application.Mappings;
 
 public static class CustomerMappings
 {
-    public static CustomerDto ToDto(this Customer customer) => new(
+    public static CustomerDto ToDto(this Customer customer, decimal balance = 0m) => new(
         customer.Id,
         customer.Code,
         customer.FullName,
@@ -14,6 +14,8 @@ public static class CustomerMappings
         customer.Phone2,
         customer.Address,
         customer.IsActive,
+        customer.CreditLimit,
+        balance,
         customer.Conditions
             .Where(condition => condition.IsActive)
             .OrderBy(condition => condition.ChronicDisease)
@@ -24,7 +26,7 @@ public static class CustomerMappings
                 condition.Notes))
             .ToList());
 
-    public static CustomerSummaryDto ToSummary(this Customer customer) => new(
+    public static CustomerSummaryDto ToSummary(this Customer customer, decimal balance = 0m) => new(
         customer.Id,
         customer.Code,
         customer.FullName,
@@ -34,5 +36,7 @@ public static class CustomerMappings
             .Where(condition => condition.IsActive)
             .OrderBy(condition => condition.ChronicDisease)
             .Select(condition => condition.ChronicDisease.ToArabic())
-            .ToList());
+            .ToList(),
+        balance,
+        customer.CreditLimit);
 }

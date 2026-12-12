@@ -40,3 +40,22 @@ public sealed record StockReportDto(
     int ExpiredCount,
     decimal ExpiredValue,
     IReadOnlyList<StockCategoryDto> ByCategory);
+
+public sealed record CustomerDebtDto(
+    int CustomerId,
+    string Code,
+    string FullName,
+    string? Phone,
+    decimal Balance,
+    decimal CreditLimit,
+    decimal? AvailableCredit,
+    bool OverLimit,
+    DateTime? LastEntryDate);
+
+/// <summary>What the pharmacy is owed (FR-RPT-05): the total, and each patient behind it.</summary>
+public sealed record DebtReportDto(
+    decimal TotalReceivables,
+    int CustomersWithDebt,
+    int OverLimitCount,
+    decimal OverLimitTotal,
+    IReadOnlyList<CustomerDebtDto> Customers);

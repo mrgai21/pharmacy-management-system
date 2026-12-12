@@ -10,6 +10,7 @@ import { PosPage } from './pages/PosPage';
 import { SalesHistoryPage } from './pages/SalesHistoryPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { CustomersPage } from './pages/CustomersPage';
+import { CustomerAccountPage } from './pages/CustomerAccountPage';
 import { CustomerFormPage } from './pages/CustomerFormPage';
 import { PurchasesPage } from './pages/PurchasesPage';
 import { PrescriptionsPage } from './pages/PrescriptionsPage';
@@ -39,6 +40,7 @@ export function App() {
           <Route path="/customers" element={<CustomersPage />}/>
           <Route path="/customers/new" element={<CustomerFormPage />}/>
           <Route path="/customers/:id" element={<CustomerFormPage />}/>
+          <Route path="/customers/:id/account" element={<CustomerAccountPage />}/>
           <Route path="/purchases" element={<PurchasesPage />}/>
           <Route path="/returns" element={<ReturnsPage />}/>
           <Route path="/shift" element={<ShiftPage />}/>

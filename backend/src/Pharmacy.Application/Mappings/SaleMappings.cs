@@ -22,7 +22,8 @@ public static class SaleMappings
         this SalesInvoice invoice,
         decimal? paidAmount = null,
         decimal? change = null,
-        string pharmacyName = "صيدلية")
+        string pharmacyName = "صيدلية",
+        decimal? onAccount = null)
     {
         var lines = invoice.Items
             .OrderBy(item => item.Id)
@@ -72,8 +73,9 @@ public static class SaleMappings
             invoice.TotalAmount,
             paidAmount,
             change,
+            onAccount,
             lines,
-            BuildReceipt(invoice, lines, grossAmount, netAmount, paidAmount, change, pharmacyName));
+            BuildReceipt(invoice, lines, grossAmount, netAmount, paidAmount, change, pharmacyName, onAccount));
     }
 
     private static ReceiptDto BuildReceipt(
@@ -83,7 +85,8 @@ public static class SaleMappings
         decimal netAmount,
         decimal? paidAmount,
         decimal? change,
-        string pharmacyName)
+        string pharmacyName,
+        decimal? onAccount)
     {
         var receiptLines = lines
             .Select(line => new ReceiptLineDto(
@@ -110,6 +113,7 @@ public static class SaleMappings
             invoice.PaymentType,
             invoice.PaymentType.ToArabic(),
             paidAmount,
-            change);
+            change,
+            onAccount);
     }
 }

@@ -35,8 +35,13 @@ public class Customer
     [Column("IsActive")]
     public bool IsActive { get; set; } = true;
 
+    /// <summary>How far the pharmacy will let this patient's account run (آجل). Zero means no ceiling.</summary>
+    [Column("CreditLimit", TypeName = "decimal(18,2)")]
+    public decimal CreditLimit { get; set; }
+
     public ICollection<SalesInvoice> SalesInvoices { get; set; } = new List<SalesInvoice>();
     public ICollection<CustomerCondition> Conditions { get; set; } = new List<CustomerCondition>();
     public ICollection<MedicationPlan> MedicationPlans { get; set; } = new List<MedicationPlan>();
     public ICollection<Prescription> Prescriptions { get; set; } = new List<Prescription>();
+    public ICollection<CustomerCreditEntry> CreditEntries { get; set; } = new List<CustomerCreditEntry>();
 }

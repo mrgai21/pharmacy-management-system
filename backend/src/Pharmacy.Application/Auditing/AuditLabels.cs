@@ -26,7 +26,9 @@ public static class AuditLabels
         ["UpdateCustomerCommand"] = ("تعديل بيانات مريض", "Customer"),
         ["SetCustomerChronicDiseasesCommand"] = ("تعديل الأمراض المزمنة لمريض", "Customer"),
         ["CreateSalesReturnCommand"] = ("تسجيل مرتجع بيع", "SalesReturn"),
-        ["CreateGeneralReturnCommand"] = ("تسجيل مرتجع بدون فاتورة", "GeneralReturn")
+        ["CreateGeneralReturnCommand"] = ("تسجيل مرتجع بدون فاتورة", "GeneralReturn"),
+        ["RecordCustomerPaymentCommand"] = ("تحصيل دفعة من حساب عميل", "CustomerCreditEntry"),
+        ["AdjustCustomerAccountCommand"] = ("تسوية حساب عميل", "CustomerCreditEntry")
     };
 
     public static bool TryGet(string action, out string summary, out string entity)

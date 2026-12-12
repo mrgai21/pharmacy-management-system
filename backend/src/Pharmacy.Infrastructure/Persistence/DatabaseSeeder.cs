@@ -519,10 +519,73 @@ public static class DatabaseSeeder
         drawerMovements.Add(new CashDrawerTransaction { ShiftId = shifts[^1].Id, Type = CashDrawerTransactionType.Expense, Amount = 45m });
         drawerMovements.Add(new CashDrawerTransaction { ShiftId = shifts[^2].Id, Type = CashDrawerTransactionType.Expense, Amount = 60m });
 
+        // Patient accounts (آجل): a credit invoice charges the patient's account, and every account that
+        // owes something paid part of it back at the counter today, so the statements have both sides.
+        var creditEntries = new List<CustomerCreditEntry>();
+        var receiptSequence = 0;
+
+        foreach (var invoice in invoices.Where(invoice => invoice.PaymentType == PaymentType.Credit && invoice.CustomerId is not null))
+        {
+            creditEntries.Add(new CustomerCreditEntry
+            {
+                CustomerId = invoice.CustomerId!.Value,
+                EntryDate = invoice.InvoiceDate,
+                Type = CustomerCreditEntryType.Invoice,
+                Amount = invoice.TotalAmount,
+                Reference = invoice.InvoiceNo,
+                SalesInvoice = invoice,
+                ShiftId = invoice.ShiftId,
+                UserId = invoice.UserId,
+                CreatedAt = invoice.InvoiceDate
+            });
+        }
+
+        foreach (var account in creditEntries.GroupBy(entry => entry.CustomerId).ToList())
+        {
+            var paid = Math.Round(account.Sum(entry => entry.Amount) * 0.4m, 2);
+
+            if (paid <= 0)
+            {
+                continue;
+            }
+
+            receiptSequence++;
+            var paidAt = today.AddHours(11).AddMinutes(receiptSequence);
+
+            creditEntries.Add(new CustomerCreditEntry
+            {
+                CustomerId = account.Key,
+                EntryDate = paidAt,
+                Type = CustomerCreditEntryType.Payment,
+                Amount = -paid,
+                Reference = $"RCP-{paidAt:yyyyMMdd}-{receiptSequence:D4}",
+                ShiftId = shifts[^1].Id,
+                UserId = cashier.Id,
+                Note = "دفعة على الحساب",
+                CreatedAt = paidAt
+            });
+
+            drawerMovements.Add(new CashDrawerTransaction
+            {
+                ShiftId = shifts[^1].Id,
+                Type = CashDrawerTransactionType.Receipt,
+                Amount = paid
+            });
+        }
+
         db.SalesInvoices.AddRange(invoices);
         db.CashDrawerTransactions.AddRange(drawerMovements);
         db.Prescriptions.AddRange(prescriptions);
+        db.CustomerCreditEntries.AddRange(creditEntries);
         await db.SaveChangesAsync(cancellationToken);
+
+        // The limit the pharmacist agreed with each patient, never below what the account already owes,
+        // so the seeded data agrees with the rule the till enforces. Zero means no ceiling.
+        foreach (var customer in customers)
+        {
+            var owed = creditEntries.Where(entry => entry.CustomerId == customer.Id).Sum(entry => entry.Amount);
+            customer.CreditLimit = owed <= 0 ? 0m : Math.Ceiling(owed / 500m) * 500m;
+        }
 
         // Close every shift except today's: expected cash is opening cash plus cash sales minus expenses.
         foreach (var shift in shifts.Where(shift => shift.ClosedAt is not null))

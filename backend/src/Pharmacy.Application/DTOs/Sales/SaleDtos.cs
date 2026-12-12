@@ -36,7 +36,8 @@ public sealed record ReceiptDto(
     PaymentType PaymentType,
     string PaymentTypeLabel,
     decimal? PaidAmount,
-    decimal? Change);
+    decimal? Change,
+    decimal? OnAccount);
 
 public sealed record ReceiptLineDto(
     string ItemName,
@@ -66,6 +67,7 @@ public sealed record SaleDto(
     decimal TotalAmount,
     decimal? PaidAmount,
     decimal? Change,
+    decimal? OnAccount,
     IReadOnlyList<SaleLineDto> Lines,
     ReceiptDto Receipt);
 

@@ -14,4 +14,5 @@ public sealed record UpdateCustomerCommand(
     string? Phone2,
     string? Address,
     bool IsActive,
-    IReadOnlyList<ChronicDisease> ChronicDiseases) : ICommand<CustomerDto>;
+    IReadOnlyList<ChronicDisease> ChronicDiseases,
+    decimal CreditLimit) : ICommand<CustomerDto>;

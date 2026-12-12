@@ -1,6 +1,7 @@
 using Microsoft.Extensions.DependencyInjection;
 using Pharmacy.Application.Common.Abstractions;
 using Pharmacy.Application.DTOs.Customers;
+using Pharmacy.Application.DTOs.Reports;
 using Pharmacy.Application.Common.Messaging;
 using Pharmacy.Application.Common.Models;
 using Pharmacy.Application.Auditing;
@@ -22,9 +23,12 @@ using Pharmacy.Application.Features.Items.Queries.GetItem;
 using Pharmacy.Application.Features.Items.Queries.GetItemByBarcode;
 using Pharmacy.Application.Features.Items.Queries.GetItems;
 using Pharmacy.Application.Features.Items.Commands.UpdateItem;
+using Pharmacy.Application.Features.Customers.Commands.AdjustCustomerAccount;
+using Pharmacy.Application.Features.Customers.Commands.RecordCustomerPayment;
 using Pharmacy.Application.Features.Customers.Commands.SetChronicDiseases;
 using Pharmacy.Application.Features.Customers.Commands.UpdateCustomer;
 using Pharmacy.Application.Features.Customers.Queries.GetCustomer;
+using Pharmacy.Application.Features.Customers.Queries.GetCustomerAccount;
 using Pharmacy.Application.Features.Customers.Commands.RegisterCustomer;
 using Pharmacy.Application.Features.Dashboard.Queries.GetDashboard;
 using Pharmacy.Application.Features.Prescriptions.Queries.GetPrescriptions;
@@ -32,6 +36,7 @@ using Pharmacy.Application.Features.Purchases.Commands.CreatePurchase;
 using Pharmacy.Application.Features.Purchases.Commands.UpdatePurchasePrices;
 using Pharmacy.Application.Features.Purchases.Queries.GetPurchase;
 using Pharmacy.Application.Features.Purchases.Queries.GetPurchases;
+using Pharmacy.Application.Features.Reports.Queries.GetDebtReport;
 using Pharmacy.Application.Features.Reports.Queries.GetSalesReport;
 using Pharmacy.Application.Features.Reports.Queries.GetStockReport;
 using Pharmacy.Application.Features.Returns.Commands.CreateGeneralReturn;
@@ -121,6 +126,11 @@ public static class DependencyInjection
         services.AddScoped<ICommandHandler<RegisterCustomerCommand, CustomerDto>, RegisterCustomerCommandHandler>();
         services.AddScoped<ICommandHandler<UpdateCustomerCommand, CustomerDto>, UpdateCustomerCommandHandler>();
 
+        // The patient account: the statement, the payments taken against it, and the corrections
+        services.AddScoped<IQueryHandler<GetCustomerAccountQuery, CustomerAccountDto>, GetCustomerAccountQueryHandler>();
+        services.AddScoped<ICommandHandler<RecordCustomerPaymentCommand, CustomerAccountDto>, RecordCustomerPaymentCommandHandler>();
+        services.AddScoped<ICommandHandler<AdjustCustomerAccountCommand, CustomerAccountDto>, AdjustCustomerAccountCommandHandler>();
+
         services.AddScoped<IQueryHandler<GetDashboardQuery, DashboardDto>, GetDashboardQueryHandler>();
         services.AddScoped<IQueryHandler<GetPrescriptionsQuery, PagedResult<PrescriptionListItemDto>>, GetPrescriptionsQueryHandler>();
         services.AddScoped<IQueryHandler<GetPurchasesQuery, PagedResult<PurchaseSummaryDto>>, GetPurchasesQueryHandler>();
@@ -142,6 +152,7 @@ public static class DependencyInjection
         services.AddScoped<IQueryHandler<GetAuditEntriesQuery, PagedResult<AuditEntryDto>>, GetAuditEntriesQueryHandler>();
         services.AddScoped<IQueryHandler<GetSalesReportQuery, SalesReportDto>, GetSalesReportQueryHandler>();
         services.AddScoped<IQueryHandler<GetStockReportQuery, StockReportDto>, GetStockReportQueryHandler>();
+        services.AddScoped<IQueryHandler<GetDebtReportQuery, DebtReportDto>, GetDebtReportQueryHandler>();
 
         services.AddScoped<ICommandHandler<HandoverShiftCommand, ShiftHandoverDto>, HandoverShiftCommandHandler>();
         services.AddScoped<IQueryHandler<GetShiftsQuery, PagedResult<ShiftListItemDto>>, GetShiftsQueryHandler>();

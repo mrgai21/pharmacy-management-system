@@ -37,7 +37,9 @@ public sealed class ShiftRepository : IShiftRepository
 
         var drawerNet = movements.Sum(movement => movement.Type switch
         {
-            CashDrawerTransactionType.Sale or CashDrawerTransactionType.Deposit => movement.Amount,
+            CashDrawerTransactionType.Sale
+                or CashDrawerTransactionType.Deposit
+                or CashDrawerTransactionType.Receipt => movement.Amount,
             CashDrawerTransactionType.Refund
                 or CashDrawerTransactionType.Expense
                 or CashDrawerTransactionType.Withdrawal => -movement.Amount,

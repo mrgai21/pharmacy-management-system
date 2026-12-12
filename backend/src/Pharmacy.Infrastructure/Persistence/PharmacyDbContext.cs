@@ -25,6 +25,7 @@ public class PharmacyDbContext : DbContext
     public DbSet<SalesInvoiceItem> SalesInvoiceItems => Set<SalesInvoiceItem>();
     public DbSet<SalesInvoice> SalesInvoices => Set<SalesInvoice>();
     public DbSet<Customer> Customers => Set<Customer>();
+    public DbSet<CustomerCreditEntry> CustomerCreditEntries => Set<CustomerCreditEntry>();
     public DbSet<SalesReturn> SalesReturns => Set<SalesReturn>();
     public DbSet<SalesReturnItem> SalesReturnItems => Set<SalesReturnItem>();
     public DbSet<GeneralReturn> GeneralReturns => Set<GeneralReturn>();

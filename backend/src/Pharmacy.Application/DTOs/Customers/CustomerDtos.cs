@@ -14,7 +14,9 @@ public sealed record CustomerSummaryDto(
     string FullName,
     string? Phone,
     int ChronicDiseaseCount,
-    IReadOnlyList<string> ChronicDiseaseLabels);
+    IReadOnlyList<string> ChronicDiseaseLabels,
+    decimal Balance,
+    decimal CreditLimit);
 
 public sealed record CustomerDto(
     int Id,
@@ -24,6 +26,8 @@ public sealed record CustomerDto(
     string? Phone2,
     string? Address,
     bool IsActive,
+    decimal CreditLimit,
+    decimal Balance,
     IReadOnlyList<ChronicDiseaseItemDto> ChronicDiseases);
 
 /// <summary>The edit form's body: the patient's details and the diseases ticked for them.</summary>
@@ -33,4 +37,5 @@ public sealed record UpdateCustomerRequest(
     string? Phone2,
     string? Address,
     bool IsActive,
-    IReadOnlyList<ChronicDisease> ChronicDiseases);
+    IReadOnlyList<ChronicDisease> ChronicDiseases,
+    decimal CreditLimit);

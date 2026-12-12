@@ -11,6 +11,7 @@ public sealed class CreateSalesReturnCommandHandler
     : ICommandHandler<CreateSalesReturnCommand, SalesReturnDto>
 {
     private readonly IReturnRepository _returns;
+    private readonly ICustomerCreditRepository _credit;
     private readonly IShiftRepository _shifts;
     private readonly IReferenceDataRepository _referenceData;
     private readonly ICurrentUser _currentUser;
@@ -19,6 +20,7 @@ public sealed class CreateSalesReturnCommandHandler
 
     public CreateSalesReturnCommandHandler(
         IReturnRepository returns,
+        ICustomerCreditRepository credit,
         IShiftRepository shifts,
         IReferenceDataRepository referenceData,
         ICurrentUser currentUser,
@@ -26,6 +28,7 @@ public sealed class CreateSalesReturnCommandHandler
         IDateTimeProvider clock)
     {
         _returns = returns;
+        _credit = credit;
         _shifts = shifts;
         _referenceData = referenceData;
         _currentUser = currentUser;
@@ -169,6 +172,28 @@ public sealed class CreateSalesReturnCommandHandler
                 ShiftId = shift.Id,
                 Type = CashDrawerTransactionType.Refund,
                 Amount = salesReturn.RefundAmount
+            });
+        }
+
+        // A sale that went on the patient's account is credited back to that account: no money leaves
+        // the drawer, because none came in for it.
+        if (invoice.PaymentType == PaymentType.Credit &&
+            invoice.CustomerId is { } creditCustomerId &&
+            salesReturn.RefundAmount > 0)
+        {
+            _credit.Add(new CustomerCreditEntry
+            {
+                CustomerId = creditCustomerId,
+                EntryDate = now,
+                Type = CustomerCreditEntryType.Return,
+                Amount = -salesReturn.RefundAmount,
+                Reference = invoice.InvoiceNo,
+                SalesInvoiceId = invoice.Id,
+                SalesReturn = salesReturn,
+                ShiftId = shift.Id,
+                UserId = userId,
+                Note = $"مرتجع من الفاتورة {invoice.InvoiceNo}",
+                CreatedAt = now
             });
         }
 

@@ -52,6 +52,11 @@ public sealed class UpdateCustomerCommandHandler : ICommandHandler<UpdateCustome
             errors["chronicDiseases"] = [$"أمراض غير معروفة: {string.Join(", ", unknown)}."];
         }
 
+        if (command.CreditLimit < 0)
+        {
+            errors["creditLimit"] = ["حد الائتمان لا يمكن أن يكون سالباً. اتركه صفراً لحساب بلا حد."];
+        }
+
         if (errors.Count > 0)
         {
             return Error.Validation(errors);
@@ -62,6 +67,7 @@ public sealed class UpdateCustomerCommandHandler : ICommandHandler<UpdateCustome
         customer.Phone2 = string.IsNullOrWhiteSpace(command.Phone2) ? null : command.Phone2.Trim();
         customer.Address = string.IsNullOrWhiteSpace(command.Address) ? null : command.Address.Trim();
         customer.IsActive = command.IsActive;
+        customer.CreditLimit = decimal.Round(command.CreditLimit, 2);
 
         var wanted = command.ChronicDiseases.Distinct().ToList();
         var current = customer.Conditions.ToList();

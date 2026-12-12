@@ -8,7 +8,8 @@ public enum CashDrawerTransactionType
     Expense = 3,
     Deposit = 4,
     Withdrawal = 5,
-    Handover = 6
+    Handover = 6,
+    Receipt = 7
 }
 
 public static class CashDrawerTransactionTypeExtensions
@@ -21,6 +22,7 @@ public static class CashDrawerTransactionTypeExtensions
         CashDrawerTransactionType.Deposit => "إيداع",
         CashDrawerTransactionType.Withdrawal => "سحب",
         CashDrawerTransactionType.Handover => "تسليم درج",
+        CashDrawerTransactionType.Receipt => "تحصيل حساب عميل",
         _ => value.ToString()
     };
 

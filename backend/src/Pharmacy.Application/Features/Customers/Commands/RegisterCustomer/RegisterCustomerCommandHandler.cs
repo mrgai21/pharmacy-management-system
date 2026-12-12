@@ -46,6 +46,11 @@ public sealed class RegisterCustomerCommandHandler
             errors["chronicDiseases"] = [$"أمراض غير معروفة: {string.Join(", ", unknown)}."];
         }
 
+        if (command.CreditLimit < 0)
+        {
+            errors["creditLimit"] = ["حد الائتمان لا يمكن أن يكون سالباً. اتركه صفراً لحساب بلا حد."];
+        }
+
         if (errors.Count > 0)
         {
             return Error.Validation(errors);
@@ -58,7 +63,8 @@ public sealed class RegisterCustomerCommandHandler
             Phone = string.IsNullOrWhiteSpace(command.Phone) ? null : command.Phone.Trim(),
             Phone2 = string.IsNullOrWhiteSpace(command.Phone2) ? null : command.Phone2.Trim(),
             Address = string.IsNullOrWhiteSpace(command.Address) ? null : command.Address.Trim(),
-            IsActive = true
+            IsActive = true,
+            CreditLimit = decimal.Round(command.CreditLimit, 2)
         };
 
         foreach (var disease in command.ChronicDiseases.Distinct())
