@@ -24,6 +24,19 @@ public sealed class ReturnPolicyTests
         Assert.Equal(expected, ReturnPolicy.WindowDays(setting));
     }
 
+    [Theory]
+    [InlineData(50, 60, 50, 0)]
+    [InlineData(60, 60, 60, 0)]
+    [InlineData(100, 60, 60, 40)]
+    [InlineData(100, 0, 0, 100)]
+    [InlineData(100, -15, 0, 100)]
+    public void Credit_return_clears_debt_before_paying_cash(int value, int balance, int debt, int cash) =>
+        Assert.Equal(((decimal)debt, (decimal)cash), ReturnPolicy.SettleCreditReturn(value, balance));
+
+    [Fact]
+    public void Credit_return_uses_total_debt_including_earlier_invoices() =>
+        Assert.Equal((85m, 15m), ReturnPolicy.SettleCreditReturn(100m, 60m + 25m));
+
     [Fact]
     public void A_cancelled_invoice_takes_nothing_back()
     {

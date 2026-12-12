@@ -33,6 +33,13 @@ public static class ReturnPolicy
         return null;
     }
 
+    /// <summary>A credit-sale return clears outstanding debt across the account before any cash payout.</summary>
+    public static (decimal DebtReduction, decimal CashRefund) SettleCreditReturn(decimal refund, decimal balance)
+    {
+        var reduction = Math.Min(refund, Math.Max(0m, balance));
+        return (reduction, refund - reduction);
+    }
+
     public static Error? ValidateLine(
         decimal soldBaseQuantity,
         decimal alreadyReturnedBaseQuantity,

@@ -112,7 +112,10 @@ export function ReturnsPage() {
             }))
                 .filter((line) => line.quantity > 0);
             const created = await api.createSalesReturn({ invoiceId: invoice.id, lines });
-            setNotice(`تم تسجيل المرتجع رقم ${created.id} على الفاتورة ${created.invoiceNo} — المبلغ المردود ${created.refundAmount.toFixed(2)} ج.م (${created.refundMethodLabel})`);
+            const settlement = invoice.paymentType === 'Credit'
+                ? `خُصم من الدين ${created.debtReduction.toFixed(2)} ج.م، ورُد نقداً ${created.cashRefund.toFixed(2)} ج.م`
+                : `المبلغ المردود ${created.refundAmount.toFixed(2)} ج.م (${created.refundMethodLabel})`;
+            setNotice(`تم تسجيل المرتجع رقم ${created.id} على الفاتورة ${created.invoiceNo} (${settlement})`);
             setInvoice(null);
             setDrafts({});
             setInvoiceSearch('');
@@ -269,9 +272,10 @@ export function ReturnsPage() {
                     {invoice.paymentTypeLabel}
                   </div>
                 </div>
-                <div className="muted">المبلغ المردود {refundTotal.toFixed(2)} ج.م</div>
+                <div className="muted">قيمة المرتجع {refundTotal.toFixed(2)} ج.م</div>
               </div>
 
+              {invoice.paymentType === 'Credit' && <p className="muted">تُخصم قيمة المرتجع من الدين أولاً، ثم يُرد الباقي نقداً.</p>}
               <div className="table-wrap">
                 <table>
                   <thead>

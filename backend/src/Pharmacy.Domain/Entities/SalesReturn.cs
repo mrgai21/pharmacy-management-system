@@ -20,6 +20,13 @@ public class SalesReturn
     [Column("RefundAmount", TypeName = "decimal(18,2)")]
     public decimal RefundAmount { get; set; }
 
+    // Null on older returns whose settlement was not recorded separately.
+    [Column("DebtReduction", TypeName = "decimal(18,2)")]
+    public decimal? DebtReduction { get; set; }
+
+    [Column("CashRefund", TypeName = "decimal(18,2)")]
+    public decimal? CashRefund { get; set; }
+
     [Column("UserId")]
     public int UserId { get; set; }
 

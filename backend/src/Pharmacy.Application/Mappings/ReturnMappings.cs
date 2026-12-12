@@ -17,6 +17,8 @@ public static class ReturnMappings
             salesReturn.RefundAmount,
             salesReturn.OriginalInvoice?.PaymentType ?? PaymentType.Cash,
             (salesReturn.OriginalInvoice?.PaymentType ?? PaymentType.Cash).ToArabic(),
+            salesReturn.DebtReduction,
+            salesReturn.CashRefund,
             salesReturn.Items
                 .OrderBy(item => item.Id)
                 .Select(item => new SalesReturnLineDto(

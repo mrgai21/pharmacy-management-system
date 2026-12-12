@@ -67,7 +67,12 @@ public sealed class CreateSalesReturnCommandHandler
 
         if (shift is null)
         {
-            return Error.Validation("shift", "افتح وردية أولاً: المرتجع يُرد من درج الوردية الحالية.");
+            return Error.Validation("shift", "افتح وردية أولاً لتسجيل المرتجع؛ أي رد نقدي يخرج من درج الوردية الحالية.");
+        }
+
+        if (command.Lines.Select(line => line.SalesInvoiceItemId).Distinct().Count() != command.Lines.Count)
+        {
+            return Error.Validation("lines", "لا يمكن إرجاع نفس سطر الفاتورة أكثر من مرة في طلب واحد.");
         }
 
         var alreadyReturned = await _returns.GetReturnedQuantitiesAsync(invoice.Id, cancellationToken);
@@ -112,13 +117,29 @@ public sealed class CreateSalesReturnCommandHandler
             return Error.Validation(errors);
         }
 
+        var total = prepared.Sum(line => line.Refund);
+        var cashRefund = invoice.PaymentType == PaymentType.Cash ? total : 0m;
+        var debtReduction = 0m;
+        if (invoice.PaymentType == PaymentType.Credit)
+        {
+            if (invoice.CustomerId is not { } customerId)
+            {
+                return Error.Conflict("الفاتورة الآجلة غير مرتبطة بحساب عميل. راجع مسؤول النظام.");
+            }
+
+            var balance = await _credit.GetBalanceAsync(customerId, cancellationToken);
+            (debtReduction, cashRefund) = ReturnPolicy.SettleCreditReturn(total, balance);
+        }
+
         var salesReturn = new SalesReturn
         {
             OriginalInvoiceId = invoice.Id,
             Date = now,
             UserId = userId,
             ShiftId = shift.Id,
-            RefundAmount = prepared.Sum(line => line.Refund)
+            RefundAmount = total,
+            DebtReduction = debtReduction,
+            CashRefund = cashRefund
         };
 
         foreach (var (line, quantity, baseQuantity, refund, restock) in prepared)
@@ -163,30 +184,24 @@ public sealed class CreateSalesReturnCommandHandler
 
         _returns.Add(salesReturn);
 
-        // A cash sale is refunded from the drawer; a card sale goes back to the card, so the drawer
-        // is untouched.
-        if (invoice.PaymentType == PaymentType.Cash && salesReturn.RefundAmount > 0)
+        if (cashRefund > 0)
         {
             _shifts.AddCashDrawerTransaction(new CashDrawerTransaction
             {
                 ShiftId = shift.Id,
                 Type = CashDrawerTransactionType.Refund,
-                Amount = salesReturn.RefundAmount
+                Amount = cashRefund
             });
         }
 
-        // A sale that went on the patient's account is credited back to that account: no money leaves
-        // the drawer, because none came in for it.
-        if (invoice.PaymentType == PaymentType.Credit &&
-            invoice.CustomerId is { } creditCustomerId &&
-            salesReturn.RefundAmount > 0)
+        if (debtReduction > 0 && invoice.CustomerId is { } creditCustomerId)
         {
             _credit.Add(new CustomerCreditEntry
             {
                 CustomerId = creditCustomerId,
                 EntryDate = now,
                 Type = CustomerCreditEntryType.Return,
-                Amount = -salesReturn.RefundAmount,
+                Amount = -debtReduction,
                 Reference = invoice.InvoiceNo,
                 SalesInvoiceId = invoice.Id,
                 SalesReturn = salesReturn,

@@ -24,6 +24,8 @@ public sealed record SalesReturnDto(
     decimal RefundAmount,
     PaymentType RefundMethod,
     string RefundMethodLabel,
+    decimal? DebtReduction,
+    decimal? CashRefund,
     IReadOnlyList<SalesReturnLineDto> Lines);
 
 public sealed record SalesReturnSummaryDto(
