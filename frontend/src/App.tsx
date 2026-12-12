@@ -6,6 +6,8 @@ import { ItemsPage } from './pages/ItemsPage';
 import { ItemFormPage } from './pages/ItemFormPage';
 import { ItemStockPage } from './pages/ItemStockPage';
 import { InventoryPage } from './pages/InventoryPage';
+import { PosPage } from './pages/PosPage';
+import { SalesHistoryPage } from './pages/SalesHistoryPage';
 
 export function App() {
   return (
@@ -19,6 +21,8 @@ export function App() {
           <Route path="/items/:id/edit" element={<ItemFormPage />} />
           <Route path="/items/:id/stock" element={<ItemStockPage />} />
           <Route path="/inventory" element={<InventoryPage />} />
+          <Route path="/pos" element={<PosPage />} />
+          <Route path="/sales" element={<SalesHistoryPage />} />
         </Route>
       </Route>
 

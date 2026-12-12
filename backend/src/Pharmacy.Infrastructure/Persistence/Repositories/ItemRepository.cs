@@ -116,5 +116,19 @@ public sealed class ItemRepository : IItemRepository
         return rows.ToDictionary(r => r.ItemId, r => r.Quantity);
     }
 
+    public async Task<(decimal SellPrice, Domain.Enums.ItemUnit UnitUsed)?> GetLatestPurchasePriceAsync(
+        int itemId,
+        CancellationToken cancellationToken)
+    {
+        var latest = await _db.PurchaseInvoiceItems
+            .Where(line => line.ItemId == itemId)
+            .OrderByDescending(line => line.PurchaseInvoice.InvoiceDate)
+            .ThenByDescending(line => line.Id)
+            .Select(line => new { line.SellPrice, line.UnitUsed })
+            .FirstOrDefaultAsync(cancellationToken);
+
+        return latest is null ? null : (latest.SellPrice, latest.UnitUsed);
+    }
+
     public void Add(Item item) => _db.Items.Add(item);
 }

@@ -18,6 +18,19 @@ public sealed class ReferenceDataRepository : IReferenceDataRepository
     public Task<bool> CustomerExistsAsync(int customerId, CancellationToken cancellationToken) =>
         _db.Customers.AnyAsync(c => c.Id == customerId, cancellationToken);
 
+    public async Task<int?> GetDefaultBranchIdAsync(CancellationToken cancellationToken) =>
+        await _db.Branches
+            .Where(branch => branch.IsActive)
+            .OrderBy(branch => branch.Id)
+            .Select(branch => (int?)branch.Id)
+            .FirstOrDefaultAsync(cancellationToken);
+
+    public async Task<string?> GetSettingAsync(string key, CancellationToken cancellationToken) =>
+        await _db.Settings
+            .Where(setting => setting.Key == key)
+            .Select(setting => setting.Value)
+            .FirstOrDefaultAsync(cancellationToken);
+
     public async Task<IReadOnlyList<int>> FindMissingActiveIngredientIdsAsync(
         IReadOnlyCollection<int> ids,
         CancellationToken cancellationToken)

@@ -9,6 +9,12 @@ public interface IReferenceDataRepository
 
     Task<bool> CustomerExistsAsync(int customerId, CancellationToken cancellationToken);
 
+    /// <summary>The branch a sale falls back to when the user is not attached to one.</summary>
+    Task<int?> GetDefaultBranchIdAsync(CancellationToken cancellationToken);
+
+    /// <summary>Value of a system setting, or null when it is not set.</summary>
+    Task<string?> GetSettingAsync(string key, CancellationToken cancellationToken);
+
     Task<IReadOnlyList<int>> FindMissingActiveIngredientIdsAsync(
         IReadOnlyCollection<int> ids,
         CancellationToken cancellationToken);

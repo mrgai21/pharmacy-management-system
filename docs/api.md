@@ -37,6 +37,55 @@ Errors are RFC 7807 problem responses; a validation failure lists the fields in 
 | GET | `/api/prescriptions/{id}` | any | the record: item, patient, card number, who dispensed it and when |
 | GET | `/api/prescriptions/{id}/images/{kind}` | any | `kind` = `prescription` or `id-card` |
 
+## Shifts
+
+| Method | Path | Roles | Notes |
+| --- | --- | --- | --- |
+| GET | `/api/shifts/current` | any signed-in user | the caller's open shift, `204` when there is none |
+| POST | `/api/shifts/open` | all four roles | body `{ openingCash }`; `409` when a shift is already open |
+| POST | `/api/shifts/{id}/close` | opener, Administrator or Supervisor | body `{ countedCash }`; returns expected, counted and the difference, plus the shift's sales count and totals |
+
+Expected cash is the opening float plus the drawer's cash movements: a `Sale` row is written to
+`CashDrawerTransactions` for every cash sale, and refunds, expenses and withdrawals subtract from it.
+
+## Sales
+
+| Method | Path | Roles | Notes |
+| --- | --- | --- | --- |
+| POST | `/api/sales` | Administrator, Pharmacist, Cashier | records a sale against the caller's open shift |
+| GET | `/api/sales?from=&to=&paymentType=&search=&page=&pageSize=` | all four roles | history; `search` matches the invoice number or the customer name |
+| GET | `/api/sales/summary?from=&to=&paymentType=&search=` | all four roles | count, total and average for the summary cards |
+| GET | `/api/sales/{id}` | all four roles | lines, batch allocations and receipt data |
+| GET | `/api/sales/price/{itemId}` | all four roles | price per sellable unit, from the item's newest purchase line |
+
+A sale body:
+
+```json
+{
+  "customerId": null,
+  "paymentType": "Cash",
+  "invoiceDiscount": 0,
+  "paidAmount": 100,
+  "lines": [
+    { "itemId": 1, "unit": "Box", "quantity": 2, "unitPrice": 17.5, "discount": 0, "prescriptionId": null }
+  ]
+}
+```
+
+What the endpoint refuses, with the field it names in `errors`:
+
+- no open shift (`shift`), no lines (`lines`), more than 100 lines (`lines`)
+- an item that does not exist (`lines[i].itemId`), a unit the item does not use (`lines[i].unit`),
+  a quantity or price of zero or less (`lines[i].quantity`, `lines[i].unitPrice`)
+- not enough sellable stock, with the quantity that is available (`lines[i].quantity`)
+- a prescription-only item without a prescription, a prescription for another item, or a
+  prescription already used on another sale (`lines[i].prescriptionId`)
+- more discount than the user's limit, reported as a percentage (`discount`)
+- a credit sale without a customer (`customerId`), or cash that is less than the total (`paidAmount`)
+
+Stock comes out first-expiry-first-out and every allocated batch is written to
+`SalesInvoiceItemStocks`, so a sale can be traced back to the batch it left.
+
 ## Reference data
 
 | Method | Path | Roles | Notes |

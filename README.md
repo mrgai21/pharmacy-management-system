@@ -108,8 +108,9 @@ npm run dev                    # http://localhost:5173
 npm run build                  # type-check + production build
 ```
 
-Screens in this pass: login, items list with search and paging, item create/edit, stock batches per
-item, and the inventory list. The design language comes from the team's Figma mockups (see
+Screens: login, items list with search and paging, item create/edit, stock batches per item, the
+inventory list, the point of sale (shift, cart, payment, confirmation, printable receipt) and sales
+history with filters, summary cards and a sale detail. The design language comes from the team's Figma mockups (see
 [docs/design-reference.md](docs/design-reference.md)).
 
 ## 3. Run the WhatsApp bridge
@@ -139,16 +140,18 @@ an approved template name to send for real. No credentials are in the repository
 
 ```bash
 cd backend
-dotnet test
+dotnet test        # 35 tests: prescription rule, unit conversion, FEFO allocation, discount limit, file storage
 ```
 
 ## Status
 
-Built and verified in this pass: authentication with four roles, items and inventory end to end,
-the prescription record and the prescription-only sale rule, the reminder bridge, and the login /
-items / inventory screens.
+Built and verified: authentication with four roles; items and inventory end to end; the prescription
+record and the prescription-only sale rule; register shifts with opening float and closing report;
+point of sale with unit conversion, first-expiry-first-out batch allocation, the cashier's discount
+limit, payment and receipt data; sales history with filters and summary cards; the reminder bridge;
+and the login, items, inventory, POS and sales history screens.
 
-Not built yet: point of sale, sales returns, purchases, customers, shifts and cash drawer, reports,
-audit trail, backup/restore, the herbal search, and sending medication plans from the pharmacy to
-the bridge. Each one slots in as another vertical slice; see
-[docs/architecture.md](docs/architecture.md) for the pattern.
+Not built yet: sales returns and general returns, purchases and suppliers, customer management,
+cash drawer handover between employees, reports, the audit trail, backup/restore, the herbal search,
+and sending medication plans from the pharmacy to the bridge. Each one slots in as another vertical
+slice; see [docs/architecture.md](docs/architecture.md) for the pattern.

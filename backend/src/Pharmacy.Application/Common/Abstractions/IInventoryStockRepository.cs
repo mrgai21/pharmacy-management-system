@@ -18,5 +18,15 @@ public interface IInventoryStockRepository
         DateTime expDate,
         CancellationToken cancellationToken);
 
+    /// <summary>
+    /// Batches that may be sold today for one item in one branch: still on hand, not expired.
+    /// Tracked, because a sale decrements them.
+    /// </summary>
+    Task<IReadOnlyList<InventoryStock>> GetSellableBatchesAsync(
+        int itemId,
+        int branchId,
+        DateTime asOf,
+        CancellationToken cancellationToken);
+
     void Add(InventoryStock stock);
 }

@@ -1,8 +1,9 @@
 import { NavLink, Outlet } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext';
 import { BoxIcon, PillIcon } from './Icons';
+import { ShiftIndicator } from './ShiftIndicator';
 
-const comingSoon = ['نقطة البيع', 'سجل المبيعات', 'المرتجعات', 'المشتريات', 'العملاء', 'التقارير'];
+const comingSoon = ['المرتجعات', 'المشتريات', 'العملاء', 'التقارير'];
 
 export function AppLayout() {
   const { user, signOut } = useAuth();
@@ -15,7 +16,12 @@ export function AppLayout() {
           <span>إدارة الصيدلية</span>
         </div>
 
+        <NavLink to="/pos" className="sidebar__cta">
+          + بيع جديد
+        </NavLink>
+
         <nav className="sidebar__nav">
+          <span className="sidebar__group">لوحة التحكم</span>
           <NavLink
             to="/items"
             className={({ isActive }) => `sidebar__link${isActive ? ' sidebar__link--active' : ''}`}
@@ -23,6 +29,22 @@ export function AppLayout() {
             <BoxIcon />
             الأصناف
           </NavLink>
+          <span className="sidebar__group">المبيعات</span>
+          <NavLink
+            to="/pos"
+            className={({ isActive }) => `sidebar__link${isActive ? ' sidebar__link--active' : ''}`}
+          >
+            <BoxIcon />
+            نقطة البيع
+          </NavLink>
+          <NavLink
+            to="/sales"
+            className={({ isActive }) => `sidebar__link${isActive ? ' sidebar__link--active' : ''}`}
+          >
+            <BoxIcon />
+            سجل المبيعات
+          </NavLink>
+          <span className="sidebar__group">المخزون</span>
           <NavLink
             to="/inventory"
             className={({ isActive }) => `sidebar__link${isActive ? ' sidebar__link--active' : ''}`}
@@ -50,6 +72,9 @@ export function AppLayout() {
             <div className="muted" style={{ fontSize: 12 }}>
               الفرع الرئيسي
             </div>
+          </div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+            <ShiftIndicator />
           </div>
           <div className="topbar__user">
             <div className="avatar">{(user?.displayName ?? '؟').slice(0, 1)}</div>

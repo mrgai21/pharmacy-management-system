@@ -39,6 +39,25 @@ public sealed class InventoryStockRepository : IInventoryStockRepository
                      s.ExpDate == expDate,
                 cancellationToken);
 
+    public async Task<IReadOnlyList<InventoryStock>> GetSellableBatchesAsync(
+        int itemId,
+        int branchId,
+        DateTime asOf,
+        CancellationToken cancellationToken)
+    {
+        var today = asOf.Date;
+
+        return await _db.InventoryStocks
+            .Where(stock =>
+                stock.ItemId == itemId &&
+                stock.BranchId == branchId &&
+                stock.Quantity > 0 &&
+                stock.ExpDate >= today)
+            .OrderBy(stock => stock.ExpDate)
+            .ThenBy(stock => stock.Id)
+            .ToListAsync(cancellationToken);
+    }
+
     public void Add(InventoryStock stock) => _db.InventoryStocks.Add(stock);
 
     private IQueryable<InventoryStock> BuildQuery(StockQuery query)

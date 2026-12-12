@@ -97,4 +97,43 @@ public class Item
     public ICollection<GeneralReturnItem> GeneralReturnItems { get; set; } = new List<GeneralReturnItem>();
     public ICollection<MedicationPlan> MedicationPlans { get; set; } = new List<MedicationPlan>();
     public ICollection<Prescription> Prescriptions { get; set; } = new List<Prescription>();
+
+    /// <summary>
+    /// How many base units one of <paramref name="unit"/> contains, or null when the unit is not one
+    /// of this item's three packaging units. Stock is always counted in the base (min) unit, so every
+    /// sale line converts through here.
+    /// </summary>
+    public int? GetBaseUnitFactor(ItemUnit unit)
+    {
+        var factors = new Dictionary<ItemUnit, int>();
+
+        // When the same unit appears twice in the hierarchy the larger factor wins, because the
+        // hierarchy is meant to be max -> mid -> min and a repeated unit means a degenerate level.
+        AddFactor(factors, MinUnit, 1);
+        AddFactor(factors, MidUnit, Math.Max(1, MidToMinAmount));
+        AddFactor(factors, MaxUnit, Math.Max(1, MaxToMidAmount) * Math.Max(1, MidToMinAmount));
+
+        return factors.TryGetValue(unit, out var factor) ? factor : null;
+    }
+
+    /// <summary>Converts a quantity in <paramref name="unit"/> to the item's base unit.</summary>
+    public decimal ToBaseUnits(ItemUnit unit, decimal quantity)
+    {
+        var factor = GetBaseUnitFactor(unit)
+            ?? throw new InvalidOperationException($"الوحدة {unit} غير معرّفة للصنف {Code}.");
+
+        return quantity * factor;
+    }
+
+    /// <summary>The three units this item can be sold in.</summary>
+    public IReadOnlyList<ItemUnit> SellableUnits() =>
+        new[] { MaxUnit, MidUnit, MinUnit }.Distinct().ToList();
+
+    private static void AddFactor(IDictionary<ItemUnit, int> factors, ItemUnit unit, int factor)
+    {
+        if (!factors.TryGetValue(unit, out var existing) || existing < factor)
+        {
+            factors[unit] = factor;
+        }
+    }
 }

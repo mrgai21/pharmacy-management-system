@@ -50,6 +50,17 @@ To add a module: create the folder, write the query/command and handler, registe
 `Pharmacy.Application/DependencyInjection.cs`, add a controller that calls it through
 `FromResult`. No other file changes.
 
+## Rules that must not be forgotten
+
+Three rules live in code that a caller cannot skip, each covered by tests:
+
+- `SalesInvoiceItem.EnsureDispensable()` and `PrescriptionPolicy.ValidateLine` — a prescription-only
+  item cannot be sold without a prescription for that same item.
+- `FirstExpiryFirstOutAllocator.Allocate` — a sale takes the batch that expires soonest, never an
+  expired or empty batch, and a sale that cannot be covered is refused before anything is saved.
+- `DiscountPolicy.Validate` — the line discounts and the invoice discount together cannot exceed the
+  user's `MaxDiscountPercent`.
+
 ## Data access
 
 The application layer never sees EF Core. Handlers use repository interfaces

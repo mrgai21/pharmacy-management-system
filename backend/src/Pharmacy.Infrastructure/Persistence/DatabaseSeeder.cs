@@ -144,21 +144,83 @@ public static class DatabaseSeeder
 
         var today = clock.UtcNow.Date;
 
-        var stocks = new List<InventoryStock>
+        // Two completed purchase invoices, so every stock batch carries the purchase line and the
+        // selling price it came from. The point of sale prices a line from the newest purchase line.
+        var purchaseA = new PurchaseInvoice
         {
-            NewStock(items[0], branch, "B-2401", today.AddMonths(8), 400, 1.25m),
-            NewStock(items[0], branch, "B-2402", today.AddMonths(18), 600, 1.30m),
-            NewStock(items[1], branch, "B-2403", today.AddMonths(5), 150, 2.10m),
-            NewStock(items[1], branch, "B-2312", today.AddMonths(-2), 40, 2.10m),
-            NewStock(items[2], branch, "B-2404", today.AddMonths(11), 240, 3.40m),
-            NewStock(items[3], branch, "B-2405", today.AddMonths(14), 300, 1.90m),
-            NewStock(items[4], branch, "B-2406", today.AddMonths(3), 90, 4.75m),
-            NewStock(items[5], branch, "B-2407", today.AddMonths(20), 120, 2.60m),
-            NewStock(items[6], branch, "B-2408", today.AddMonths(24), 36, 18.00m),
-            NewStock(items[7], secondBranch, "B-2409", today.AddYears(3), 8, 320.00m)
+            Supplier = suppliers[0],
+            User = users[0],
+            Branch = branch,
+            InvoiceDate = today.AddDays(-45),
+            SupplierInvoiceNo = "S-1042",
+            Status = PurchaseInvoiceStatus.Completed,
+            Notes = "فاتورة افتتاحية"
         };
 
+        var purchaseB = new PurchaseInvoice
+        {
+            Supplier = suppliers[1],
+            User = users[0],
+            Branch = branch,
+            InvoiceDate = today.AddDays(-20),
+            SupplierInvoiceNo = "S-2210",
+            Status = PurchaseInvoiceStatus.Completed
+        };
+
+        var stockPlan = new (Item Item, PurchaseInvoice Invoice, Branch Branch, string Batch, DateTime Exp, decimal Quantity, decimal Cost, decimal Sell)[]
+        {
+            (items[0], purchaseA, branch, "B-2401", today.AddMonths(8), 400, 1.25m, 1.75m),
+            (items[0], purchaseB, branch, "B-2402", today.AddMonths(18), 600, 1.30m, 1.75m),
+            (items[1], purchaseB, branch, "B-2403", today.AddMonths(5), 150, 2.10m, 3.00m),
+            (items[1], purchaseA, branch, "B-2312", today.AddMonths(-2), 40, 2.10m, 3.00m),
+            (items[2], purchaseA, branch, "B-2404", today.AddMonths(11), 240, 3.40m, 5.50m),
+            (items[3], purchaseB, branch, "B-2405", today.AddMonths(14), 300, 1.90m, 3.00m),
+            (items[4], purchaseB, branch, "B-2406", today.AddMonths(3), 90, 4.75m, 7.50m),
+            (items[5], purchaseA, branch, "B-2407", today.AddMonths(20), 120, 2.60m, 4.00m),
+            (items[6], purchaseB, branch, "B-2408", today.AddMonths(24), 36, 18.00m, 28.00m),
+            (items[7], purchaseB, secondBranch, "B-2409", today.AddYears(3), 8, 320.00m, 450.00m)
+        };
+
+        var stocks = new List<InventoryStock>();
+
+        foreach (var plan in stockPlan)
+        {
+            var purchaseLine = new PurchaseInvoiceItem
+            {
+                Item = plan.Item,
+                UnitUsed = plan.Item.MinUnit,
+                Quantity = plan.Quantity,
+                CostUnit = plan.Cost,
+                SellPrice = plan.Sell,
+                TotalCost = plan.Quantity * plan.Cost,
+                Batch = plan.Batch,
+                ExpDate = plan.Exp
+            };
+
+            plan.Invoice.Items.Add(purchaseLine);
+
+            stocks.Add(new InventoryStock
+            {
+                Item = plan.Item,
+                Branch = plan.Branch,
+                PurchaseInvoiceItem = purchaseLine,
+                Batch = plan.Batch,
+                ExpDate = plan.Exp,
+                Quantity = plan.Quantity,
+                CostPerBaseUnit = plan.Cost
+            });
+        }
+
+        foreach (var invoice in new[] { purchaseA, purchaseB })
+        {
+            invoice.SubTotal = invoice.Items.Sum(line => line.TotalCost);
+            invoice.TotalCost = invoice.SubTotal;
+        }
+
+        db.PurchaseInvoices.AddRange(purchaseA, purchaseB);
         db.InventoryStocks.AddRange(stocks);
+
+        db.Settings.Add(new Setting { Key = "pharmacy.name", Value = "صيدلية النور" });
 
         var customer = new Customer
         {
@@ -266,20 +328,4 @@ public static class DatabaseSeeder
 
         return item;
     }
-
-    private static InventoryStock NewStock(
-        Item item,
-        Branch branch,
-        string batch,
-        DateTime expDate,
-        decimal quantity,
-        decimal cost) => new()
-        {
-            Item = item,
-            Branch = branch,
-            Batch = batch,
-            ExpDate = expDate,
-            Quantity = quantity,
-            CostPerBaseUnit = cost
-        };
 }

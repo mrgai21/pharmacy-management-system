@@ -579,3 +579,92 @@ tbody tr:hover {
     grid-template-columns: 1fr;
   }
 }
+
+/* The receipt is the only thing that prints. */
+@media print {
+  .sidebar,
+  .topbar,
+  .card__header,
+  .btn {
+    display: none !important;
+  }
+
+  .shell {
+    display: block;
+  }
+
+  .content {
+    padding: 0;
+  }
+
+  .receipt {
+    border: 0;
+    box-shadow: none;
+    padding: 0;
+    max-width: 380px;
+    margin: 0 auto;
+    font-size: 13px;
+  }
+}
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(11, 37, 69, 0.45);
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  z-index: 50;
+}
+
+.modal {
+  background: var(--card-bg);
+  border-radius: 18px;
+  box-shadow: var(--shadow-card);
+  padding: 24px;
+  width: min(420px, 100%);
+}
+
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.kpi {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  box-shadow: var(--shadow-soft);
+  padding: 16px 18px;
+  display: grid;
+  gap: 6px;
+}
+
+.kpi__value {
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--navy-900);
+}
+
+.sidebar__cta {
+  display: block;
+  text-align: center;
+  background: var(--navy-700);
+  color: #fff;
+  font-weight: 700;
+  border-radius: 14px;
+  padding: 13px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.sidebar__cta:hover {
+  background: #245c94;
+}
+
+.sidebar__group {
+  font-size: 11px;
+  letter-spacing: 0.02em;
+  color: #7f96b3;
+  padding: 10px 14px 4px;
+}

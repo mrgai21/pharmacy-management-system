@@ -126,5 +126,68 @@ export const api = {
       `/api/inventory/stock?includeExpired=${includeExpired}&pageSize=100`
     ),
 
-  referenceData: () => request<import('./types').ReferenceData>('/api/reference-data/items')
+  referenceData: () => request<import('./types').ReferenceData>('/api/reference-data/items'),
+
+  currentShift: () => request<import('./types').Shift | null>('/api/shifts/current'),
+
+  openShift: (openingCash: number) =>
+    request<import('./types').Shift>('/api/shifts/open', {
+      method: 'POST',
+      body: JSON.stringify({ openingCash })
+    }),
+
+  closeShift: (shiftId: number, countedCash: number) =>
+    request<import('./types').ShiftSummary>(`/api/shifts/${shiftId}/close`, {
+      method: 'POST',
+      body: JSON.stringify({ countedCash })
+    }),
+
+  salePrice: (itemId: number) => request<import('./types').SalePrice>(`/api/sales/price/${itemId}`),
+
+  createSale: (body: {
+    customerId: number | null;
+    paymentType: string;
+    invoiceDiscount: number;
+    paidAmount: number | null;
+    lines: import('./types').SaleLineInput[];
+  }) =>
+    request<import('./types').Sale>('/api/sales', {
+      method: 'POST',
+      body: JSON.stringify(body)
+    }),
+
+  sales: (params: {
+    from?: string;
+    to?: string;
+    paymentType?: string;
+    search?: string;
+    page?: number;
+    pageSize?: number;
+  }) => {
+    const query = new URLSearchParams();
+
+    if (params.from) query.set('from', params.from);
+    if (params.to) query.set('to', params.to);
+    if (params.paymentType) query.set('paymentType', params.paymentType);
+    if (params.search) query.set('search', params.search);
+    query.set('page', String(params.page ?? 1));
+    query.set('pageSize', String(params.pageSize ?? 20));
+
+    return request<import('./types').PagedResult<import('./types').SaleSummary>>(`/api/sales?${query}`);
+  },
+
+  sale: (id: number) => request<import('./types').Sale>(`/api/sales/${id}`),
+
+  salesSummary: (params: { from?: string; to?: string; paymentType?: string; search?: string }) => {
+    const query = new URLSearchParams();
+
+    if (params.from) query.set('from', params.from);
+    if (params.to) query.set('to', params.to);
+    if (params.paymentType) query.set('paymentType', params.paymentType);
+    if (params.search) query.set('search', params.search);
+
+    return request<{ salesCount: number; totalAmount: number; averageSale: number }>(
+      `/api/sales/summary?${query}`
+    );
+  }
 };

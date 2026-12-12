@@ -34,5 +34,13 @@ public interface IItemRepository
         IReadOnlyCollection<int> itemIds,
         CancellationToken cancellationToken);
 
+    /// <summary>
+    /// The price on the newest purchase line for an item, and the unit that price is for. The point of
+    /// sale uses it to suggest a selling price; null when the item was never purchased.
+    /// </summary>
+    Task<(decimal SellPrice, Domain.Enums.ItemUnit UnitUsed)?> GetLatestPurchasePriceAsync(
+        int itemId,
+        CancellationToken cancellationToken);
+
     void Add(Item item);
 }

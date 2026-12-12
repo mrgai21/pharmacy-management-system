@@ -116,3 +116,134 @@ export type LoginResponse = {
   expiresAtUtc: string;
   user: UserProfile;
 };
+
+export type UnitPrice = { unit: string; unitLabel: string; factor: number; unitPrice: number };
+
+export type SalePrice = {
+  itemId: number;
+  itemCode: string;
+  itemNameAr: string;
+  minUnit: string;
+  minUnitLabel: string;
+  availableQuantity: number;
+  requiresPrescription: boolean;
+  prices: UnitPrice[];
+};
+
+export type SaleLineInput = {
+  itemId: number;
+  unit: string;
+  quantity: number;
+  unitPrice: number;
+  discount: number;
+  prescriptionId: number | null;
+};
+
+export type SaleLineAllocation = { batch: string | null; expDate: string; quantity: number };
+
+export type SaleLine = {
+  salesInvoiceItemId: number;
+  itemId: number;
+  itemCode: string;
+  itemNameAr: string;
+  selectedUnit: string;
+  selectedUnitLabel: string;
+  quantity: number;
+  baseQuantity: number;
+  unitPrice: number;
+  discount: number;
+  subtotal: number;
+  prescriptionId: number | null;
+  allocations: SaleLineAllocation[];
+};
+
+export type ReceiptLine = {
+  itemName: string;
+  unitLabel: string;
+  quantity: number;
+  unitPrice: number;
+  discount: number;
+  lineTotal: number;
+  text: string;
+};
+
+export type Receipt = {
+  pharmacyName: string;
+  invoiceNo: string;
+  issuedAt: string;
+  cashierName: string;
+  branchName: string;
+  customerName: string | null;
+  lines: ReceiptLine[];
+  subtotal: number;
+  discount: number;
+  total: number;
+  paymentType: string;
+  paymentTypeLabel: string;
+  paidAmount: number | null;
+  change: number | null;
+};
+
+export type Sale = {
+  id: number;
+  invoiceNo: string;
+  invoiceDate: string;
+  customerId: number | null;
+  customerName: string | null;
+  userId: number;
+  cashierName: string;
+  branchId: number;
+  branchName: string;
+  shiftId: number;
+  paymentType: string;
+  paymentTypeLabel: string;
+  status: string | null;
+  subtotal: number;
+  discount: number;
+  totalAmount: number;
+  paidAmount: number | null;
+  change: number | null;
+  lines: SaleLine[];
+  receipt: Receipt;
+};
+
+export type SaleSummary = {
+  id: number;
+  invoiceNo: string;
+  invoiceDate: string;
+  customerName: string | null;
+  cashierName: string;
+  paymentType: string;
+  paymentTypeLabel: string;
+  totalAmount: number;
+  discount: number;
+  itemCount: number;
+  status: string | null;
+  statusLabel: string | null;
+};
+
+export type SalesSummary = { salesCount: number; totalAmount: number; averageSale: number };
+
+export type Shift = {
+  id: number;
+  openedBy: number;
+  openedByName: string;
+  openedAt: string;
+  openingCash: number;
+  closedAt: string | null;
+  expectedCash: number | null;
+  countedCash: number | null;
+  difference: number | null;
+  isOpen: boolean;
+};
+
+export type ShiftSummary = {
+  shift: Shift;
+  salesCount: number;
+  salesTotal: number;
+  cashSales: number;
+  nonCashSales: number;
+  expectedCash: number;
+  countedCash: number;
+  difference: number;
+};
