@@ -19,6 +19,7 @@ const emptyInput: ItemInput = {
   isSellingSuspended: false,
   isPurchasingSuspended: false,
   requiresPrescription: false,
+  minStockLevel: 10,
   companyId: null,
   activeIngredientIds: []
 };
@@ -60,6 +61,7 @@ export function ItemFormPage() {
           isSellingSuspended: item.isSellingSuspended,
           isPurchasingSuspended: item.isPurchasingSuspended,
           requiresPrescription: item.requiresPrescription,
+          minStockLevel: item.minStockLevel,
           companyId: item.companyId,
           activeIngredientIds: item.activeIngredients.map((ingredient) => ingredient.id)
         })
@@ -218,6 +220,21 @@ export function ItemFormPage() {
             <select id="minUnit" value={input.minUnit} onChange={(event) => update('minUnit', event.target.value)}>
               {options(reference?.units)}
             </select>
+          </div>
+        </div>
+
+        <h3 style={{ margin: '22px 0 12px', fontSize: 15 }}>حد التنبيه</h3>
+        <div className="form-grid">
+          <div className="field field--plain">
+            <label htmlFor="minStockLevel">الحد الأدنى للمخزون (تنبيه النقص)</label>
+            <input
+              id="minStockLevel"
+              type="number"
+              min={0}
+              value={input.minStockLevel}
+              onChange={(event) => update('minStockLevel', Number(event.target.value))}
+            />
+            {fieldError('minStockLevel') && <span className="muted">{fieldError('minStockLevel')}</span>}
           </div>
         </div>
 

@@ -36,19 +36,28 @@ the point-of-sale slice for every line, returns a validation problem naming the 
 the relationships above. Consider whether the prescription should also carry a date and a doctor
 name — the current requirement did not ask for them.
 
-## 2. Missing: minimum stock level (blocks US-11 low-stock alerts)
+## 2. Added: minimum stock level on Items (agreed 12 Dec 2026, implemented)
 
 US-11 needs "a minimum stock threshold for each product", and FR-3.2 wants a shortage list. The ERD
-has no column for it on `Items` (and no shortage-threshold table). Low-stock alerts cannot be built
-correctly until it exists.
+had no column for it, so low-stock alerts had nothing to compare against.
 
-Suggested: `Items.MinStockLevel decimal(18,3) NULL`, in base units, optionally per branch later.
+Implemented: `Items.MinStockLevel int NOT NULL DEFAULT 10`, in the item's base unit, with the
+migration `AddMinStockLevelAndCapsuleUnit`. The API returns `minStockLevel` and `isBelowMinStock`
+on every item, and the items screen marks a row as below its minimum. Seeded items carry meaningful
+values (30 for Amoxil, 20 for Losec, 10 by default).
 
-## 3. Missing: a capsule unit
+**For the ERD:** add `MinStockLevel` to `Items`. If the pharmacy wants a threshold per branch rather
+than per item, it moves to a small table later; the column is the simple version agreed now.
 
-`ItemUnit` has `قرص` (tablet) but no `كبسولة` (capsule). Capsule items currently fall back to `وحدة`
-(unit), which reads badly on receipts and reports. Either add `Capsule` to the enum or confirm that
-capsules are always counted as `وحدة`.
+## 3. Added: a capsule unit (agreed 12 Dec 2026, implemented)
+
+`ItemUnit` had `قرص` (tablet) but no `كبسولة` (capsule), so capsule items fell back to `وحدة`, which
+reads badly on receipts and reports.
+
+Implemented: `ItemUnit.Capsule` (`كبسولة`) added to the enum and to the units reference data the API
+serves. The unit list carries singular labels only, so there is no separate plural to add; if the
+team later wants plurals for printed documents, they belong in the display layer, not in the enum.
+The seeded capsule items (Amoxil, Losec) now use `Capsule` as their base unit.
 
 ## Also worth a decision
 

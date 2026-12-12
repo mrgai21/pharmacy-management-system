@@ -20,6 +20,7 @@ public sealed record ItemInput(
     bool IsSellingSuspended,
     bool IsPurchasingSuspended,
     bool RequiresPrescription,
+    int MinStockLevel,
     int? CompanyId,
     IReadOnlyCollection<int> ActiveIngredientIds);
 
@@ -60,6 +61,11 @@ internal static class ItemInputValidator
         if (!Enum.IsDefined(input.SubCategory))
         {
             errors["subCategory"] = ["التصنيف الفرعي غير معروف."];
+        }
+
+        if (input.MinStockLevel < 0)
+        {
+            errors["minStockLevel"] = ["حد التنبيه للمخزون لا يمكن أن يكون سالباً."];
         }
 
         if (input.MaxToMidAmount < 1)

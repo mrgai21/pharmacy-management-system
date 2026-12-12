@@ -126,7 +126,17 @@ export function ItemsPage() {
                     </td>
                     <td>{item.categoryLabel}</td>
                     <td>{item.minUnitLabel}</td>
-                    <td style={{ fontWeight: 600 }}>{item.totalQuantity.toLocaleString('ar-EG')}</td>
+                    <td style={{ fontWeight: 600 }}>
+                      {item.totalQuantity.toLocaleString('ar-EG')}
+                      {item.isBelowMinStock && (
+                        <>
+                          {' '}
+                          <span className="badge badge--warning" title={`الحد الأدنى ${item.minStockLevel}`}>
+                            منخفض
+                          </span>
+                        </>
+                      )}
+                    </td>
                     <td>
                       {item.requiresPrescription && <span className="badge badge--warning">روشتة</span>}{' '}
                       {item.isSellingSuspended ? (

@@ -62,6 +62,7 @@ public sealed class UpdateItemCommandHandler : ICommandHandler<UpdateItemCommand
         item.IsSellingSuspended = input.IsSellingSuspended;
         item.IsPurchasingSuspended = input.IsPurchasingSuspended;
         item.RequiresPrescription = input.RequiresPrescription;
+        item.MinStockLevel = input.MinStockLevel;
         item.CompanyId = input.CompanyId;
 
         var wanted = input.ActiveIngredientIds.Distinct().ToHashSet();

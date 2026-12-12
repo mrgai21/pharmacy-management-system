@@ -25,6 +25,8 @@ export type ItemSummary = {
   isSellingSuspended: boolean;
   isPurchasingSuspended: boolean;
   requiresPrescription: boolean;
+  minStockLevel: number;
+  isBelowMinStock: boolean;
   totalQuantity: number;
 };
 
@@ -62,6 +64,7 @@ export type ItemInput = {
   isSellingSuspended: boolean;
   isPurchasingSuspended: boolean;
   requiresPrescription: boolean;
+  minStockLevel: number;
   companyId: number | null;
   activeIngredientIds: number[];
 };

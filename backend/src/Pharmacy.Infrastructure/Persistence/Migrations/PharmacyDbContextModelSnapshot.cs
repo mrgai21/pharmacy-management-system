@@ -16,7 +16,7 @@ partial class PharmacyDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261212133828_AddPrescriptionSupport";
+    public override string LastMigrationId => "20261212134549_AddMinStockLevelAndCapsuleUnit";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -603,6 +603,10 @@ partial class PharmacyDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(40)
                     .HasColumnType("nvarchar(40)")
                     .HasColumnName("mid_unit");
+
+                b.Property<int>("MinStockLevel")
+                    .HasColumnType("int")
+                    .HasColumnName("MinStockLevel");
 
                 b.Property<string>("MinUnit")
                     .IsRequired()

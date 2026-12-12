@@ -71,6 +71,13 @@ public class Item
     public bool IsPurchasingSuspended { get; set; }
 
     /// <summary>
+    /// Lowest quantity, in base units, that should be on hand. The low-stock work list compares the
+    /// stock on hand against it (US-11). Agreed with the team after the ERD was drawn.
+    /// </summary>
+    [Column("MinStockLevel")]
+    public int MinStockLevel { get; set; } = 10;
+
+    /// <summary>
     /// True for scheduled / prescription-only medicines: they cannot be sold unless a prescription
     /// record is attached to the sale line. Added by the team after the ERD was drawn.
     /// </summary>

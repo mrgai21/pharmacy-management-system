@@ -23,7 +23,8 @@ public enum ItemUnit
     Patch = 15,
     Milligram = 16,
     Milliliter = 17,
-    Unit = 18
+    Unit = 18,
+    Capsule = 19
 }
 
 public static class ItemUnitExtensions
@@ -48,6 +49,7 @@ public static class ItemUnitExtensions
         ItemUnit.Milligram => "ملجرام",
         ItemUnit.Milliliter => "ملليلتر",
         ItemUnit.Unit => "وحدة",
+        ItemUnit.Capsule => "كبسولة",
         _ => value.ToString()
     };
 

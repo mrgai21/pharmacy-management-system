@@ -19,6 +19,8 @@ public sealed record ItemSummaryDto(
     bool IsSellingSuspended,
     bool IsPurchasingSuspended,
     bool RequiresPrescription,
+    int MinStockLevel,
+    bool IsBelowMinStock,
     decimal TotalQuantity);
 
 /// <summary>Everything the item form shows for one item.</summary>
@@ -47,6 +49,7 @@ public sealed record ItemDetailDto(
     bool IsSellingSuspended,
     bool IsPurchasingSuspended,
     bool RequiresPrescription,
+    int MinStockLevel,
     int? CompanyId,
     string? CompanyName,
     IReadOnlyList<ActiveIngredientDto> ActiveIngredients,
@@ -71,6 +74,8 @@ internal static class ItemMappings
         item.IsSellingSuspended,
         item.IsPurchasingSuspended,
         item.RequiresPrescription,
+        item.MinStockLevel,
+        totalQuantity <= item.MinStockLevel,
         totalQuantity);
 
     public static ItemDetailDto ToDetail(this Item item, decimal totalQuantity) => new(
@@ -98,6 +103,7 @@ internal static class ItemMappings
         item.IsSellingSuspended,
         item.IsPurchasingSuspended,
         item.RequiresPrescription,
+        item.MinStockLevel,
         item.CompanyId,
         item.Company?.Name,
         item.ActiveIngredients

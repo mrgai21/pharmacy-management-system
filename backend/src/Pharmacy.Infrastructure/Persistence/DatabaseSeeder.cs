@@ -130,9 +130,9 @@ public static class DatabaseSeeder
         {
             NewItem("ITM-000001", "باراسيتامول 500 مجم أقراص", "Paracetamol 500mg Tablets", "6221001001001", ItemCategory.MedicinesSolidForms, ItemSubCategory.Tablets, UsageMethod.Oral, ItemOrigin.Local, ItemUnit.Carton, ItemUnit.Box, ItemUnit.Tablet, 20, 10, companies[0], ingredients[0]),
             NewItem("ITM-000002", "بروفين 400 مجم أقراص", "Brufen 400mg Tablets", "6221001001002", ItemCategory.MedicinesSolidForms, ItemSubCategory.Tablets, UsageMethod.Oral, ItemOrigin.Imported, ItemUnit.Box, ItemUnit.Strip, ItemUnit.Tablet, 10, 10, companies[1], ingredients[1]),
-            NewItem("ITM-000003", "أموكسيل 500 مجم كبسول", "Amoxil 500mg Capsules", "6221001001003", ItemCategory.MedicinesSolidForms, ItemSubCategory.Capsules, UsageMethod.Oral, ItemOrigin.Imported, ItemUnit.Box, ItemUnit.Strip, ItemUnit.Unit, 12, 10, companies[1], ingredients[2], requiresPrescription: true),
+            NewItem("ITM-000003", "أموكسيل 500 مجم كبسول", "Amoxil 500mg Capsules", "6221001001003", ItemCategory.MedicinesSolidForms, ItemSubCategory.Capsules, UsageMethod.Oral, ItemOrigin.Imported, ItemUnit.Box, ItemUnit.Strip, ItemUnit.Capsule, 12, 10, companies[1], ingredients[2], requiresPrescription: true, minStockLevel: 30),
             NewItem("ITM-000004", "جلوكوفاج 850 مجم أقراص", "Glucophage 850mg Tablets", "6221001001004", ItemCategory.MedicinesSolidForms, ItemSubCategory.Tablets, UsageMethod.Oral, ItemOrigin.Imported, ItemUnit.Box, ItemUnit.Strip, ItemUnit.Tablet, 10, 15, companies[1], ingredients[3], requiresPrescription: true),
-            NewItem("ITM-000005", "لوزيك 20 مجم كبسول", "Losec 20mg Capsules", "6221001001005", ItemCategory.MedicinesSolidForms, ItemSubCategory.Capsules, UsageMethod.Oral, ItemOrigin.Imported, ItemUnit.Box, ItemUnit.Strip, ItemUnit.Unit, 10, 14, companies[1], ingredients[4], requiresPrescription: true),
+            NewItem("ITM-000005", "لوزيك 20 مجم كبسول", "Losec 20mg Capsules", "6221001001005", ItemCategory.MedicinesSolidForms, ItemSubCategory.Capsules, UsageMethod.Oral, ItemOrigin.Imported, ItemUnit.Box, ItemUnit.Strip, ItemUnit.Capsule, 10, 14, companies[1], ingredients[4], requiresPrescription: true, minStockLevel: 20),
             NewItem("ITM-000006", "فيتامين سي 500 مجم أقراص فوارة", "Vitamin C 500mg Effervescent", "6221001001006", ItemCategory.FoodSupplementsAndNutrition, ItemSubCategory.EffervescentTablets, UsageMethod.Oral, ItemOrigin.Local, ItemUnit.Box, ItemUnit.Tube, ItemUnit.Tablet, 12, 20, companies[0], ingredients[5]),
             NewItem("ITM-000007", "كريم مرطب للبشرة الجافة", "Moisturising Cream Dry Skin", "6221001001007", ItemCategory.SkinAndBodyCare, ItemSubCategory.Cream, UsageMethod.Topical, ItemOrigin.Local, ItemUnit.Carton, ItemUnit.Box, ItemUnit.Tube, 24, 1, companies[2], null),
             NewItem("ITM-000008", "جهاز قياس ضغط الدم الرقمي", "Digital Blood Pressure Monitor", "6221001001008", ItemCategory.MedicalDevicesAndMeasuringTools, ItemSubCategory.BloodPressureMonitor, UsageMethod.Other, ItemOrigin.Imported, ItemUnit.Carton, ItemUnit.Box, ItemUnit.Unit, 6, 1, companies[3], null)
@@ -236,7 +236,8 @@ public static class DatabaseSeeder
         int midToMin,
         Company company,
         ActiveIngredient? ingredient,
-        bool requiresPrescription = false)
+        bool requiresPrescription = false,
+        int minStockLevel = 10)
     {
         var item = new Item
         {
@@ -254,7 +255,8 @@ public static class DatabaseSeeder
             MaxToMidAmount = maxToMid,
             MidToMinAmount = midToMin,
             Company = company,
-            RequiresPrescription = requiresPrescription
+            RequiresPrescription = requiresPrescription,
+            MinStockLevel = minStockLevel
         };
 
         if (ingredient is not null)
