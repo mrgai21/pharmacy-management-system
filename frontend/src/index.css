@@ -927,3 +927,69 @@ main.content:has(#pos-search) .table-wrap td:first-child input {
   max-width: 100% !important;
   min-width: 0;
 }
+
+.label-sheet {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.label {
+  border: 1px dashed var(--border);
+  border-radius: 8px;
+  padding: 8px;
+  text-align: center;
+  background: #fff;
+  break-inside: avoid;
+}
+
+.label__name {
+  font-size: 12px;
+  font-weight: 600;
+  margin-bottom: 4px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.label__barcode svg {
+  width: 100%;
+  height: auto;
+  max-height: 56px;
+}
+
+.label__code {
+  font-size: 11px;
+  letter-spacing: 1px;
+  font-family: 'Courier New', monospace;
+}
+
+/* Labels print on their own sheet. */
+@media print {
+  body:has(.label-sheet) .content > .card > *:not(.label-card) {
+    display: none !important;
+  }
+
+  body:has(.label-sheet) .card,
+  body:has(.label-sheet) .label-card {
+    border: 0;
+    box-shadow: none;
+    padding: 0;
+    background: none;
+  }
+
+  body:has(.label-sheet) .label-card .toolbar {
+    display: none !important;
+  }
+
+  .label-sheet {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    margin-top: 0;
+  }
+
+  .label {
+    border-color: #ccc;
+  }
+}

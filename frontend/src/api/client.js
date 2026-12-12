@@ -200,6 +200,16 @@ export const api = {
         return request(`/api/prescriptions?${query}`);
     },
     users: () => request('/api/users'),
+    itemBarcode: async (id) => {
+        const token = tokenStore.get();
+        const response = await fetch(`${API_URL}/api/items/${id}/barcode.svg`, {
+            headers: token ? { Authorization: `Bearer ${token}` } : {}
+        });
+        if (!response.ok) {
+            throw new ApiError('تعذر تحميل باركود الصنف.', response.status);
+        }
+        return response.text();
+    },
     userOptions: () => request('/api/users/options'),
     createUser: (input) => request('/api/users', {
         method: 'POST',

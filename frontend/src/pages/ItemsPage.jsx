@@ -9,6 +9,19 @@ export function ItemsPage() {
     const [result, setResult] = useState(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
+    const [label, setLabel] = useState(null);
+    const [copies, setCopies] = useState(6);
+
+    async function openLabel(item) {
+        setError(null);
+        try {
+            const svg = await api.itemBarcode(item.id);
+            setLabel({ item, svg });
+        }
+        catch (exception) {
+            setError(exception instanceof ApiError ? exception.message : 'تعذر تحميل باركود الصنف.');
+        }
+    }
     useEffect(() => {
         api
             .referenceData()
@@ -122,11 +135,35 @@ export function ItemsPage() {
                         <Link className="link-button" to={`/items/${item.id}/edit`}>
                           تعديل
                         </Link>
+                        <button type="button" className="link-button" onClick={() => void openLabel(item)}>
+                          باركود
+                        </button>
                       </div>
                     </td>
                   </tr>))}
               </tbody>
             </table>
+          </div>)}
+
+        {label && (<div className="card label-card" style={{ marginTop: 16 }}>
+            <div className="card__header">
+              <h3 style={{ fontSize: 16 }}>ملصقات {label.item.nameAr}</h3>
+              <button type="button" className="btn btn--ghost" onClick={() => setLabel(null)}>إغلاق</button>
+            </div>
+            <div className="toolbar" style={{ alignItems: 'flex-end' }}>
+              <div className="field field--plain">
+                <label htmlFor="copies">عدد الملصقات</label>
+                <input id="copies" type="number" min={1} max={60} value={copies} onChange={(event) => setCopies(Number(event.target.value))}/>
+              </div>
+              <button type="button" className="btn btn--primary" onClick={() => window.print()}>طباعة</button>
+            </div>
+            <div className="label-sheet">
+              {Array.from({ length: Math.min(Math.max(copies, 1), 60) }, (_, index) => (<div key={index} className="label">
+                  <div className="label__name">{label.item.nameAr}</div>
+                  <div className="label__barcode" dangerouslySetInnerHTML={{ __html: label.svg }}/>
+                  <div className="label__code">{(label.item.barcode && label.item.barcode.trim()) || label.item.code}</div>
+                </div>))}
+            </div>
           </div>)}
 
         {result && result.totalCount > 0 && (<div className="pagination">

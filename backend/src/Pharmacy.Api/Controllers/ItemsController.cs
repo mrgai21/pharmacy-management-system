@@ -5,6 +5,7 @@ using Pharmacy.Application.Common.Models;
 using Pharmacy.Application.Features.Items;
 using Pharmacy.Application.Features.Items.Commands.CreateItem;
 using Pharmacy.Application.Features.Items.Commands.UpdateItem;
+using Pharmacy.Application.Features.Items.Queries.GetItemBarcode;
 using Pharmacy.Application.Features.Items.Queries.GetItem;
 using Pharmacy.Application.Features.Items.Queries.GetItemByBarcode;
 using Pharmacy.Application.Features.Items.Queries.GetItems;
@@ -76,6 +77,19 @@ public sealed class ItemsController : ApiControllerBase
         FromResult(await _sender.SendAsync(new UpdateItemCommand(id, input), cancellationToken));
 
     /// <summary>Stock batches of one item, nearest expiry first. Expired batches are hidden unless asked for.</summary>
+    /// <summary>The item barcode drawn as an SVG, ready to print on a label.</summary>
+    [HttpGet("{id:int}/barcode.svg")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> GetBarcode(int id, CancellationToken cancellationToken)
+    {
+        var result = await _sender.SendAsync(new GetItemBarcodeQuery(id), cancellationToken);
+
+        return result.IsSuccess
+            ? Content(result.Value.Svg, "image/svg+xml")
+            : ProblemResponse(result.Error!);
+    }
+
     [HttpGet("{id:int}/stock")]
     [ProducesResponseType<PagedResult<StockBatchDto>>(StatusCodes.Status200OK)]
     public async Task<IActionResult> GetItemStock(
