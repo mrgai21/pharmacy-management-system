@@ -1,3 +1,4 @@
+using Pharmacy.Application.Features.Reports;
 using Pharmacy.Domain.Enums;
 
 namespace Pharmacy.Application.Common.Abstractions;
@@ -22,8 +23,6 @@ public sealed record DashboardOpenShift(
     decimal OpeningCash,
     decimal CashSales);
 
-public sealed record DashboardTopItem(string ItemNameAr, decimal Quantity, decimal Total);
-
 public sealed record DashboardDay(DateTime Date, int Count, decimal Total);
 
 public sealed record DashboardRecentSale(
@@ -45,9 +44,8 @@ public interface IDashboardRepository
 
     Task<DashboardOpenShift?> GetOpenShiftAsync(DateTime today, CancellationToken cancellationToken);
 
-    Task<IReadOnlyList<DashboardTopItem>> GetTopItemsAsync(
+    Task<IReadOnlyList<ItemSaleLine>> GetItemSaleLinesAsync(
         DateTime from,
-        int take,
         CancellationToken cancellationToken);
 
     Task<IReadOnlyList<DashboardDay>> GetDailyTotalsAsync(

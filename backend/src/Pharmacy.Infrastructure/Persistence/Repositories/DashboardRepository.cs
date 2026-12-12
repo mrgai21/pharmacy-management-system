@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Pharmacy.Application.Common.Abstractions;
+using Pharmacy.Application.Features.Reports;
 using Pharmacy.Domain.Enums;
 
 namespace Pharmacy.Infrastructure.Persistence.Repositories;
@@ -98,27 +99,44 @@ public sealed class DashboardRepository : IDashboardRepository
         return new DashboardOpenShift(shift.Id, shift.OpenedByName, shift.OpenedAt, shift.OpeningCash, cashSales);
     }
 
-    public async Task<IReadOnlyList<DashboardTopItem>> GetTopItemsAsync(
+    public async Task<IReadOnlyList<ItemSaleLine>> GetItemSaleLinesAsync(
         DateTime from,
-        int take,
         CancellationToken cancellationToken)
     {
-        // Grouped into an anonymous shape first: a record constructor inside the projection is not
-        // something every provider can translate.
-        var rows = await _db.SalesInvoiceItems
-            .Where(line => line.SalesInvoice.InvoiceDate >= from)
-            .GroupBy(line => line.Item.NameAr)
-            .Select(group => new
+        // Item revenue has to carry each invoice's own discount, so the invoice discount travels with
+        // every line instead of being dropped by a plain sum over the line amounts.
+        var invoices = await _db.SalesInvoices
+            .Where(invoice => invoice.InvoiceDate >= from)
+            .Select(invoice => new
             {
-                Name = group.Key,
-                Quantity = group.Sum(line => line.Quantity),
-                Total = group.Sum(line => line.Subtotal)
+                invoice.Id,
+                InvoiceLevelDiscount = invoice.Discount - invoice.Items.Sum(line => line.Discount)
             })
-            .OrderByDescending(row => row.Total)
-            .Take(take)
             .ToListAsync(cancellationToken);
 
-        return rows.Select(row => new DashboardTopItem(row.Name, row.Quantity, row.Total)).ToList();
+        var lines = await _db.SalesInvoiceItems
+            .Where(line => line.SalesInvoice.InvoiceDate >= from)
+            .Select(line => new
+            {
+                InvoiceId = line.SalesInvoiceId,
+                LineId = line.Id,
+                Name = line.Item.NameAr,
+                line.Quantity,
+                line.Subtotal
+            })
+            .ToListAsync(cancellationToken);
+
+        var discounts = invoices.ToDictionary(row => row.Id, row => row.InvoiceLevelDiscount);
+
+        return lines
+            .Select(line => new ItemSaleLine(
+                line.InvoiceId,
+                line.LineId,
+                line.Name,
+                line.Quantity,
+                line.Subtotal,
+                discounts.GetValueOrDefault(line.InvoiceId)))
+            .ToList();
     }
 
     public async Task<IReadOnlyList<DashboardDay>> GetDailyTotalsAsync(

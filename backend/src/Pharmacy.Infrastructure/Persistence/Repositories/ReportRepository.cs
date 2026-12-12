@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Pharmacy.Application.Common.Abstractions;
+using Pharmacy.Application.Features.Reports;
 using Pharmacy.Domain.Enums;
 
 namespace Pharmacy.Infrastructure.Persistence.Repositories;
@@ -98,26 +99,45 @@ public sealed class ReportRepository : IReportRepository
         return rows.Select(row => new ReportPaymentRow(row.PaymentType, row.Count, row.Total)).ToList();
     }
 
-    public async Task<IReadOnlyList<ReportItemRow>> GetTopItemsAsync(
+    public async Task<IReadOnlyList<ItemSaleLine>> GetItemSaleLinesAsync(
         DateTime from,
         DateTime to,
-        int take,
         CancellationToken cancellationToken)
     {
-        var rows = await _db.SalesInvoiceItems
-            .Where(line => line.SalesInvoice.InvoiceDate >= from && line.SalesInvoice.InvoiceDate < to)
-            .GroupBy(line => line.Item.NameAr)
-            .Select(group => new
+        // The invoice discount is one number for the whole sale, so it is read per invoice and handed to
+        // the caller with each line; the revenue of an item is not the sum of its line nets.
+        var invoices = await _db.SalesInvoices
+            .Where(invoice => invoice.InvoiceDate >= from && invoice.InvoiceDate < to)
+            .Select(invoice => new
             {
-                Name = group.Key,
-                Quantity = group.Sum(line => line.Quantity),
-                Total = group.Sum(line => line.Subtotal)
+                invoice.Id,
+                InvoiceLevelDiscount = invoice.Discount - invoice.Items.Sum(line => line.Discount)
             })
-            .OrderByDescending(row => row.Total)
-            .Take(take)
             .ToListAsync(cancellationToken);
 
-        return rows.Select(row => new ReportItemRow(row.Name, row.Quantity, row.Total)).ToList();
+        var lines = await _db.SalesInvoiceItems
+            .Where(line => line.SalesInvoice.InvoiceDate >= from && line.SalesInvoice.InvoiceDate < to)
+            .Select(line => new
+            {
+                InvoiceId = line.SalesInvoiceId,
+                LineId = line.Id,
+                Name = line.Item.NameAr,
+                line.Quantity,
+                line.Subtotal
+            })
+            .ToListAsync(cancellationToken);
+
+        var discounts = invoices.ToDictionary(row => row.Id, row => row.InvoiceLevelDiscount);
+
+        return lines
+            .Select(line => new ItemSaleLine(
+                line.InvoiceId,
+                line.LineId,
+                line.Name,
+                line.Quantity,
+                line.Subtotal,
+                discounts.GetValueOrDefault(line.InvoiceId)))
+            .ToList();
     }
 
     public async Task<StockReport> GetStockAsync(

@@ -1,4 +1,5 @@
 using Pharmacy.Application.Common.Abstractions;
+using Pharmacy.Application.Features.Reports;
 using Pharmacy.Application.Common.Messaging;
 using Pharmacy.Application.Common.Results;
 using Pharmacy.Domain.Enums;
@@ -32,7 +33,7 @@ public sealed class GetDashboardQueryHandler : IQueryHandler<GetDashboardQuery, 
             await _referenceData.GetSettingAsync(SettingsPolicy.ExpiryAlertDays, cancellationToken));
         var counters = await _dashboard.GetCountersAsync(today, monthStart, today.AddDays(alertDays), cancellationToken);
         var openShift = await _dashboard.GetOpenShiftAsync(today, cancellationToken);
-        var topItems = await _dashboard.GetTopItemsAsync(monthStart, 5, cancellationToken);
+        var itemLines = await _dashboard.GetItemSaleLinesAsync(monthStart, cancellationToken);
         var days = await _dashboard.GetDailyTotalsAsync(weekStart, today.AddDays(1), cancellationToken);
         var recent = await _dashboard.GetRecentSalesAsync(5, cancellationToken);
 
@@ -62,7 +63,9 @@ public sealed class GetDashboardQueryHandler : IQueryHandler<GetDashboardQuery, 
             openShift is null
                 ? null
                 : new DashboardOpenShiftDto(openShift.Id, openShift.OpenedByName, openShift.OpenedAt, openShift.OpeningCash, openShift.CashSales),
-            topItems.Select(item => new DashboardTopItemDto(item.ItemNameAr, item.Quantity, item.Total)).ToList(),
+            ItemRevenue.TopItems(itemLines, 5)
+                .Select(item => new DashboardTopItemDto(item.ItemNameAr, item.Quantity, item.Revenue))
+                .ToList(),
             lastSevenDays,
             recent.Select(sale => new DashboardRecentSaleDto(
                 sale.Id,

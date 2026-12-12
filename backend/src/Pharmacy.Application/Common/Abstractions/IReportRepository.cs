@@ -1,3 +1,4 @@
+using Pharmacy.Application.Features.Reports;
 using Pharmacy.Domain.Enums;
 
 namespace Pharmacy.Application.Common.Abstractions;
@@ -17,8 +18,6 @@ public sealed record ReportDayRow(DateTime Date, int Count, decimal Total);
 public sealed record ReportCashierRow(int UserId, string Name, int Count, decimal Total);
 
 public sealed record ReportPaymentRow(PaymentType PaymentType, int Count, decimal Total);
-
-public sealed record ReportItemRow(string ItemNameAr, decimal Quantity, decimal Total);
 
 public sealed record ReportStockRow(string Category, decimal Quantity, decimal Value);
 
@@ -48,10 +47,9 @@ public interface IReportRepository
         DateTime to,
         CancellationToken cancellationToken);
 
-    Task<IReadOnlyList<ReportItemRow>> GetTopItemsAsync(
+    Task<IReadOnlyList<ItemSaleLine>> GetItemSaleLinesAsync(
         DateTime from,
         DateTime to,
-        int take,
         CancellationToken cancellationToken);
 
     Task<StockReport> GetStockAsync(DateTime today, DateTime expiringBy, CancellationToken cancellationToken);

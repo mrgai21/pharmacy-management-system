@@ -1,4 +1,5 @@
 using Pharmacy.Application.Common.Abstractions;
+using Pharmacy.Application.Features.Reports;
 using Pharmacy.Application.Common.Errors;
 using Pharmacy.Application.Common.Messaging;
 using Pharmacy.Application.Common.Results;
@@ -39,7 +40,7 @@ public sealed class GetSalesReportQueryHandler : IQueryHandler<GetSalesReportQue
         var byDay = await _reports.GetDailyAsync(from, exclusiveTo, cancellationToken);
         var byCashier = await _reports.GetByCashierAsync(from, exclusiveTo, cancellationToken);
         var byPayment = await _reports.GetByPaymentAsync(from, exclusiveTo, cancellationToken);
-        var topItems = await _reports.GetTopItemsAsync(from, exclusiveTo, 10, cancellationToken);
+        var itemLines = await _reports.GetItemSaleLinesAsync(from, exclusiveTo, cancellationToken);
 
         var days = byDay.ToDictionary(row => row.Date.Date);
 
@@ -67,6 +68,8 @@ public sealed class GetSalesReportQueryHandler : IQueryHandler<GetSalesReportQue
             series,
             byCashier.Select(row => new ReportCashierDto(row.Name, row.Count, row.Total)).ToList(),
             byPayment.Select(row => new ReportPaymentDto(row.PaymentType.ToString(), row.PaymentType.ToArabic(), row.Count, row.Total)).ToList(),
-            topItems.Select(row => new ReportItemDto(row.ItemNameAr, row.Quantity, row.Total)).ToList());
+            ItemRevenue.TopItems(itemLines, 10)
+                .Select(row => new ReportItemDto(row.ItemNameAr, row.Quantity, row.Revenue))
+                .ToList());
     }
 }
