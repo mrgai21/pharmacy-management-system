@@ -23,6 +23,9 @@ public interface IItemRepository
 
     Task<bool> BarcodeExistsAsync(string barcode, int? excludeItemId, CancellationToken cancellationToken);
 
+    /// <summary>The item that carries this barcode exactly, or null. Barcodes are unique when present.</summary>
+    Task<Item?> GetByBarcodeAsync(string barcode, CancellationToken cancellationToken);
+
     /// <summary>Next free item code, following the pharmacy's ITM-000001 pattern (FR-1.1).</summary>
     Task<string> GenerateNextCodeAsync(CancellationToken cancellationToken);
 

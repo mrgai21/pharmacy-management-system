@@ -130,7 +130,8 @@ npm run build                  # production build
 
 Screens: a home dashboard (today's takings, the week's sales, stock warnings, the open shift, top
 items, the newest invoices); items list with search and paging, item create/edit, stock batches per
-item; the inventory list; the point of sale (shift, cart, payment, confirmation, printable receipt);
+item; the inventory list; the point of sale (shift, cart, payment, confirmation, printable receipt, and a barcode scan that adds the
+item straight to the cart without a click);
 sales history with filters, summary cards and a sale detail; prescriptions; patients with the
 registration and edit form where the pharmacist ticks the chronic diseases; purchase invoices with
 the receiving form that puts each line into stock as a batch, and the invoice detail where the selling

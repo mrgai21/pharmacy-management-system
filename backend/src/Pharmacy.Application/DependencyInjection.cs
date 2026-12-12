@@ -17,6 +17,7 @@ using Pharmacy.Application.Features.MedicationPlans.Queries.GetMedicationPlans;
 using Pharmacy.Application.Features.Items;
 using Pharmacy.Application.Features.Items.Commands.CreateItem;
 using Pharmacy.Application.Features.Items.Queries.GetItem;
+using Pharmacy.Application.Features.Items.Queries.GetItemByBarcode;
 using Pharmacy.Application.Features.Items.Queries.GetItems;
 using Pharmacy.Application.Features.Items.Commands.UpdateItem;
 using Pharmacy.Application.Features.Customers.Commands.SetChronicDiseases;
@@ -85,6 +86,7 @@ public static class DependencyInjection
 
         // Items
         services.AddScoped<IQueryHandler<GetItemsQuery, PagedResult<ItemSummaryDto>>, GetItemsQueryHandler>();
+        services.AddScoped<IQueryHandler<GetItemByBarcodeQuery, ItemSummaryDto>, GetItemByBarcodeQueryHandler>();
         services.AddScoped<IQueryHandler<GetItemQuery, ItemDetailDto>, GetItemQueryHandler>();
         services.AddScoped<ICommandHandler<CreateItemCommand, ItemDetailDto>, CreateItemCommandHandler>();
         services.AddScoped<ICommandHandler<UpdateItemCommand, ItemDetailDto>, UpdateItemCommandHandler>();

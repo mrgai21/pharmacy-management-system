@@ -22,6 +22,24 @@ Errors are RFC 7807 problem responses; a validation failure lists the fields in 
 | PUT | `/api/items/{id}` | Administrator, Pharmacist | code is immutable |
 | GET | `/api/items/{id}/stock?includeExpired=` | any | batches of one item, nearest expiry first |
 
+### One item by barcode
+
+| Method | Path | Roles | Notes |
+| --- | --- | --- | --- |
+| GET | `/api/items/barcode/{barcode}` | any | the item whose barcode matches exactly, `404` when nothing carries it |
+
+The point of sale calls this when a scanner fires. The search endpoint matches a barcode as a substring,
+which is right for a human typing digits but wrong for a scan: a scan is a whole code, so the counter
+needs the exact one. Barcodes are unique when present (filtered unique index), so at most one item can
+answer.
+
+The counter tells a scan from typing by the gap between keystrokes: six or more keys closer than 45 ms
+apart is a machine, and the code is taken as complete after 60 ms of quiet (or immediately on Enter). A
+match is added to the cart as one unit with the cursor back in the box; no match leaves the text in the
+box so the normal search list can show what it did find, because adding the first partial match would put
+the wrong medicine in the cart. Typing by hand never trips the detector, so the search list behaves as
+before.
+
 ## Inventory
 
 | Method | Path | Roles | Notes |

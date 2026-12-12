@@ -86,6 +86,7 @@ export const api = {
         body: JSON.stringify({ countedCash })
     }),
     salePrice: (itemId) => request(`/api/sales/price/${itemId}`),
+    itemByBarcode: (barcode) => request(`/api/items/barcode/${encodeURIComponent(barcode)}`),
     createSale: (body) => request('/api/sales', {
         method: 'POST',
         body: JSON.stringify(body)

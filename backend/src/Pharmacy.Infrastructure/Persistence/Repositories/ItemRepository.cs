@@ -69,6 +69,9 @@ public sealed class ItemRepository : IItemRepository
             i => i.Code == code && (excludeItemId == null || i.Id != excludeItemId),
             cancellationToken);
 
+    public Task<Item?> GetByBarcodeAsync(string barcode, CancellationToken cancellationToken) =>
+        _db.Items.AsNoTracking().FirstOrDefaultAsync(item => item.Barcode == barcode, cancellationToken);
+
     public Task<bool> BarcodeExistsAsync(string barcode, int? excludeItemId, CancellationToken cancellationToken) =>
         _db.Items.AnyAsync(
             i => i.Barcode == barcode && (excludeItemId == null || i.Id != excludeItemId),

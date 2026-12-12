@@ -1,5 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { api, ApiError } from '../api/client';
+// A scanner types a whole barcode with single-digit millisecond gaps; a person does not get below about
+// 60 ms per key. Six fast keys in a row is the shortest real barcode in the pharmacy's data.
+const SCAN_GAP_MS = 45;
+const SCAN_MIN_LENGTH = 6;
+// How long the keys have to be quiet before the code is taken as complete.
+const SCAN_IDLE_MS = 60;
+// Two attempts at the same code inside this window are one scan, not two items.
+const SCAN_DUPLICATE_MS = 600;
 import { useShift } from '../components/ShiftContext';
 const emptyPayment = { paymentType: 'Cash', paidAmount: '', invoiceDiscount: '0' };
 const paymentMethods = [
@@ -37,6 +45,54 @@ export function PosPage() {
         }, 250);
         return () => clearTimeout(timer);
     }, [search]);
+    // A barcode scanner is a keyboard that types a whole code in a few milliseconds and, depending on the
+    // model, presses Enter. Nothing about the text tells a scan from typing, so the gap between keystrokes
+    // does: a machine is far below the fastest human.
+    const scan = useRef({ lastAt: 0, keys: 0, timer: null, attempted: '', handledAt: 0 });
+    function handleSearchKey(event) {
+        const now = typeof performance !== 'undefined' ? performance.now() : Date.now();
+        const gap = now - scan.current.lastAt;
+        scan.current.lastAt = now;
+        // A gap longer than this is a person, so the count starts again from this keystroke.
+        scan.current.keys = gap <= SCAN_GAP_MS ? scan.current.keys + 1 : 1;
+        if (scan.current.keys < SCAN_MIN_LENGTH) {
+            return;
+        }
+        // Wait for the scanner to finish rather than looking up a half-typed code: the keys stop for a
+        // moment when the whole barcode has arrived.
+        const value = event.target.value;
+        clearTimeout(scan.current.timer);
+        scan.current.timer = setTimeout(() => void scanBarcode(value), SCAN_IDLE_MS);
+    }
+    async function scanBarcode(raw) {
+        const barcode = raw.trim();
+        const now = typeof performance !== 'undefined' ? performance.now() : Date.now();
+        // The same code arriving twice within a moment is one scan: the idle timer and Enter can both
+        // fire. Scanning the same item again a second later is a real second item and still works.
+        if (!barcode || scan.current.attempted === barcode || now - scan.current.handledAt < SCAN_DUPLICATE_MS) {
+            return;
+        }
+        scan.current.attempted = barcode;
+        try {
+            const item = await api.itemByBarcode(barcode);
+            await addItem(item);
+            scan.current.keys = 0;
+            scan.current.attempted = '';
+            scan.current.handledAt = now;
+        }
+        catch {
+            // No exact match: leave the text in the box so the normal search list can show what it did
+            // find. Adding the first partial match here would put the wrong medicine in the cart.
+        }
+    }
+    useEffect(() => () => clearTimeout(scan.current.timer), []);
+    function handleSearchKeyDown(event) {
+        if (event.key === 'Enter') {
+            event.preventDefault();
+            clearTimeout(scan.current.timer);
+            void scanBarcode(search);
+        }
+    }
     const gross = useMemo(() => lines.reduce((total, line) => total + line.quantity * line.unitPrice, 0), [lines]);
     const lineDiscounts = useMemo(() => lines.reduce((total, line) => total + line.discount, 0), [lines]);
     const invoiceDiscount = Number(payment.invoiceDiscount) || 0;
@@ -325,7 +381,10 @@ export function PosPage() {
         <div className="card">
           <div className="field field--plain">
             <label htmlFor="pos-search">بحث عن صنف</label>
-            <input id="pos-search" ref={searchRef} value={search} onChange={(event) => setSearch(event.target.value)} placeholder="اسم الصنف أو الباركود" autoFocus/>
+            <input id="pos-search" ref={searchRef} value={search} onChange={(event) => {
+                setSearch(event.target.value);
+                handleSearchKey(event);
+            }} onKeyDown={handleSearchKeyDown} placeholder="اسم الصنف أو الباركود — امسح الباركود أو اكتب للبحث" autoFocus/>
           </div>
 
           {results.length > 0 && (<div style={{ marginTop: 14, display: 'grid', gap: 8 }}>

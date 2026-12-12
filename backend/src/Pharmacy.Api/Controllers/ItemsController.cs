@@ -6,6 +6,7 @@ using Pharmacy.Application.Features.Items;
 using Pharmacy.Application.Features.Items.Commands.CreateItem;
 using Pharmacy.Application.Features.Items.Commands.UpdateItem;
 using Pharmacy.Application.Features.Items.Queries.GetItem;
+using Pharmacy.Application.Features.Items.Queries.GetItemByBarcode;
 using Pharmacy.Application.Features.Items.Queries.GetItems;
 using Pharmacy.Application.Features.Inventory.Queries.GetStock;
 using Pharmacy.Domain.Enums;
@@ -36,6 +37,16 @@ public sealed class ItemsController : ApiControllerBase
             cancellationToken));
 
     /// <summary>One item with its units, classification, company and active ingredients.</summary>
+    /// <summary>
+    /// One item by its barcode, matched exactly. This is what a scanner at the counter calls: a scan is a
+    /// whole barcode, so the first item that merely contains the digits is not good enough.
+    /// </summary>
+    [HttpGet("barcode/{barcode}")]
+    [ProducesResponseType<ItemSummaryDto>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> ByBarcode(string barcode, CancellationToken cancellationToken) =>
+        FromResult(await _sender.SendAsync(new GetItemByBarcodeQuery(barcode), cancellationToken));
+
     [HttpGet("{id:int}")]
     [ProducesResponseType<ItemDetailDto>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
