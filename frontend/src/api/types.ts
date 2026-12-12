@@ -568,3 +568,10 @@ export type AuditEntry = {
   entityId: string | null;
   summary: string;
 };
+
+export type BackupStatus = { hasData: boolean; schemaVersion: number };
+
+export type RestoreSummary = {
+  restoredAt: string;
+  written: Record<string, number>;
+};

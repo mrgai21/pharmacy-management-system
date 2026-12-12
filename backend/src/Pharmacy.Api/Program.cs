@@ -65,7 +65,10 @@ builder.Services.AddCors(options =>
             builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>()
             ?? ["http://localhost:5173"])
         .AllowAnyHeader()
-        .AllowAnyMethod());
+        .AllowAnyMethod()
+        // The backup download reads the file name from this header, which a browser hides unless the
+        // API says it is safe to expose.
+        .WithExposedHeaders("Content-Disposition"));
 });
 
 builder.Services.AddEndpointsApiExplorer();

@@ -135,7 +135,8 @@ sales history with filters, summary cards and a sale detail; prescriptions; pati
 registration and edit form where the pharmacist ticks the chronic diseases; purchase invoices with
 the receiving form that puts each line into stock as a batch; returns (against an invoice, without an
 invoice, and the history of both); the shift and drawer page with the handover form and the shift
-history; reports for sales over a period and for the stock; the activity log; and the staff list. The design
+history; reports for sales over a period and for the stock; the activity log; backup and restore (download the
+whole database as one JSON file, restore it into an empty one); and the staff list. The design
 language comes from the team's Figma mockups (see
 [docs/design-reference.md](docs/design-reference.md)).
 
@@ -162,6 +163,14 @@ With `WhatsApp:Provider` set to `Mock` (the default) the worker writes the messa
 `WhatsApp:Provider` to `CloudApi` and provide `WhatsApp:PhoneNumberId`, `WhatsApp:AccessToken` and
 an approved template name to send for real. No credentials are in the repository.
 
+## Backup and restore
+
+Administrators get a screen (and an endpoint) that writes the whole database to one JSON file and reads
+it back into an empty database. Ids are reassigned on restore and every reference is remapped, so a file
+taken on one machine restores on another. The file contains staff accounts, so keep it somewhere safe.
+On SQL Server the native `BACKUP DATABASE` is still the production path; see
+[docs/api.md](docs/api.md) for both endpoints and the guards.
+
 ## Tests
 
 ```bash
@@ -182,7 +191,7 @@ from one employee to the next with the counted cash becoming the next float;
 the dashboard; the reminder bridge; and the login, dashboard, items, inventory, POS, sales,
 prescriptions, patients, purchases, returns and staff screens.
 
-Not built yet: backup/restore, the herbal search, editing items' prices from the purchase screen, and
-sending medication plans from the pharmacy to the bridge.
+Not built yet: the herbal search, editing items' prices from the purchase screen, and sending
+medication plans from the pharmacy to the bridge.
 Each one slots in as another vertical slice; see [docs/architecture.md](docs/architecture.md) for
 the pattern.

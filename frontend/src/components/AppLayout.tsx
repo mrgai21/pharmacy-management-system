@@ -116,6 +116,13 @@ export function AppLayout() {
             <BoxIcon />
             سجل النشاط
           </NavLink>
+          <NavLink
+            to="/backup"
+            className={({ isActive }) => `sidebar__link${isActive ? ' sidebar__link--active' : ''}`}
+          >
+            <BoxIcon />
+            النسخ الاحتياطي
+          </NavLink>
         </nav>
 
         <div className="sidebar__footer">

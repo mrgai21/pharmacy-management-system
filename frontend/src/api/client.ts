@@ -357,4 +357,38 @@ export const api = {
 
     return request<import('./types').PagedResult<import('./types').AuditEntry>>(`/api/audit?${query}`);
   }
+
+  ,
+
+  backupStatus: () => request<import('./types').BackupStatus>('/api/backup/status'),
+
+  backupDownload: async () => {
+    const token = tokenStore.get();
+    const response = await fetch(`${API_URL}/api/backup`, {
+      headers: token ? { Authorization: `Bearer ${token}` } : undefined
+    });
+
+    if (!response.ok) {
+      throw new ApiError('تعذر إنشاء النسخة الاحتياطية.', response.status);
+    }
+
+    const blob = await response.blob();
+    const disposition = response.headers.get('content-disposition') ?? '';
+    const match = /filename=([^;]+)/.exec(disposition);
+    const fileName = match ? match[1].replace(/"/g, '') : 'pharmacy-backup.json';
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = fileName;
+    link.click();
+    URL.revokeObjectURL(url);
+
+    return fileName;
+  },
+
+  restoreBackup: (backup: unknown, fresh: boolean) =>
+    request<import('./types').RestoreSummary>(`/api/backup/${fresh ? 'restore-fresh' : 'restore'}`, {
+      method: 'POST',
+      body: JSON.stringify(backup)
+    })
 };

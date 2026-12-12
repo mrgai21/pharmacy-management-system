@@ -18,6 +18,7 @@ import { ReturnsPage } from './pages/ReturnsPage';
 import { ShiftPage } from './pages/ShiftPage';
 import { ReportsPage } from './pages/ReportsPage';
 import { AuditPage } from './pages/AuditPage';
+import { BackupPage } from './pages/BackupPage';
 
 export function App() {
   return (
@@ -43,6 +44,7 @@ export function App() {
           <Route path="/shift" element={<ShiftPage />} />
           <Route path="/reports" element={<ReportsPage />} />
           <Route path="/audit" element={<AuditPage />} />
+          <Route path="/backup" element={<BackupPage />} />
           <Route path="/users" element={<UsersPage />} />
         </Route>
       </Route>
