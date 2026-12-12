@@ -127,6 +127,17 @@ stock batch; `costUnit` is per that unit. A blank `supplierInvoiceNo` gets a `PO
 number. An expiry date on or before the invoice date is rejected with
 `errors["lines[i].expDate"]`.
 
+## Reports
+
+| Method | Path | Roles | Notes |
+| --- | --- | --- | --- |
+| GET | `/api/reports/sales?from=&to=` | Admin, Supervisor, Pharmacist | totals (sales, discounts, returns, net, cash/card/credit), a day-by-day series, sales by cashier, by payment method and the ten best-selling items |
+| GET | `/api/reports/stock` | Admin, Supervisor, Pharmacist | stock value at cost, low-stock and expiry counts, expired value, and value by category |
+
+Both are projections: a month of sales is grouped in the database, never loaded row by row. `from`
+defaults to 29 days ago and `to` to today; the range includes the end date, and a `to` before `from`
+is refused with `errors["to"]`.
+
 ## Returns
 
 | Method | Path | Roles | Notes |

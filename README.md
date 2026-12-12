@@ -134,7 +134,7 @@ sales history with filters, summary cards and a sale detail; prescriptions; pati
 registration and edit form where the pharmacist ticks the chronic diseases; purchase invoices with
 the receiving form that puts each line into stock as a batch; returns (against an invoice, without an
 invoice, and the history of both); the shift and drawer page with the handover form and the shift
-history; and the staff list. The design
+history; reports for sales over a period and for the stock; and the staff list. The design
 language comes from the team's Figma mockups (see
 [docs/design-reference.md](docs/design-reference.md)).
 
@@ -181,8 +181,7 @@ from one employee to the next with the counted cash becoming the next float;
 the dashboard; the reminder bridge; and the login, dashboard, items, inventory, POS, sales,
 prescriptions, patients, purchases, returns and staff screens.
 
-Not built yet: reports beyond the dashboard, the audit trail, backup/restore, the herbal search,
-editing items' prices from the purchase screen, and sending medication plans from the pharmacy to the
-bridge.
+Not built yet: the audit trail, backup/restore, the herbal search, editing items' prices from the
+purchase screen, and sending medication plans from the pharmacy to the bridge.
 Each one slots in as another vertical slice; see [docs/architecture.md](docs/architecture.md) for
 the pattern.

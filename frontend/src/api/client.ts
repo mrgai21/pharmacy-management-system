@@ -331,4 +331,16 @@ export const api = {
       method: 'POST',
       body: JSON.stringify({ countedCash, toUserId })
     })
+
+  ,
+
+  salesReport: (params: { from?: string; to?: string }) => {
+    const query = new URLSearchParams();
+    if (params.from) query.set('from', params.from);
+    if (params.to) query.set('to', params.to);
+
+    return request<import('./types').SalesReport>(`/api/reports/sales?${query}`);
+  },
+
+  stockReport: () => request<import('./types').StockReport>('/api/reports/stock')
 };

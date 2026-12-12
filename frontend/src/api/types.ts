@@ -515,3 +515,44 @@ export type ShiftHandover = {
   closed: ShiftSummary;
   opened: Shift;
 };
+
+export type ReportTotals = {
+  salesCount: number;
+  salesTotal: number;
+  discountTotal: number;
+  averageSale: number;
+  returnsCount: number;
+  returnsTotal: number;
+  netTotal: number;
+  cashTotal: number;
+  cardTotal: number;
+  creditTotal: number;
+};
+
+export type ReportDay = { date: string; dayLabel: string; count: number; total: number };
+export type ReportCashier = { name: string; count: number; total: number };
+export type ReportPayment = { code: string; label: string; count: number; total: number };
+export type ReportItem = { itemNameAr: string; quantity: number; total: number };
+
+export type SalesReport = {
+  from: string;
+  to: string;
+  totals: ReportTotals;
+  byDay: ReportDay[];
+  byCashier: ReportCashier[];
+  byPayment: ReportPayment[];
+  topItems: ReportItem[];
+};
+
+export type StockCategory = { label: string; quantity: number; value: number };
+
+export type StockReport = {
+  itemsCount: number;
+  batchesCount: number;
+  stockValue: number;
+  lowStockCount: number;
+  expiringSoonCount: number;
+  expiredCount: number;
+  expiredValue: number;
+  byCategory: StockCategory[];
+};

@@ -1,0 +1,31 @@
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Pharmacy.Application.Common.Messaging;
+using Pharmacy.Application.Features.Reports.Queries.GetSalesReport;
+using Pharmacy.Application.Features.Reports.Queries.GetStockReport;
+
+namespace Pharmacy.Api.Controllers;
+
+/// <summary>The reports the supervisor reads: sales over a period, and where the stock money sits.</summary>
+[Route("api/reports")]
+[Authorize(Roles = "Administrator,Supervisor,Pharmacist")]
+public sealed class ReportsController : ApiControllerBase
+{
+    private readonly ISender _sender;
+
+    public ReportsController(ISender sender) => _sender = sender;
+
+    [HttpGet("sales")]
+    [ProducesResponseType<SalesReportDto>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> Sales(
+        [FromQuery] DateTime? from,
+        [FromQuery] DateTime? to,
+        CancellationToken cancellationToken = default) =>
+        FromResult(await _sender.SendAsync(new GetSalesReportQuery(from, to), cancellationToken));
+
+    [HttpGet("stock")]
+    [ProducesResponseType<StockReportDto>(StatusCodes.Status200OK)]
+    public async Task<IActionResult> Stock(CancellationToken cancellationToken) =>
+        FromResult(await _sender.SendAsync(new GetStockReportQuery(), cancellationToken));
+}
