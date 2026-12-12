@@ -57,6 +57,16 @@ public sealed class PurchaseRepository : IPurchaseRepository
                 .ThenInclude(line => line.Item)
             .FirstOrDefaultAsync(invoice => invoice.Id == id, cancellationToken);
 
+    public Task<PurchaseInvoice?> GetForUpdateAsync(int id, CancellationToken cancellationToken) =>
+        _db.PurchaseInvoices
+            .Include(invoice => invoice.Supplier)
+            .Include(invoice => invoice.Branch)
+            .Include(invoice => invoice.User)
+                .ThenInclude(user => user.Employee)
+            .Include(invoice => invoice.Items)
+                .ThenInclude(line => line.Item)
+            .FirstOrDefaultAsync(invoice => invoice.Id == id, cancellationToken);
+
     public Task<bool> BranchExistsAsync(int branchId, CancellationToken cancellationToken) =>
         _db.Branches.AnyAsync(branch => branch.Id == branchId, cancellationToken);
 

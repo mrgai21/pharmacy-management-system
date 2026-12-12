@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Pharmacy.Application.Common.Messaging;
 using Pharmacy.Application.Common.Models;
 using Pharmacy.Application.Features.Purchases.Commands.CreatePurchase;
+using Pharmacy.Application.Features.Purchases.Commands.UpdatePurchasePrices;
 using Pharmacy.Application.Features.Purchases.Queries.GetPurchase;
 using Pharmacy.Application.Features.Purchases.Queries.GetPurchases;
 
@@ -42,4 +43,21 @@ public sealed class PurchasesController : ApiControllerBase
         FromResult(
             await _sender.SendAsync(command, cancellationToken),
             StatusCodes.Status201Created);
+
+    /// <summary>Changes the selling price on the invoice's lines, so the counter charges the new price.</summary>
+    [HttpPut("{id:int}/prices")]
+    [Authorize(Roles = "Administrator,Pharmacist")]
+    [ProducesResponseType<PurchaseDto>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> UpdatePrices(
+        int id,
+        [FromBody] UpdatePricesRequest request,
+        CancellationToken cancellationToken) =>
+        FromResult(await _sender.SendAsync(
+            new UpdatePurchasePricesCommand(id, request.Lines),
+            cancellationToken));
 }
+
+/// <summary>The body of a price edit: the lines whose selling price changed.</summary>
+public sealed record UpdatePricesRequest(IReadOnlyList<UpdatePriceLineInput> Lines);

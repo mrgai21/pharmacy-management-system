@@ -30,6 +30,10 @@ export function PurchasesPage() {
     const [lines, setLines] = useState([emptyLine(1)]);
     const [saving, setSaving] = useState(false);
     const [fieldErrors, setFieldErrors] = useState({});
+    const [priceDraft, setPriceDraft] = useState({});
+    const [priceSaving, setPriceSaving] = useState(false);
+    const [priceError, setPriceError] = useState(null);
+    const [priceSaved, setPriceSaved] = useState(false);
     const load = useCallback(async () => {
         setLoading(true);
         setError(null);
@@ -137,9 +141,46 @@ export function PurchasesPage() {
             setSaving(false);
         }
     }
+    function editPrice(lineId, value) {
+        setPriceSaved(false);
+        setPriceError(null);
+        setPriceDraft((current) => ({ ...current, [lineId]: value }));
+    }
+
+    async function savePrices() {
+        if (!selected) {
+            return;
+        }
+        const lines = Object.entries(priceDraft)
+            .filter(([, value]) => value !== '')
+            .map(([lineId, value]) => ({ lineId: Number(lineId), sellPrice: Number(value) }));
+        if (lines.length === 0) {
+            setPriceError('لم تغيّر أي سعر.');
+            return;
+        }
+        setPriceSaving(true);
+        setPriceError(null);
+        setPriceSaved(false);
+        try {
+            const updated = await api.updatePurchasePrices(selected.id, lines);
+            setSelected(updated);
+            setPriceDraft({});
+            setPriceSaved(true);
+        }
+        catch (exception) {
+            setPriceError(exception instanceof ApiError ? exception.message : 'تعذر حفظ الأسعار.');
+        }
+        finally {
+            setPriceSaving(false);
+        }
+    }
+
     async function openPurchase(id) {
         try {
             setSelected(await api.purchase(id));
+            setPriceDraft({});
+            setPriceError(null);
+            setPriceSaved(false);
         }
         catch (exception) {
             setError(exception instanceof ApiError ? exception.message : 'تعذر تحميل الفاتورة.');
@@ -384,7 +425,12 @@ export function PurchasesPage() {
                     <td>{line.unitLabel}</td>
                     <td>{line.quantity}</td>
                     <td>{line.costUnit.toFixed(2)}</td>
-                    <td>{line.sellPrice.toFixed(2)}</td>
+                    <td>
+                      <input value={priceDraft[line.id] ?? line.sellPrice.toFixed(2)} onChange={(event) => editPrice(line.id, event.target.value)} inputMode="decimal" style={{ width: 90 }} aria-label={`سعر البيع ${line.itemNameAr}`}/>
+                      {line.sellPrice < line.costUnit && (<span className="badge badge--warning" style={{ marginInlineStart: 6 }}>
+                          أقل من التكلفة
+                        </span>)}
+                    </td>
                     <td>{line.batch ?? '—'}</td>
                     <td>
                       {new Date(line.expDate).toLocaleDateString('ar-EG')}
@@ -401,6 +447,20 @@ export function PurchasesPage() {
           <div style={{ marginTop: 14, display: 'flex', justifyContent: 'space-between', fontWeight: 800, maxWidth: 320 }}>
             <span>الإجمالي</span>
             <span>{selected.totalCost.toFixed(2)} ج.م</span>
+          </div>
+
+          {priceError && <div className="alert alert--error" style={{ marginTop: 12 }}>{priceError}</div>}
+          {priceSaved && (<div className="alert alert--success" style={{ marginTop: 12 }}>
+              تم حفظ الأسعار. نقطة البيع تستخدم سعر آخر فاتورة مشتريات للصنف.
+            </div>)}
+
+          <div className="form-actions" style={{ justifyContent: 'flex-start' }}>
+            <button type="button" className="btn btn--primary" onClick={() => void savePrices()} disabled={priceSaving}>
+              {priceSaving ? 'جارٍ الحفظ…' : 'حفظ أسعار البيع'}
+            </button>
+            <span className="muted" style={{ fontSize: 12 }}>
+              عدّل السعر في العمود ثم احفظ. السعر الأقل من التكلفة مسموح ويظهر بعلامة.
+            </span>
           </div>
         </div>)}
     </>);

@@ -145,6 +145,10 @@ export const api = {
         return request(`/api/purchases?${query}`);
     },
     purchase: (id) => request(`/api/purchases/${id}`),
+    updatePurchasePrices: (id, lines) => request(`/api/purchases/${id}/prices`, {
+        method: 'PUT',
+        body: JSON.stringify({ lines })
+    }),
     createPurchase: (input) => request('/api/purchases', {
         method: 'POST',
         body: JSON.stringify(input)

@@ -27,6 +27,9 @@ public interface IPurchaseRepository
 
     Task<PurchaseInvoice?> GetByIdAsync(int id, CancellationToken cancellationToken);
 
+    /// <summary>The invoice with its lines, tracked, for a handler that is about to change it.</summary>
+    Task<PurchaseInvoice?> GetForUpdateAsync(int id, CancellationToken cancellationToken);
+
     Task<bool> BranchExistsAsync(int branchId, CancellationToken cancellationToken);
 
     /// <summary>Next supplier-facing number when the user leaves it blank, in the PO-yyyyMMdd-NNNN pattern.</summary>

@@ -133,7 +133,8 @@ items, the newest invoices); items list with search and paging, item create/edit
 item; the inventory list; the point of sale (shift, cart, payment, confirmation, printable receipt);
 sales history with filters, summary cards and a sale detail; prescriptions; patients with the
 registration and edit form where the pharmacist ticks the chronic diseases; purchase invoices with
-the receiving form that puts each line into stock as a batch; returns (against an invoice, without an
+the receiving form that puts each line into stock as a batch, and the invoice detail where the selling
+price can be corrected after receiving; returns (against an invoice, without an
 invoice, and the history of both); the shift and drawer page with the handover form and the shift
 history; reports for sales over a period and for the stock; the activity log; the herbal reference (search by disease,
 by active ingredient or by name, and read the monograph); and the staff list. The design

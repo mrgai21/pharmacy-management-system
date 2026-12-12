@@ -127,6 +127,25 @@ stock batch; `costUnit` is per that unit. A blank `supplierInvoiceNo` gets a `PO
 number. An expiry date on or before the invoice date is rejected with
 `errors["lines[i].expDate"]`.
 
+### Editing the selling price from a purchase invoice
+
+The point of sale charges the price on the item's latest purchase line. The purchase screen edits that
+price in place, so a price typed wrong at receiving is fixed where it was typed.
+
+| Method | Path | Roles | Notes |
+| --- | --- | --- | --- |
+| PUT | `/api/purchases/{id}/prices` | Administrator, Pharmacist | body `{ "lines": [ { "lineId": 38, "sellPrice": 33.25 } ] }`, returns the invoice |
+
+```json
+{ "lines": [ { "lineId": 38, "sellPrice": 33.25 }, { "lineId": 39, "sellPrice": 12 } ] }
+```
+
+Only the selling price changes: the cost, the quantity and the invoice total stay as received, because
+they are what the pharmacy actually paid. A price of zero or less, or one above a million, is refused with
+the line index (`lines[0].sellPrice`). A price under the line's cost is allowed — clearance and supplier
+offers are real — and the screen marks it as "أقل من التكلفة". Editing a line that is not the item's
+latest one is allowed but does not move the counter price; the screen says so after saving.
+
 ## Backup and restore
 
 Backup is SQL Server's own, not an application feature: the pharmacy has no backup screen and no backup
