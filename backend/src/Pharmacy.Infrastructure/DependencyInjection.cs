@@ -60,6 +60,7 @@ public static class DependencyInjection
         services.AddScoped<IReportRepository, ReportRepository>();
         services.AddScoped<IAuditRepository, AuditRepository>();
         services.AddScoped<IBackupRepository, BackupRepository>();
+        services.AddScoped<IHerbRepository, HerbRepository>();
         services.AddScoped<IUnitOfWork, UnitOfWork>();
 
         services.Configure<FileStorageSettings>(configuration.GetSection(FileStorageSettings.SectionName));

@@ -12,6 +12,8 @@ using Pharmacy.Application.Features.Backup.Queries.GetBackupStatus;
 using Pharmacy.Application.Features.Inventory;
 using Pharmacy.Application.Features.Inventory.Commands.AddStock;
 using Pharmacy.Application.Features.Inventory.Queries.GetStock;
+using Pharmacy.Application.Features.Herbs.Queries.GetHerb;
+using Pharmacy.Application.Features.Herbs.Queries.SearchHerbs;
 using Pharmacy.Application.Features.Items;
 using Pharmacy.Application.Features.Items.Commands.CreateItem;
 using Pharmacy.Application.Features.Items.Queries.GetItem;
@@ -121,6 +123,9 @@ public static class DependencyInjection
         services.AddScoped<ICommandHandler<CreatePurchaseCommand, PurchaseDto>, CreatePurchaseCommandHandler>();
         services.AddScoped<IQueryHandler<GetSuppliersQuery, IReadOnlyList<SupplierDto>>, GetSuppliersQueryHandler>();
         services.AddScoped<IQueryHandler<GetUsersQuery, IReadOnlyList<UserListItemDto>>, GetUsersQueryHandler>();
+
+        services.AddScoped<IQueryHandler<SearchHerbsQuery, IReadOnlyList<HerbSummaryDto>>, SearchHerbsQueryHandler>();
+        services.AddScoped<IQueryHandler<GetHerbQuery, HerbDto>, GetHerbQueryHandler>();
 
         services.AddScoped<IQueryHandler<ExportBackupQuery, BackupDto>, ExportBackupQueryHandler>();
         services.AddScoped<IQueryHandler<GetBackupStatusQuery, BackupStatusDto>, GetBackupStatusQueryHandler>();

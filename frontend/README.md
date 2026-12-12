@@ -1,32 +1,38 @@
-# React + TypeScript + Vite
+# Frontend — React + Vite (plain JavaScript)
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+The pharmacy's screens in Arabic, right to left, styled after the team's Figma mockups. The app is
+plain JavaScript: `.jsx` for components, `.js` for everything else. There is no TypeScript, no tsconfig
+and no build-time type check; Vite compiles and bundles.
 
-Currently, two official plugins are available:
-
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
-
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```bash
+npm install
+cp .env.example .env.local     # VITE_API_URL, defaults to http://localhost:5199
+npm run dev                    # http://localhost:5173
+npm run build                  # production build into dist/
+npm run preview                # serve the build
+npm run lint                   # oxlint
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+## Layout
+
+```
+src/
+  main.jsx            entry point
+  App.jsx             routes
+  api/client.js       fetch wrapper: token, errors, every endpoint the screens use
+  auth/               sign-in and the session context
+  components/         layout, sidebar, shift context and indicator, icons, route guard
+  pages/              one file per screen
+  index.css           design tokens and components (navy, white cards, pill inputs)
+```
+
+Screens: dashboard, items and item form, stock batches, inventory, point of sale, sales history,
+prescriptions, patients (list and registration/edit with the chronic diseases), purchases, returns,
+shifts and the drawer handover, reports, activity log, backup, staff, login.
+
+## Notes
+
+- The API base URL comes from `VITE_API_URL`; without it the app talks to `http://localhost:5199`.
+- Money is shown in ج.م. The mockups show ر.س; the pharmacy is in Egypt.
+- Every screen is right to left (`dir="rtl"` on `<html>`), and the tables and forms follow the mockups'
+  layout: sidebar on the right, white cards on a light grey page, navy headings.

@@ -17,7 +17,7 @@ backend/            ASP.NET Core 11 API, Clean Architecture (Domain / Applicatio
   src/Pharmacy.Infrastructure EF Core (SQL Server), repositories, JWT, password hashing, file storage
   src/Pharmacy.Api            controllers, JWT authentication, Swagger, problem-details errors
   tests/Pharmacy.Tests        unit tests, including the prescription-only sale rule
-frontend/           React + Vite + TypeScript, Arabic RTL, follows the team's Figma mockups
+frontend/           React + Vite in plain JavaScript (.js/.jsx), Arabic RTL, follows the team's Figma mockups
 whatsapp-bridge/    separate ASP.NET Core service that receives reminders and sends them over WhatsApp
 docs/               architecture, domain model, API reference, ERD revision notes, design reference, performance
 docker-compose.yml  SQL Server for local development
@@ -125,7 +125,7 @@ cd frontend
 npm install
 cp .env.example .env.local     # VITE_API_URL, defaults to http://localhost:5199
 npm run dev                    # http://localhost:5173
-npm run build                  # type-check + production build
+npm run build                  # production build
 ```
 
 Screens: a home dashboard (today's takings, the week's sales, stock warnings, the open shift, top
