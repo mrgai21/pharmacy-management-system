@@ -1,0 +1,37 @@
+using Microsoft.EntityFrameworkCore;
+using Pharmacy.Application.Common.Abstractions;
+
+namespace Pharmacy.Infrastructure.Persistence.Repositories;
+
+public sealed class ReferenceDataRepository : IReferenceDataRepository
+{
+    private readonly PharmacyDbContext _db;
+
+    public ReferenceDataRepository(PharmacyDbContext db) => _db = db;
+
+    public Task<bool> CompanyExistsAsync(int companyId, CancellationToken cancellationToken) =>
+        _db.Companies.AnyAsync(c => c.Id == companyId, cancellationToken);
+
+    public Task<bool> BranchExistsAsync(int branchId, CancellationToken cancellationToken) =>
+        _db.Branches.AnyAsync(b => b.Id == branchId, cancellationToken);
+
+    public Task<bool> CustomerExistsAsync(int customerId, CancellationToken cancellationToken) =>
+        _db.Customers.AnyAsync(c => c.Id == customerId, cancellationToken);
+
+    public async Task<IReadOnlyList<int>> FindMissingActiveIngredientIdsAsync(
+        IReadOnlyCollection<int> ids,
+        CancellationToken cancellationToken)
+    {
+        if (ids.Count == 0)
+        {
+            return [];
+        }
+
+        var found = await _db.ActiveIngredients
+            .Where(a => ids.Contains(a.Id))
+            .Select(a => a.Id)
+            .ToListAsync(cancellationToken);
+
+        return ids.Where(id => !found.Contains(id)).ToList();
+    }
+}
