@@ -1,0 +1,29 @@
+# .NET
+bin/
+obj/
+*.user
+*.suo
+.vs/
+.idea/
+TestResults/
+
+# Local configuration with secrets (samples are committed instead)
+appsettings.Development.json
+appsettings.Local.json
+.env
+.env.local
+
+# Uploaded documents (prescriptions, identity cards) and the bridge database
+App_Data/
+*.db
+*.db-shm
+*.db-wal
+
+# Node / frontend
+node_modules/
+dist/
+.vite/
+
+# OS
+.DS_Store
+Thumbs.db
