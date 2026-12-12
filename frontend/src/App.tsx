@@ -1,0 +1,29 @@
+import { Navigate, Route, Routes } from 'react-router-dom';
+import { AppLayout } from './components/AppLayout';
+import { RequireAuth } from './components/RequireAuth';
+import { LoginPage } from './auth/LoginPage';
+import { ItemsPage } from './pages/ItemsPage';
+import { ItemFormPage } from './pages/ItemFormPage';
+import { ItemStockPage } from './pages/ItemStockPage';
+import { InventoryPage } from './pages/InventoryPage';
+
+export function App() {
+  return (
+    <Routes>
+      <Route path="/login" element={<LoginPage />} />
+
+      <Route element={<RequireAuth />}>
+        <Route element={<AppLayout />}>
+          <Route path="/items" element={<ItemsPage />} />
+          <Route path="/items/new" element={<ItemFormPage />} />
+          <Route path="/items/:id/edit" element={<ItemFormPage />} />
+          <Route path="/items/:id/stock" element={<ItemStockPage />} />
+          <Route path="/inventory" element={<InventoryPage />} />
+        </Route>
+      </Route>
+
+      <Route path="/" element={<Navigate to="/items" replace />} />
+      <Route path="*" element={<Navigate to="/items" replace />} />
+    </Routes>
+  );
+}

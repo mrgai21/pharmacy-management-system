@@ -1,0 +1,130 @@
+import type { LoginResponse, UserProfile } from './types';
+
+const API_URL = (import.meta.env.VITE_API_URL as string | undefined) ?? 'http://localhost:5199';
+const TOKEN_KEY = 'pharmacy.accessToken';
+
+export class ApiError extends Error {
+  readonly status: number;
+  readonly fieldErrors: Record<string, string[]>;
+
+  constructor(message: string, status: number, fieldErrors: Record<string, string[]> = {}) {
+    super(message);
+    this.status = status;
+    this.fieldErrors = fieldErrors;
+  }
+}
+
+export const tokenStore = {
+  get: () => localStorage.getItem(TOKEN_KEY),
+  set: (token: string) => localStorage.setItem(TOKEN_KEY, token),
+  clear: () => localStorage.removeItem(TOKEN_KEY)
+};
+
+type ProblemDetails = {
+  title?: string;
+  detail?: string;
+  errors?: Record<string, string[]>;
+};
+
+async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
+  const token = tokenStore.get();
+  const headers = new Headers(init.headers);
+
+  if (!(init.body instanceof FormData)) {
+    headers.set('Content-Type', 'application/json');
+  }
+
+  if (token) {
+    headers.set('Authorization', `Bearer ${token}`);
+  }
+
+  const response = await fetch(`${API_URL}${path}`, { ...init, headers });
+
+  if (response.status === 401 && !path.startsWith('/api/auth/login')) {
+    tokenStore.clear();
+    window.location.assign('/login');
+    throw new ApiError('انتهت الجلسة. سجّل الدخول من جديد.', 401);
+  }
+
+  if (!response.ok) {
+    let problem: ProblemDetails = {};
+
+    try {
+      problem = (await response.json()) as ProblemDetails;
+    } catch {
+      // A non-JSON error body: fall back to the status text.
+    }
+
+    throw new ApiError(
+      problem.title ?? problem.detail ?? `فشل الطلب (${response.status}).`,
+      response.status,
+      problem.errors ?? {}
+    );
+  }
+
+  if (response.status === 204) {
+    return undefined as T;
+  }
+
+  return (await response.json()) as T;
+}
+
+export const api = {
+  login: (userName: string, password: string) =>
+    request<LoginResponse>('/api/auth/login', {
+      method: 'POST',
+      body: JSON.stringify({ userName, password })
+    }),
+
+  me: () => request<UserProfile & { roleLabel: string }>('/api/auth/me'),
+
+  items: (params: { search?: string; category?: string; page?: number; pageSize?: number }) => {
+    const query = new URLSearchParams();
+
+    if (params.search) query.set('search', params.search);
+    if (params.category) query.set('category', params.category);
+    query.set('page', String(params.page ?? 1));
+    query.set('pageSize', String(params.pageSize ?? 20));
+
+    return request<import('./types').PagedResult<import('./types').ItemSummary>>(`/api/items?${query}`);
+  },
+
+  item: (id: number) => request<import('./types').ItemDetail>(`/api/items/${id}`),
+
+  createItem: (input: import('./types').ItemInput) =>
+    request<import('./types').ItemDetail>('/api/items', {
+      method: 'POST',
+      body: JSON.stringify(input)
+    }),
+
+  updateItem: (id: number, input: import('./types').ItemInput) =>
+    request<import('./types').ItemDetail>(`/api/items/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify(input)
+    }),
+
+  itemStock: (id: number, includeExpired = false) =>
+    request<import('./types').PagedResult<import('./types').StockBatch>>(
+      `/api/items/${id}/stock?includeExpired=${includeExpired}&pageSize=100`
+    ),
+
+  addStock: (body: {
+    itemId: number;
+    branchId: number;
+    batch: string | null;
+    expDate: string;
+    quantity: number;
+    costPerBaseUnit: number;
+  }) =>
+    request<import('./types').StockBatch>('/api/inventory/stock', {
+      method: 'POST',
+      body: JSON.stringify(body)
+    }),
+
+  inventoryStock: (includeExpired: boolean) =>
+    request<import('./types').PagedResult<import('./types').StockBatch>>(
+      `/api/inventory/stock?includeExpired=${includeExpired}&pageSize=100`
+    ),
+
+  referenceData: () => request<import('./types').ReferenceData>('/api/reference-data/items')
+};
