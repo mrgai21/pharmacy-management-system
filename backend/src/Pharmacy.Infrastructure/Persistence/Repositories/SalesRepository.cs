@@ -48,6 +48,8 @@ public sealed class SalesRepository : ISalesRepository
             .Include(invoice => invoice.Items)
                 .ThenInclude(item => item.StockAllocations)
                     .ThenInclude(allocation => allocation.InventoryStock)
+            .Include(invoice => invoice.Items)
+                .ThenInclude(item => item.SalesReturnItems)
             .FirstOrDefaultAsync(invoice => invoice.Id == id, cancellationToken);
 
     public async Task<PagedResult<SalesListRow>> SearchAsync(

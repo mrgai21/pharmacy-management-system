@@ -8,6 +8,7 @@ global using Pharmacy.Application.DTOs.Items;
 global using Pharmacy.Application.DTOs.Prescriptions;
 global using Pharmacy.Application.DTOs.Purchases;
 global using Pharmacy.Application.DTOs.ReferenceData;
+global using Pharmacy.Application.DTOs.Returns;
 global using Pharmacy.Application.DTOs.Sales;
 global using Pharmacy.Application.DTOs.Shifts;
 global using Pharmacy.Application.DTOs.Users;

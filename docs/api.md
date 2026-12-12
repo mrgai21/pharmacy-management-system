@@ -117,6 +117,44 @@ stock batch; `costUnit` is per that unit. A blank `supplierInvoiceNo` gets a `PO
 number. An expiry date on or before the invoice date is rejected with
 `errors["lines[i].expDate"]`.
 
+## Returns
+
+| Method | Path | Roles | Notes |
+| --- | --- | --- | --- |
+| GET | `/api/returns/sales?search=&page=&pageSize=` | all four roles | paged returns taken against an invoice; `search` matches the invoice number or the patient |
+| GET | `/api/returns/sales/{id}` | all four roles | one return with the batches each line went back to |
+| POST | `/api/returns/sales` | Admin, Pharmacist, Cashier | takes items back against an invoice |
+| GET | `/api/returns/general?search=&page=&pageSize=` | all four roles | paged returns taken without an invoice |
+| GET | `/api/returns/general/{id}` | all four roles | one general return with its lines |
+| POST | `/api/returns/general` | Admin, Pharmacist | items taken back without an invoice, with the net balance |
+
+```json
+POST /api/returns/sales
+{ "invoiceId": 39, "lines": [{ "salesInvoiceItemId": 74, "quantity": 1, "restock": true }] }
+```
+
+A sales return is refunded the way the invoice was paid: a cash invoice takes the money out of the
+open shift's drawer (`CashDrawerTransactionType.Refund`), a card or credit invoice does not touch the
+drawer. The quantity is in the unit the line was sold in and goes back to the batch the sale took it
+from; a batch that has expired by the time it comes back is refunded but not restocked, and the line
+records `restocked: false`. The invoice moves to `PartiallyReturned` or `Returned`.
+
+```json
+POST /api/returns/general
+{ "lines": [{ "itemId": 6, "unit": "Tube", "quantity": 2, "retailPrice": 40, "discountPercent": 15,
+              "expiryDate": "2027-09-01", "addToStock": true, "batch": "GR-1" }],
+  "exchangeInvoiceId": null, "settled": true }
+```
+
+FR-8 in one request: the discount on the retail price gives the pharmacy's cost (`40 x 0.85 = 34` per
+unit), the expiry is required and must be in the future, and the net balance is what is returned minus
+the exchange invoice if one is given. A settled balance moves the drawer: money back to the customer is
+a `Refund`, money the customer pays is a `Deposit`.
+
+The return window is the pharmacy's own policy and comes from the setting `returns.windowDays`
+(seeded as `0`, meaning no limit). Set it to a number of days to enforce one; an invoice older than the
+window is refused with `errors["invoiceId"]`.
+
 ## Staff
 
 | Method | Path | Roles | Notes |

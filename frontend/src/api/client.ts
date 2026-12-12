@@ -257,4 +257,58 @@ export const api = {
   },
 
   users: () => request<import('./types').UserListItem[]>('/api/users')
+
+  ,
+
+  salesReturns: (params: { search?: string; page?: number; pageSize?: number }) => {
+    const query = new URLSearchParams();
+
+    if (params.search) query.set('search', params.search);
+    query.set('page', String(params.page ?? 1));
+    query.set('pageSize', String(params.pageSize ?? 10));
+
+    return request<import('./types').PagedResult<import('./types').SalesReturnSummary>>(`/api/returns/sales?${query}`);
+  },
+
+  salesReturn: (id: number) => request<import('./types').SalesReturn>(`/api/returns/sales/${id}`),
+
+  createSalesReturn: (input: {
+    invoiceId: number;
+    lines: { salesInvoiceItemId: number; quantity: number; restock: boolean }[];
+  }) =>
+    request<import('./types').SalesReturn>('/api/returns/sales', {
+      method: 'POST',
+      body: JSON.stringify(input)
+    }),
+
+  generalReturns: (params: { search?: string; page?: number; pageSize?: number }) => {
+    const query = new URLSearchParams();
+
+    if (params.search) query.set('search', params.search);
+    query.set('page', String(params.page ?? 1));
+    query.set('pageSize', String(params.pageSize ?? 10));
+
+    return request<import('./types').PagedResult<import('./types').GeneralReturnSummary>>(`/api/returns/general?${query}`);
+  },
+
+  generalReturn: (id: number) => request<import('./types').GeneralReturn>(`/api/returns/general/${id}`),
+
+  createGeneralReturn: (input: {
+    lines: {
+      itemId: number;
+      unit: string;
+      quantity: number;
+      retailPrice: number;
+      discountPercent: number;
+      expiryDate: string;
+      addToStock: boolean;
+      batch: string | null;
+    }[];
+    exchangeInvoiceId: number | null;
+    settled: boolean;
+  }) =>
+    request<import('./types').GeneralReturn>('/api/returns/general', {
+      method: 'POST',
+      body: JSON.stringify(input)
+    })
 };

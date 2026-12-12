@@ -21,6 +21,13 @@ public class SalesReturnItem
     [Column("Quantity", TypeName = "decimal(18,3)")]
     public decimal Quantity { get; set; }
 
+    /// <summary>
+    /// False when the batch had expired by the time it came back: the customer is still refunded, but
+    /// the medicine does not go back on the shelf. The record keeps the difference visible.
+    /// </summary>
+    [Column("Restocked")]
+    public bool Restocked { get; set; } = true;
+
     public SalesReturn SalesReturn { get; set; } = null!;
     public SalesInvoiceItem SalesInvoiceItem { get; set; } = null!;
     public InventoryStock Stock { get; set; } = null!;

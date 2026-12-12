@@ -6,6 +6,18 @@ namespace Pharmacy.Application.Mappings;
 
 public static class SaleMappings
 {
+    /// <summary>
+    /// How much of a sale line already came back, in the unit it was sold in. The return records keep
+    /// base units, so the conversion is made here where the line's unit is known.
+    /// </summary>
+    private static decimal ReturnedInUnit(SalesInvoiceItem item)
+    {
+        var returnedBase = item.SalesReturnItems.Sum(returnItem => returnItem.Quantity);
+        var factor = item.Item?.GetBaseUnitFactor(item.SelectedUnit) ?? 1m;
+
+        return factor <= 0 ? returnedBase : Math.Round(returnedBase / factor, 3);
+    }
+
     public static SaleDto ToDto(
         this SalesInvoice invoice,
         decimal? paidAmount = null,
@@ -33,7 +45,9 @@ public static class SaleMappings
                         allocation.InventoryStock.ExpDate,
                         allocation.DedicatedQuantity))
                     .OrderBy(allocation => allocation.ExpDate)
-                    .ToList()))
+                    .ToList(),
+                ReturnedInUnit(item),
+                Math.Max(0m, item.Quantity - ReturnedInUnit(item))))
             .ToList();
 
         var grossAmount = lines.Sum(line => line.Subtotal + line.Discount);

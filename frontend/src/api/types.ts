@@ -156,6 +156,8 @@ export type SaleLine = {
   subtotal: number;
   prescriptionId: number | null;
   allocations: SaleLineAllocation[];
+  returnedQuantity: number;
+  remainingQuantity: number;
 };
 
 export type ReceiptLine = {
@@ -405,4 +407,78 @@ export type UserListItem = {
   branchName: string | null;
   maxDiscountPercent: number;
   isActive: boolean;
+};
+
+export type SalesReturnLine = {
+  id: number;
+  salesInvoiceItemId: number;
+  itemNameAr: string;
+  quantity: number;
+  unitLabel: string;
+  unitPrice: number;
+  refundAmount: number;
+  batch: string | null;
+  expDate: string;
+  restocked: boolean;
+};
+
+export type SalesReturn = {
+  id: number;
+  originalInvoiceId: number;
+  invoiceNo: string;
+  date: string;
+  customerName: string | null;
+  userName: string;
+  refundAmount: number;
+  refundMethod: string;
+  refundMethodLabel: string;
+  lines: SalesReturnLine[];
+};
+
+export type SalesReturnSummary = {
+  id: number;
+  invoiceNo: string;
+  date: string;
+  customerName: string | null;
+  userName: string;
+  refundAmount: number;
+  lineCount: number;
+};
+
+export type GeneralReturnLine = {
+  id: number;
+  itemId: number;
+  itemCode: string;
+  itemNameAr: string;
+  unit: string;
+  unitLabel: string;
+  quantity: number;
+  retailPrice: number;
+  discountPercent: number;
+  costPerUnit: number;
+  totalValue: number;
+  expiryDate: string;
+  batch: string | null;
+  addedToStock: boolean;
+};
+
+export type GeneralReturn = {
+  id: number;
+  date: string;
+  userName: string;
+  totalValue: number;
+  netBalance: number;
+  settled: boolean;
+  exchangeInvoiceNo: string | null;
+  lines: GeneralReturnLine[];
+};
+
+export type GeneralReturnSummary = {
+  id: number;
+  date: string;
+  userName: string;
+  totalValue: number;
+  netBalance: number;
+  settled: boolean;
+  lineCount: number;
 };

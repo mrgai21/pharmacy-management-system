@@ -17,7 +17,9 @@ public sealed record SaleLineDto(
     decimal Discount,
     decimal Subtotal,
     int? PrescriptionId,
-    IReadOnlyList<SaleLineAllocationDto> Allocations);
+    IReadOnlyList<SaleLineAllocationDto> Allocations,
+    decimal ReturnedQuantity,
+    decimal RemainingQuantity);
 
 /// <summary>Everything the receipt shows, so the till can print it without a second request.</summary>
 public sealed record ReceiptDto(

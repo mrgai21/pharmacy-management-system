@@ -527,6 +527,85 @@ public static class DatabaseSeeder
             shift.Difference = shift.CountedCash - shift.ExpectedCash;
         }
 
+        // ---------------------------------------------------------------- returns
+
+        // Two sales returns and one return taken without an invoice, so the returns screen has data.
+        var returnsSource = invoices
+            .Where(invoice => invoice.PaymentType == PaymentType.Cash && invoice.Items.Count > 0)
+            .OrderByDescending(invoice => invoice.InvoiceDate)
+            .Take(2)
+            .ToList();
+
+        var salesReturns = new List<SalesReturn>();
+
+        foreach (var invoice in returnsSource)
+        {
+            var line = invoice.Items.First();
+            var factor = line.Item.GetBaseUnitFactor(line.SelectedUnit) ?? 1m;
+            var returnQuantity = Math.Min(line.Quantity, 1m);
+            var allocation = line.StockAllocations.FirstOrDefault();
+
+            if (allocation is null || returnQuantity <= 0)
+            {
+                continue;
+            }
+
+            var refundPerUnit = line.Subtotal / line.Quantity;
+
+            salesReturns.Add(new SalesReturn
+            {
+                OriginalInvoiceId = invoice.Id,
+                Date = invoice.InvoiceDate.AddHours(2),
+                UserId = cashier.Id,
+                ShiftId = invoice.ShiftId,
+                RefundAmount = Math.Round(refundPerUnit * returnQuantity, 2),
+                Items =
+                {
+                    new SalesReturnItem
+                    {
+                        SalesInvoiceItemId = line.Id,
+                        StockId = allocation.InventoryStockId,
+                        Quantity = Math.Min(allocation.DedicatedQuantity, returnQuantity * factor),
+                        Restocked = true
+                    }
+                }
+            });
+
+            invoice.Status = invoice.Items.Count == 1 ? SalesInvoiceStatus.Returned : SalesInvoiceStatus.PartiallyReturned;
+        }
+
+        db.SalesReturns.AddRange(salesReturns);
+
+        var generalReturn = new GeneralReturn
+        {
+            Date = today.AddDays(-2).AddHours(13),
+            UserId = pharmacist.Id,
+            ShiftId = shifts[^3].Id,
+            NetBalance = 34.00m,
+            Settled = true,
+            Items =
+            {
+                new GeneralReturnItem
+                {
+                    ItemId = items[5].Id,
+                    Unit = ItemUnit.Box,
+                    Quantity = 2,
+                    RetailPrice = 40m,
+                    DiscountPercent = 15m,
+                    CostPerUnit = 34m,
+                    ExpiryDate = today.AddMonths(9)
+                }
+            }
+        };
+
+        db.GeneralReturns.Add(generalReturn);
+        db.CashDrawerTransactions.Add(new CashDrawerTransaction
+        {
+            ShiftId = shifts[^3].Id,
+            Type = CashDrawerTransactionType.Refund,
+            Amount = 34.00m
+        });
+
         // ---------------------------------------------------------------- medication plans and settings
 
         db.MedicationPlans.AddRange(
@@ -567,7 +646,10 @@ public static class DatabaseSeeder
             new Setting { Key = "pharmacy.name", Value = "صيدلية النور" },
             new Setting { Key = "pharmacy.phone", Value = "0233334444" },
             new Setting { Key = "pharmacy.address", Value = "شارع الهرم، الجيزة" },
-            new Setting { Key = "receipt.footer", Value = "شكراً لتعاملكم معنا - الشفاء تمنياتنا" });
+            new Setting { Key = "receipt.footer", Value = "شكراً لتعاملكم معنا - الشفاء تمنياتنا" },
+            // 0 means the pharmacy accepts a return at any time; set it to a number of days to enforce
+            // a window. The returns handlers read it on every request.
+            new Setting { Key = "returns.windowDays", Value = "0" });
 
         await db.SaveChangesAsync(cancellationToken);
 

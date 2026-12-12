@@ -14,6 +14,7 @@ import { CustomerFormPage } from './pages/CustomerFormPage';
 import { PurchasesPage } from './pages/PurchasesPage';
 import { PrescriptionsPage } from './pages/PrescriptionsPage';
 import { UsersPage } from './pages/UsersPage';
+import { ReturnsPage } from './pages/ReturnsPage';
 
 export function App() {
   return (
@@ -35,6 +36,7 @@ export function App() {
           <Route path="/customers/new" element={<CustomerFormPage />} />
           <Route path="/customers/:id" element={<CustomerFormPage />} />
           <Route path="/purchases" element={<PurchasesPage />} />
+          <Route path="/returns" element={<ReturnsPage />} />
           <Route path="/users" element={<UsersPage />} />
         </Route>
       </Route>

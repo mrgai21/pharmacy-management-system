@@ -88,9 +88,13 @@ export function AppLayout() {
             <BoxIcon />
             المستخدمون
           </NavLink>
-          <span className="sidebar__link sidebar__link--disabled" title="يُبنى في مرحلة لاحقة">
+          <NavLink
+            to="/returns"
+            className={({ isActive }) => `sidebar__link${isActive ? ' sidebar__link--active' : ''}`}
+          >
+            <BoxIcon />
             المرتجعات
-          </span>
+          </NavLink>
           <span className="sidebar__link sidebar__link--disabled" title="يُبنى في مرحلة لاحقة">
             التقارير
           </span>
