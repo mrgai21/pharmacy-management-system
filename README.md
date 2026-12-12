@@ -101,7 +101,8 @@ stock left equals what was received minus what was sold):
   each with its FEFO stock allocations, prescriptions for the prescription-only lines and the
   cash-drawer movements that go with them
 - 2 sales returns and one return without an invoice, plus 2 medication plans, the pharmacy
-  settings (including `returns.windowDays`) and the permission list for the four roles
+  settings (including `returns.windowDays`), the permission list for the four roles, and activity-log
+  lines for the seeded sales, shifts and returns
 
 The data is generated with a fixed random seed, so every machine gets the same demo pharmacy.
 
@@ -134,7 +135,7 @@ sales history with filters, summary cards and a sale detail; prescriptions; pati
 registration and edit form where the pharmacist ticks the chronic diseases; purchase invoices with
 the receiving form that puts each line into stock as a batch; returns (against an invoice, without an
 invoice, and the history of both); the shift and drawer page with the handover form and the shift
-history; reports for sales over a period and for the stock; and the staff list. The design
+history; reports for sales over a period and for the stock; the activity log; and the staff list. The design
 language comes from the team's Figma mockups (see
 [docs/design-reference.md](docs/design-reference.md)).
 
@@ -165,8 +166,8 @@ an approved template name to send for real. No credentials are in the repository
 
 ```bash
 cd backend
-dotnet test        # 58 tests: prescription rule, unit conversion, FEFO allocation, discount limit,
-                   # return policy, shift handover, chronic disease list, file storage
+dotnet test        # 61 tests: prescription rule, unit conversion, FEFO allocation, discount limit,
+                   # return policy, shift handover, chronic disease list, audit labels, file storage
 ```
 
 ## Status
@@ -181,7 +182,7 @@ from one employee to the next with the counted cash becoming the next float;
 the dashboard; the reminder bridge; and the login, dashboard, items, inventory, POS, sales,
 prescriptions, patients, purchases, returns and staff screens.
 
-Not built yet: the audit trail, backup/restore, the herbal search, editing items' prices from the
-purchase screen, and sending medication plans from the pharmacy to the bridge.
+Not built yet: backup/restore, the herbal search, editing items' prices from the purchase screen, and
+sending medication plans from the pharmacy to the bridge.
 Each one slots in as another vertical slice; see [docs/architecture.md](docs/architecture.md) for
 the pattern.

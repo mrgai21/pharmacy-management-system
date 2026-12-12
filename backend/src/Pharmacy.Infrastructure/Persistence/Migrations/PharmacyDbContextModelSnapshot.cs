@@ -16,7 +16,7 @@ partial class PharmacyDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261212142412_AddSalesReturnRestocked";
+    public override string LastMigrationId => "20261212144416_AddAuditTrail";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -99,6 +99,60 @@ partial class PharmacyDbContextModelSnapshot : ModelSnapshot
                     .IsUnique();
 
                 b.ToTable("AppUsers");
+            });
+
+        modelBuilder.Entity("Pharmacy.Domain.Entities.AuditEntry", b =>
+            {
+                var id = b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("int")
+                    .HasColumnName("AuditEntryId");
+
+                SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
+
+                b.Property<string>("Action")
+                    .IsRequired()
+                    .HasMaxLength(120)
+                    .HasColumnType("nvarchar(120)")
+                    .HasColumnName("Action");
+
+                b.Property<string>("EntityId")
+                    .HasMaxLength(60)
+                    .HasColumnType("nvarchar(60)")
+                    .HasColumnName("EntityId");
+
+                b.Property<string>("EntityType")
+                    .HasMaxLength(120)
+                    .HasColumnType("nvarchar(120)")
+                    .HasColumnName("EntityType");
+
+                b.Property<DateTime>("OccurredAt")
+                    .HasColumnType("datetime2")
+                    .HasColumnName("OccurredAt");
+
+                b.Property<string>("Summary")
+                    .IsRequired()
+                    .HasMaxLength(400)
+                    .HasColumnType("nvarchar(400)")
+                    .HasColumnName("Summary");
+
+                b.Property<int?>("UserId")
+                    .HasColumnType("int")
+                    .HasColumnName("UserId");
+
+                b.Property<string>("UserName")
+                    .IsRequired()
+                    .HasMaxLength(200)
+                    .HasColumnType("nvarchar(200)")
+                    .HasColumnName("UserName");
+
+                b.HasKey("Id");
+
+                b.HasIndex("OccurredAt");
+
+                b.HasIndex("UserId", "OccurredAt");
+
+                b.ToTable("AuditEntries");
             });
 
         modelBuilder.Entity("Pharmacy.Domain.Entities.Branch", b =>

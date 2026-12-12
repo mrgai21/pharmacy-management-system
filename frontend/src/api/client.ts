@@ -343,4 +343,18 @@ export const api = {
   },
 
   stockReport: () => request<import('./types').StockReport>('/api/reports/stock')
+
+  ,
+
+  audit: (params: { from?: string; to?: string; search?: string; page?: number; pageSize?: number }) => {
+    const query = new URLSearchParams();
+
+    if (params.from) query.set('from', params.from);
+    if (params.to) query.set('to', params.to);
+    if (params.search) query.set('search', params.search);
+    query.set('page', String(params.page ?? 1));
+    query.set('pageSize', String(params.pageSize ?? 25));
+
+    return request<import('./types').PagedResult<import('./types').AuditEntry>>(`/api/audit?${query}`);
+  }
 };

@@ -127,6 +127,19 @@ stock batch; `costUnit` is per that unit. A blank `supplierInvoiceNo` gets a `PO
 number. An expiry date on or before the invoice date is rejected with
 `errors["lines[i].expDate"]`.
 
+## Activity log
+
+| Method | Path | Roles | Notes |
+| --- | --- | --- | --- |
+| GET | `/api/audit?from=&to=&search=&page=&pageSize=` | Admin, Supervisor | who did what, when, and on which record; `search` matches the employee, the action or the sentence |
+
+Every command that succeeds leaves one line, written by a decorator around the message sender, so a
+new command is covered without its handler knowing. The Arabic sentence for each command lives in
+`AuditLabels`, and a test fails the build when a command is added without one. Failed commands are not
+logged: the log records what happened, not what was attempted. The user's name is copied into the entry,
+so it still reads correctly after an account is renamed. `AuditEntries` is an addition to the team's
+ERD, which has no table for this.
+
 ## Reports
 
 | Method | Path | Roles | Notes |

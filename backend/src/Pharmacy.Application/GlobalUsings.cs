@@ -1,5 +1,6 @@
 // DTOs live in their own folder and every slice reads them, so they are global rather than repeated
 // as a using in each handler.
+global using Pharmacy.Application.DTOs.Audit;
 global using Pharmacy.Application.DTOs.Auth;
 global using Pharmacy.Application.DTOs.Customers;
 global using Pharmacy.Application.DTOs.Dashboard;

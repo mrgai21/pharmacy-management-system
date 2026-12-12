@@ -3,6 +3,8 @@ using Pharmacy.Application.Common.Abstractions;
 using Pharmacy.Application.DTOs.Customers;
 using Pharmacy.Application.Common.Messaging;
 using Pharmacy.Application.Common.Models;
+using Pharmacy.Application.Auditing;
+using Pharmacy.Application.Features.Audit.Queries.GetAuditEntries;
 using Pharmacy.Application.Features.Auth.Commands.Login;
 using Pharmacy.Application.Features.Inventory;
 using Pharmacy.Application.Features.Inventory.Commands.AddStock;
@@ -61,7 +63,16 @@ public static class DependencyInjection
 {
     public static IServiceCollection AddApplication(this IServiceCollection services)
     {
-        services.AddScoped<ISender, Sender>();
+        // The concrete sender resolves handlers; the audit decorator wraps it so every successful
+        // command leaves one line in the activity log without a handler knowing about it.
+        services.AddScoped<Sender>();
+        services.AddScoped<ISender>(provider => new AuditSender(
+            provider.GetRequiredService<Sender>(),
+            provider.GetRequiredService<IAuditRepository>(),
+            provider.GetRequiredService<IUserRepository>(),
+            provider.GetRequiredService<ICurrentUser>(),
+            provider.GetRequiredService<IDateTimeProvider>(),
+            provider.GetRequiredService<IUnitOfWork>()));
 
         // Authentication
         services.AddScoped<ICommandHandler<LoginCommand, LoginResponse>, LoginCommandHandler>();
@@ -108,6 +119,7 @@ public static class DependencyInjection
         services.AddScoped<IQueryHandler<GetSuppliersQuery, IReadOnlyList<SupplierDto>>, GetSuppliersQueryHandler>();
         services.AddScoped<IQueryHandler<GetUsersQuery, IReadOnlyList<UserListItemDto>>, GetUsersQueryHandler>();
 
+        services.AddScoped<IQueryHandler<GetAuditEntriesQuery, PagedResult<AuditEntryDto>>, GetAuditEntriesQueryHandler>();
         services.AddScoped<IQueryHandler<GetSalesReportQuery, SalesReportDto>, GetSalesReportQueryHandler>();
         services.AddScoped<IQueryHandler<GetStockReportQuery, StockReportDto>, GetStockReportQueryHandler>();
 

@@ -109,6 +109,13 @@ export function AppLayout() {
             <BoxIcon />
             التقارير
           </NavLink>
+          <NavLink
+            to="/audit"
+            className={({ isActive }) => `sidebar__link${isActive ? ' sidebar__link--active' : ''}`}
+          >
+            <BoxIcon />
+            سجل النشاط
+          </NavLink>
         </nav>
 
         <div className="sidebar__footer">

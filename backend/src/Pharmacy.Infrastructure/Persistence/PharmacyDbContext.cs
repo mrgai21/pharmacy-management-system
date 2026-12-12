@@ -40,6 +40,7 @@ public class PharmacyDbContext : DbContext
     public DbSet<UserPermission> UserPermissions => Set<UserPermission>();
     public DbSet<Setting> Settings => Set<Setting>();
     public DbSet<Shift> Shifts => Set<Shift>();
+    public DbSet<AuditEntry> AuditEntries => Set<AuditEntry>();
     public DbSet<Disease> Diseases => Set<Disease>();
     public DbSet<DiseaseMonograph> DiseaseMonographs => Set<DiseaseMonograph>();
     public DbSet<Monograph> Monographs => Set<Monograph>();

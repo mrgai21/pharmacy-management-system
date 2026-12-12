@@ -556,3 +556,15 @@ export type StockReport = {
   expiredValue: number;
   byCategory: StockCategory[];
 };
+
+export type AuditEntry = {
+  id: number;
+  occurredAt: string;
+  userId: number | null;
+  userName: string;
+  action: string;
+  actionLabel: string;
+  entityType: string | null;
+  entityId: string | null;
+  summary: string;
+};

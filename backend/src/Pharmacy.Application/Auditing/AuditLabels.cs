@@ -1,0 +1,43 @@
+namespace Pharmacy.Application.Auditing;
+
+/// <summary>
+/// The Arabic sentence the activity log shows for each command. Kept next to the commands rather than
+/// inside them so a handler stays about its job; a test fails when a command has no entry here.
+/// </summary>
+public static class AuditLabels
+{
+    private static readonly Dictionary<string, (string Summary, string Entity)> Map = new()
+    {
+        ["LoginCommand"] = ("تسجيل دخول", "User"),
+        ["CreateItemCommand"] = ("إضافة صنف جديد", "Item"),
+        ["UpdateItemCommand"] = ("تعديل صنف", "Item"),
+        ["AddStockCommand"] = ("إضافة دفعة إلى المخزون", "InventoryStock"),
+        ["CreatePurchaseCommand"] = ("تسجيل فاتورة مشتريات", "PurchaseInvoice"),
+        ["CreateSaleCommand"] = ("إتمام عملية بيع", "SalesInvoice"),
+        ["OpenShiftCommand"] = ("فتح وردية", "Shift"),
+        ["CloseShiftCommand"] = ("إغلاق وردية", "Shift"),
+        ["HandoverShiftCommand"] = ("تسليم الدرج لموظف آخر", "Shift"),
+        ["CreatePrescriptionCommand"] = ("تسجيل روشتة", "Prescription"),
+        ["RegisterCustomerCommand"] = ("تسجيل مريض", "Customer"),
+        ["UpdateCustomerCommand"] = ("تعديل بيانات مريض", "Customer"),
+        ["SetCustomerChronicDiseasesCommand"] = ("تعديل الأمراض المزمنة لمريض", "Customer"),
+        ["CreateSalesReturnCommand"] = ("تسجيل مرتجع بيع", "SalesReturn"),
+        ["CreateGeneralReturnCommand"] = ("تسجيل مرتجع بدون فاتورة", "GeneralReturn")
+    };
+
+    public static bool TryGet(string action, out string summary, out string entity)
+    {
+        if (Map.TryGetValue(action, out var entry))
+        {
+            summary = entry.Summary;
+            entity = entry.Entity;
+            return true;
+        }
+
+        summary = action;
+        entity = action.Replace("Command", string.Empty, StringComparison.Ordinal);
+        return false;
+    }
+
+    public static IReadOnlyCollection<string> KnownActions => Map.Keys;
+}

@@ -606,6 +606,81 @@ public static class DatabaseSeeder
             Amount = 34.00m
         });
 
+        // ---------------------------------------------------------------- activity log
+
+        // The seeded sales, shifts and returns were not made through the API, so their log lines are
+        // written here; from then on the audit decorator records every command on its own.
+        var auditEntries = new List<AuditEntry>();
+
+        foreach (var invoice in invoices.OrderByDescending(invoice => invoice.InvoiceDate).Take(12))
+        {
+            auditEntries.Add(new AuditEntry
+            {
+                OccurredAt = invoice.InvoiceDate,
+                UserId = invoice.UserId,
+                UserName = "أحمد سمير",
+                Action = "CreateSaleCommand",
+                EntityType = "SalesInvoice",
+                EntityId = invoice.Id.ToString(),
+                Summary = "إتمام عملية بيع"
+            });
+        }
+
+        foreach (var shift in shifts)
+        {
+            auditEntries.Add(new AuditEntry
+            {
+                OccurredAt = shift.OpenedAt,
+                UserId = shift.OpenedBy,
+                UserName = "أحمد سمير",
+                Action = "OpenShiftCommand",
+                EntityType = "Shift",
+                EntityId = shift.Id.ToString(),
+                Summary = "فتح وردية"
+            });
+
+            if (shift.ClosedAt is { } closedAt)
+            {
+                auditEntries.Add(new AuditEntry
+                {
+                    OccurredAt = closedAt,
+                    UserId = shift.OpenedBy,
+                    UserName = "أحمد سمير",
+                    Action = shift.HandedOverTo is null ? "CloseShiftCommand" : "HandoverShiftCommand",
+                    EntityType = "Shift",
+                    EntityId = shift.Id.ToString(),
+                    Summary = shift.HandedOverTo is null ? "إغلاق وردية" : "تسليم الدرج لموظف آخر"
+                });
+            }
+        }
+
+        foreach (var salesReturn in salesReturns)
+        {
+            auditEntries.Add(new AuditEntry
+            {
+                OccurredAt = salesReturn.Date,
+                UserId = salesReturn.UserId,
+                UserName = "أحمد سمير",
+                Action = "CreateSalesReturnCommand",
+                EntityType = "SalesReturn",
+                EntityId = salesReturn.Id.ToString(),
+                Summary = "تسجيل مرتجع بيع"
+            });
+        }
+
+        auditEntries.Add(new AuditEntry
+        {
+            OccurredAt = generalReturn.Date,
+            UserId = generalReturn.UserId,
+            UserName = "سارة أحمد",
+            Action = "CreateGeneralReturnCommand",
+            EntityType = "GeneralReturn",
+            EntityId = generalReturn.Id.ToString(),
+            Summary = "تسجيل مرتجع بدون فاتورة"
+        });
+
+        db.AuditEntries.AddRange(auditEntries);
+
         // ---------------------------------------------------------------- medication plans and settings
 
         db.MedicationPlans.AddRange(
