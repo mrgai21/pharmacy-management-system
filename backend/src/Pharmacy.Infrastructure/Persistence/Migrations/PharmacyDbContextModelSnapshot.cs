@@ -16,7 +16,7 @@ partial class PharmacyDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261212182926_AddCustomerCredit";
+    public override string LastMigrationId => "20261212184737_RequireFiniteCustomerCreditLimit";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -263,7 +263,9 @@ partial class PharmacyDbContextModelSnapshot : ModelSnapshot
                     .HasColumnName("Code");
 
                 b.Property<decimal>("CreditLimit")
+                    .ValueGeneratedOnAdd()
                     .HasColumnType("decimal(18,2)")
+                    .HasDefaultValue(5000m)
                     .HasColumnName("CreditLimit");
 
                 b.Property<string>("FullName")
@@ -295,7 +297,10 @@ partial class PharmacyDbContextModelSnapshot : ModelSnapshot
 
                 b.HasIndex("Phone");
 
-                b.ToTable("Customers");
+                b.ToTable("Customers", t =>
+                    {
+                        t.HasCheckConstraint("CK_Customers_PositiveCreditLimit", "[CreditLimit] > 0");
+                    });
             });
 
         modelBuilder.Entity("Pharmacy.Domain.Entities.CustomerCondition", b =>

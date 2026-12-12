@@ -4,6 +4,7 @@ using Pharmacy.Application.Common.Messaging;
 using Pharmacy.Application.Common.Results;
 using Pharmacy.Domain.Entities;
 using Pharmacy.Domain.Enums;
+using Pharmacy.Domain.Services;
 
 namespace Pharmacy.Application.Features.Customers.Commands.UpdateCustomer;
 
@@ -52,9 +53,9 @@ public sealed class UpdateCustomerCommandHandler : ICommandHandler<UpdateCustome
             errors["chronicDiseases"] = [$"أمراض غير معروفة: {string.Join(", ", unknown)}."];
         }
 
-        if (command.CreditLimit < 0)
+        if (!CustomerCreditPolicy.IsValidLimit(command.CreditLimit))
         {
-            errors["creditLimit"] = ["حد الائتمان لا يمكن أن يكون سالباً. اتركه صفراً لحساب بلا حد."];
+            errors["creditLimit"] = ["أدخل حد ائتمان موجباً وصالحاً بالجنيه، بمنزلتين عشريتين على الأكثر."];
         }
 
         if (errors.Count > 0)

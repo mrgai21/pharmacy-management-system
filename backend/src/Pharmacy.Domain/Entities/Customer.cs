@@ -1,6 +1,8 @@
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
+using Pharmacy.Domain.Services;
+
 namespace Pharmacy.Domain.Entities;
 
 /// <summary>A registered customer / patient (FR-4.1, US-13). Sales may reference one; patients with
@@ -35,9 +37,9 @@ public class Customer
     [Column("IsActive")]
     public bool IsActive { get; set; } = true;
 
-    /// <summary>How far the pharmacy will let this patient's account run (آجل). Zero means no ceiling.</summary>
+    /// <summary>How far the pharmacy will let this patient's account run (آجل). New accounts have a finite default.</summary>
     [Column("CreditLimit", TypeName = "decimal(18,2)")]
-    public decimal CreditLimit { get; set; }
+    public decimal CreditLimit { get; set; } = CustomerCreditPolicy.DefaultCreditLimit;
 
     public ICollection<SalesInvoice> SalesInvoices { get; set; } = new List<SalesInvoice>();
     public ICollection<CustomerCondition> Conditions { get; set; } = new List<CustomerCondition>();

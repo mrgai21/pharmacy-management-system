@@ -1,5 +1,6 @@
 using Pharmacy.Application.Common.Messaging;
 using Pharmacy.Domain.Enums;
+using Pharmacy.Domain.Services;
 
 namespace Pharmacy.Application.Features.Customers.Commands.RegisterCustomer;
 
@@ -13,4 +14,4 @@ public sealed record RegisterCustomerCommand(
     string? Phone2,
     string? Address,
     IReadOnlyList<ChronicDisease> ChronicDiseases,
-    decimal CreditLimit) : ICommand<CustomerDto>;
+    decimal CreditLimit = CustomerCreditPolicy.DefaultCreditLimit) : ICommand<CustomerDto>;

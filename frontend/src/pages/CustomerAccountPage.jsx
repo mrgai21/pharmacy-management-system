@@ -157,20 +157,18 @@ export function CustomerAccountPage() {
         </div>
         <div className="kpi">
           <span className="muted">حد الائتمان المتفق عليه</span>
-          <span className="kpi__value">{account.creditLimit > 0 ? money(account.creditLimit) : 'بلا حد'}</span>
+          <span className="kpi__value">{money(account.creditLimit)}</span>
           <span className="muted" style={{ fontSize: 12 }}>
-            {account.creditLimit > 0 ? 'أقصى ما يُسمح به على الحساب' : 'البيع الآجل مفتوح لهذا المريض'}
+            أقصى ما يُسمح به على الحساب
           </span>
         </div>
         <div className="kpi">
           <span className="muted">المتاح على الحساب الآن</span>
           <span className="kpi__value" style={{ color: (account.availableCredit ?? 0) < 0 ? 'var(--danger)' : undefined }}>
-            {account.availableCredit === null ? '—' : money(account.availableCredit)}
+            {money(account.availableCredit)}
           </span>
           <span className="muted" style={{ fontSize: 12 }}>
-            {account.availableCredit === null
-            ? 'لا يوجد حد مسجّل'
-            : account.availableCredit < 0
+            {account.availableCredit < 0
                 ? 'تجاوز الحد المتفق عليه'
                 : 'يمكن البيع عليه آجل حتى هذا المبلغ'}
           </span>

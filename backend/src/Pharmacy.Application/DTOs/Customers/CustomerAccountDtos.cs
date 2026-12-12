@@ -26,7 +26,7 @@ public sealed record CustomerAccountDto(
     string? Phone,
     bool IsActive,
     decimal CreditLimit,
-    decimal? AvailableCredit,
+    decimal AvailableCredit,
     decimal Balance,
     decimal OpeningBalance,
     decimal TotalCharges,

@@ -307,7 +307,7 @@ export function ReportsPage() {
                         <td style={{ fontWeight: 600 }}>{customer.fullName}</td>
                         <td>{customer.phone ?? '—'}</td>
                         <td style={{ fontWeight: 600, color: 'var(--danger)' }}>{customer.balance.toFixed(2)} ج.م</td>
-                        <td className="muted">{customer.creditLimit > 0 ? `${customer.creditLimit.toFixed(2)} ج.م` : 'بلا حد'}</td>
+                        <td className="muted">{`${customer.creditLimit.toFixed(2)} ج.م`}</td>
                         <td style={{ color: customer.overLimit ? 'var(--danger)' : undefined }}>
                           {customer.availableCredit === null ? '—' : `${customer.availableCredit.toFixed(2)} ج.م`}
                           {customer.overLimit ? ' (تجاوز)' : ''}

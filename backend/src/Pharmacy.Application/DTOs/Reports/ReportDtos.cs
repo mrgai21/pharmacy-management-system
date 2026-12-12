@@ -49,7 +49,7 @@ public sealed record CustomerDebtDto(
     string? Phone,
     decimal Balance,
     decimal CreditLimit,
-    decimal? AvailableCredit,
+    decimal AvailableCredit,
     bool OverLimit,
     DateTime? LastEntryDate);
 

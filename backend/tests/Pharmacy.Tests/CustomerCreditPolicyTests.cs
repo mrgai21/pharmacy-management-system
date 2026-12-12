@@ -9,10 +9,23 @@ namespace Pharmacy.Tests;
 public sealed class CustomerCreditPolicyTests
 {
     [Fact]
-    public void An_account_without_a_limit_has_no_ceiling()
+    public void A_new_patient_has_a_finite_default()
     {
-        Assert.Null(CustomerCreditPolicy.AvailableCredit(4_000m, CustomerCreditPolicy.NoLimit));
-        Assert.Null(CustomerCreditPolicy.ValidateCharge(4_000m, CustomerCreditPolicy.NoLimit, 3_000m, "منى"));
+        var customer = new Pharmacy.Domain.Entities.Customer();
+        Assert.Equal(5_000m, customer.CreditLimit);
+        Assert.Equal(1_000m, CustomerCreditPolicy.AvailableCredit(4_000m, customer.CreditLimit));
+        Assert.NotNull(CustomerCreditPolicy.ValidateCharge(4_000m, customer.CreditLimit, 1_000.01m, "منى"));
+    }
+
+    [Fact]
+    public void A_zero_or_negative_limit_does_not_allow_credit()
+    {
+        Assert.False(CustomerCreditPolicy.IsValidLimit(0m));
+        Assert.False(CustomerCreditPolicy.IsValidLimit(-1m));
+        Assert.False(CustomerCreditPolicy.IsValidLimit(0.001m));
+        Assert.True(CustomerCreditPolicy.IsValidLimit(0.01m));
+        Assert.NotNull(CustomerCreditPolicy.ValidateCharge(-100m, 0m, 1m, "منى"));
+        Assert.NotNull(CustomerCreditPolicy.ValidateCharge(0m, -1m, 1m, "منى"));
     }
 
     [Fact]

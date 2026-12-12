@@ -579,14 +579,6 @@ public static class DatabaseSeeder
         db.CustomerCreditEntries.AddRange(creditEntries);
         await db.SaveChangesAsync(cancellationToken);
 
-        // The limit the pharmacist agreed with each patient, never below what the account already owes,
-        // so the seeded data agrees with the rule the till enforces. Zero means no ceiling.
-        foreach (var customer in customers)
-        {
-            var owed = creditEntries.Where(entry => entry.CustomerId == customer.Id).Sum(entry => entry.Amount);
-            customer.CreditLimit = owed <= 0 ? 0m : Math.Ceiling(owed / 500m) * 500m;
-        }
-
         // Close every shift except today's: expected cash is opening cash plus cash sales minus expenses.
         foreach (var shift in shifts.Where(shift => shift.ClosedAt is not null))
         {

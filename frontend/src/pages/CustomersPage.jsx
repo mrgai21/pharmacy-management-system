@@ -83,7 +83,7 @@ export function CustomersPage() {
                     <td style={{ whiteSpace: 'nowrap', fontWeight: customer.balance > 0 ? 600 : 400, color: customer.balance > 0 ? 'var(--danger)' : undefined }}>
                       {customer.balance > 0 ? `${customer.balance.toFixed(2)} ج.م` : '—'}
                     </td>
-                    <td className="muted" style={{ whiteSpace: 'nowrap' }}>{customer.creditLimit > 0 ? `${customer.creditLimit.toFixed(2)} ج.م` : 'بلا حد'}</td>
+                    <td className="muted" style={{ whiteSpace: 'nowrap' }}>{`${customer.creditLimit.toFixed(2)} ج.م`}</td>
                     <td style={{ textAlign: 'left', whiteSpace: 'nowrap' }}>
                       <Link to={`/customers/${customer.id}/account`} className="link-button">
                         الحساب

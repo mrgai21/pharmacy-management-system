@@ -1,28 +1,30 @@
 namespace Pharmacy.Domain.Services;
 
-/// <summary>
-/// The rules of a patient account (آجل): how much of the agreed limit a new charge may use, and how a
-/// payment taken at the counter splits between the drawer and the rest of what the patient owes.
-/// A limit of zero means the account has no ceiling, which is how the pharmacy treats the patients it
-/// has known for years.
-/// </summary>
+/// <summary>Rules for the patient's credit balance and payment amounts.</summary>
 public static class CustomerCreditPolicy
 {
-    public const decimal NoLimit = 0m;
+    public const decimal DefaultCreditLimit = 5_000m;
 
-    /// <summary>What is still available on the account; null when the account has no ceiling.</summary>
-    public static decimal? AvailableCredit(decimal balance, decimal creditLimit) =>
-        creditLimit <= NoLimit ? null : decimal.Round(creditLimit - balance, 2);
+    public static bool IsValidLimit(decimal limit) =>
+        limit > 0 && limit <= 9_999_999_999_999_999.99m && decimal.Round(limit, 2) == limit;
+
+    public static decimal AvailableCredit(decimal balance, decimal creditLimit) =>
+        decimal.Round(creditLimit - balance, 2);
 
     /// <summary>Why a charge cannot go on the account, or null when it can.</summary>
     public static string? ValidateCharge(decimal balance, decimal creditLimit, decimal charge, string customerName)
     {
-        if (charge <= 0 || creditLimit <= NoLimit)
+        if (charge <= 0)
         {
             return null;
         }
 
-        var available = decimal.Round(creditLimit - balance, 2);
+        if (!IsValidLimit(creditLimit))
+        {
+            return "حد ائتمان الحساب غير صالح. حدّد حد الائتمان قبل البيع الآجل.";
+        }
+
+        var available = AvailableCredit(balance, creditLimit);
 
         return charge <= available
             ? null

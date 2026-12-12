@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Pharmacy.Domain.Entities;
+using Pharmacy.Domain.Services;
 
 namespace Pharmacy.Infrastructure.Persistence.Configurations;
 
@@ -8,6 +9,8 @@ public sealed class CustomerConfiguration : IEntityTypeConfiguration<Customer>
 {
     public void Configure(EntityTypeBuilder<Customer> builder)
     {
+        builder.ToTable(t => t.HasCheckConstraint("CK_Customers_PositiveCreditLimit", "[CreditLimit] > 0"));
+        builder.Property(x => x.CreditLimit).HasDefaultValue(CustomerCreditPolicy.DefaultCreditLimit);
         builder.Property(x => x.FullName).IsRequired();
         builder.Property(x => x.Code).IsRequired();
 
