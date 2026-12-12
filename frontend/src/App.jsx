@@ -20,6 +20,7 @@ import { ReportsPage } from './pages/ReportsPage';
 import { AuditPage } from './pages/AuditPage';
 import { HerbsPage } from './pages/HerbsPage';
 import { MedicationPlansPage } from './pages/MedicationPlansPage';
+import { TradeInsPage } from './pages/TradeInsPage';
 export function App() {
     return (<Routes>
       <Route path="/login" element={<LoginPage />}/>
@@ -45,6 +46,7 @@ export function App() {
           <Route path="/audit" element={<AuditPage />}/>
           <Route path="/herbs" element={<HerbsPage />}/>
           <Route path="/plans" element={<MedicationPlansPage />}/>
+          <Route path="/trade-ins" element={<TradeInsPage />}/>
           {/* Developer-only. Deliberately not in the sidebar: reach it by URL. */}
           <Route path="/users" element={<UsersPage />}/>
         </Route>

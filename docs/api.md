@@ -193,6 +193,38 @@ with the reason for each. A course is capped at 120 reminders so one plan cannot
 The plan's times are the pharmacy's wall clock. The bridge converts them to UTC with its own timezone, so
 run both services in the pharmacy's timezone (Africa/Cairo) or the messages will arrive shifted.
 
+## Trade-ins (استبدال أدوية)
+
+A patient hands medicines over and takes others from the shelf in one step. The incoming side goes into
+stock as batches, the outgoing side leaves through a real sales invoice, and both are written in one
+transaction, so a failure leaves nothing half-done.
+
+| Method | Path | Roles | Notes |
+| --- | --- | --- | --- |
+| POST | `/api/trade-ins` | Administrator, Pharmacist | the exchange; `201` with the receipt, `400` with field errors |
+| GET | `/api/trade-ins/{id}` | Administrator, Pharmacist | one exchange as the slip shows it |
+
+```json
+{ "customerId": 7, "notes": "علبة مفتوحة",
+  "incoming": [ { "itemId": 10, "unit": "Tablet", "quantity": 2, "expDate": "2027-09-30",
+                  "batch": "TRD-1", "agreedUnitPrice": 1.25 } ],
+  "outgoing": [ { "itemId": 11, "unit": "Unit", "quantity": 2, "unitPrice": 3.00 } ] }
+```
+
+Rules the handler enforces:
+
+- The customer is optional; when given, the exchange and its invoice carry the customer.
+- An incoming line needs a quantity above zero, a price above zero and an expiry after today: the pharmacy
+  does not take back expired medicine.
+- The incoming quantity enters the branch's stock at `agreedUnitPrice` per selected unit, converted to the
+  base unit for the batch cost. When the item, batch number and expiry match a batch that is already there,
+  the quantity joins it; otherwise a batch is created. A blank batch number gets one from the exchange time.
+- The outgoing lines are allocated first-expiry-first-out like a sale, and the stock is decremented in the
+  same unit of work.
+- The balance is `incoming - outgoing`: positive is owed to the patient, negative is owed by them
+  (`TradeInBalance`), and the slip shows which.
+- An open shift is required, because the outgoing side is a sale.
+
 ## Backup and restore
 
 Backup is SQL Server's own, not an application feature: the pharmacy has no backup screen and no backup

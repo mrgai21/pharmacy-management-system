@@ -15,5 +15,6 @@ global using Pharmacy.Application.DTOs.Reports;
 global using Pharmacy.Application.DTOs.Returns;
 global using Pharmacy.Application.DTOs.Sales;
 global using Pharmacy.Application.DTOs.Shifts;
+global using Pharmacy.Application.DTOs.TradeIns;
 global using Pharmacy.Application.DTOs.Users;
 global using Pharmacy.Application.Mappings;

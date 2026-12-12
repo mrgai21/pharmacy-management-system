@@ -15,6 +15,7 @@ public static class AuditLabels
         ["CreatePurchaseCommand"] = ("تسجيل فاتورة مشتريات", "PurchaseInvoice"),
         ["UpdatePurchasePricesCommand"] = ("تعديل أسعار البيع من فاتورة مشتريات", "PurchaseInvoice"),
         ["CreateMedicationPlanCommand"] = ("إضافة خطة دواء لمريض", "MedicationPlan"),
+        ["CreateTradeInCommand"] = ("استبدال أدوية مع عميل", "TradeIn"),
         ["SendMedicationPlanRemindersCommand"] = ("إرسال تذكيرات دواء إلى الواتساب", "MedicationPlan"),
         ["CreateSaleCommand"] = ("إتمام عملية بيع", "SalesInvoice"),
         ["OpenShiftCommand"] = ("فتح وردية", "Shift"),

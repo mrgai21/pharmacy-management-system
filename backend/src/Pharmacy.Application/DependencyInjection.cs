@@ -14,6 +14,8 @@ using Pharmacy.Application.Features.Herbs.Queries.SearchHerbs;
 using Pharmacy.Application.Features.MedicationPlans.Commands.CreateMedicationPlan;
 using Pharmacy.Application.Features.MedicationPlans.Commands.SendMedicationPlanReminders;
 using Pharmacy.Application.Features.MedicationPlans.Queries.GetMedicationPlans;
+using Pharmacy.Application.Features.TradeIns.Commands.CreateTradeIn;
+using Pharmacy.Application.Features.TradeIns.Queries.GetTradeIn;
 using Pharmacy.Application.Features.Items;
 using Pharmacy.Application.Features.Items.Commands.CreateItem;
 using Pharmacy.Application.Features.Items.Queries.GetItem;
@@ -132,6 +134,8 @@ public static class DependencyInjection
         services.AddScoped<IQueryHandler<GetMedicationPlansQuery, IReadOnlyList<MedicationPlanDto>>, GetMedicationPlansQueryHandler>();
         services.AddScoped<ICommandHandler<CreateMedicationPlanCommand, MedicationPlanDto>, CreateMedicationPlanCommandHandler>();
         services.AddScoped<ICommandHandler<SendMedicationPlanRemindersCommand, ReminderDispatchDto>, SendMedicationPlanRemindersCommandHandler>();
+        services.AddScoped<ICommandHandler<CreateTradeInCommand, TradeInDto>, CreateTradeInCommandHandler>();
+        services.AddScoped<IQueryHandler<GetTradeInQuery, TradeInDto>, GetTradeInQueryHandler>();
         services.AddScoped<IQueryHandler<GetHerbQuery, HerbDto>, GetHerbQueryHandler>();
 
 

@@ -62,6 +62,7 @@ public static class DependencyInjection
         services.AddScoped<IAuditRepository, AuditRepository>();
         services.AddScoped<IHerbRepository, HerbRepository>();
         services.AddScoped<IMedicationPlanRepository, MedicationPlanRepository>();
+        services.AddScoped<ITradeInRepository, TradeInRepository>();
         services.AddScoped<IUnitOfWork, UnitOfWork>();
 
         services.Configure<WhatsAppBridgeSettings>(configuration.GetSection(WhatsAppBridgeSettings.SectionName));

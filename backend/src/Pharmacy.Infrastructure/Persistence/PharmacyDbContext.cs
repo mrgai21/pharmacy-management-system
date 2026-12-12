@@ -45,6 +45,8 @@ public class PharmacyDbContext : DbContext
     public DbSet<DiseaseMonograph> DiseaseMonographs => Set<DiseaseMonograph>();
     public DbSet<Monograph> Monographs => Set<Monograph>();
     public DbSet<Prescription> Prescriptions => Set<Prescription>();
+    public DbSet<TradeIn> TradeIns => Set<TradeIn>();
+    public DbSet<TradeInItem> TradeInItems => Set<TradeInItem>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

@@ -42,6 +42,10 @@ export function AppLayout() {
             <BoxIcon />
             خطط الدواء
           </NavLink>
+          <NavLink to="/trade-ins" className={({ isActive }) => `sidebar__link${isActive ? ' sidebar__link--active' : ''}`}>
+            <BoxIcon />
+            استبدال أدوية
+          </NavLink>
           <span className="sidebar__group">المرضى</span>
           <NavLink to="/customers" className={({ isActive }) => `sidebar__link${isActive ? ' sidebar__link--active' : ''}`}>
             <BoxIcon />

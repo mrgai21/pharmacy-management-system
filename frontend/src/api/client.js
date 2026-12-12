@@ -229,6 +229,11 @@ export const api = {
         body: JSON.stringify(input)
     }),
     sendPlanReminders: (id) => request(`/api/medication-plans/${id}/reminders`, { method: 'POST' }),
+    createTradeIn: (input) => request('/api/trade-ins', {
+        method: 'POST',
+        body: JSON.stringify(input)
+    }),
+    tradeIn: (id) => request(`/api/trade-ins/${id}`),
     herbs: (term) => request(term ? `/api/herbs?q=${encodeURIComponent(term)}` : '/api/herbs'),
     herb: (id) => request(`/api/herbs/${id}`),
 };

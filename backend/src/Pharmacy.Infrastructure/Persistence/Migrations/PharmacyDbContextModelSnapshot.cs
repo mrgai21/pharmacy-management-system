@@ -16,7 +16,7 @@ partial class PharmacyDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261212144416_AddAuditTrail";
+    public override string LastMigrationId => "20261212162942_AddTradeIn";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -1490,6 +1490,133 @@ partial class PharmacyDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("Suppliers");
             });
 
+        modelBuilder.Entity("Pharmacy.Domain.Entities.TradeIn", b =>
+            {
+                var id = b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("int")
+                    .HasColumnName("TradeInId");
+
+                SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
+
+                b.Property<int>("BranchId")
+                    .HasColumnType("int")
+                    .HasColumnName("BranchId");
+
+                b.Property<int?>("CustomerId")
+                    .HasColumnType("int")
+                    .HasColumnName("CustomerId");
+
+                b.Property<DateTime>("Date")
+                    .HasColumnType("datetime2")
+                    .HasColumnName("Date");
+
+                b.Property<decimal>("IncomingTotal")
+                    .HasColumnType("decimal(18,2)")
+                    .HasColumnName("IncomingTotal");
+
+                b.Property<decimal>("NetAmount")
+                    .HasColumnType("decimal(18,2)")
+                    .HasColumnName("NetAmount");
+
+                b.Property<string>("Notes")
+                    .HasMaxLength(500)
+                    .HasColumnType("nvarchar(500)")
+                    .HasColumnName("Notes");
+
+                b.Property<decimal>("OutgoingTotal")
+                    .HasColumnType("decimal(18,2)")
+                    .HasColumnName("OutgoingTotal");
+
+                b.Property<int?>("SalesInvoiceId")
+                    .HasColumnType("int")
+                    .HasColumnName("SalesInvoiceId");
+
+                b.Property<int?>("ShiftId")
+                    .HasColumnType("int")
+                    .HasColumnName("ShiftId");
+
+                b.Property<int>("UserId")
+                    .HasColumnType("int")
+                    .HasColumnName("UserId");
+
+                b.HasKey("Id");
+
+                b.HasIndex("BranchId");
+
+                b.HasIndex("CustomerId");
+
+                b.HasIndex("Date");
+
+                b.HasIndex("SalesInvoiceId");
+
+                b.HasIndex("ShiftId");
+
+                b.HasIndex("UserId");
+
+                b.ToTable("TradeIns");
+            });
+
+        modelBuilder.Entity("Pharmacy.Domain.Entities.TradeInItem", b =>
+            {
+                var id = b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("int")
+                    .HasColumnName("TradeInItemId");
+
+                SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
+
+                b.Property<decimal>("AgreedUnitPrice")
+                    .HasColumnType("decimal(18,2)")
+                    .HasColumnName("AgreedUnitPrice");
+
+                b.Property<string>("Batch")
+                    .IsRequired()
+                    .HasMaxLength(60)
+                    .HasColumnType("nvarchar(60)")
+                    .HasColumnName("Batch");
+
+                b.Property<DateTime>("ExpDate")
+                    .HasColumnType("datetime2")
+                    .HasColumnName("ExpDate");
+
+                b.Property<int?>("InventoryStockId")
+                    .HasColumnType("int")
+                    .HasColumnName("InventoryStockId");
+
+                b.Property<int>("ItemId")
+                    .HasColumnType("int")
+                    .HasColumnName("ItemId");
+
+                b.Property<decimal>("LineTotal")
+                    .HasColumnType("decimal(18,2)")
+                    .HasColumnName("LineTotal");
+
+                b.Property<decimal>("Quantity")
+                    .HasColumnType("decimal(18,3)")
+                    .HasColumnName("Quantity");
+
+                b.Property<int>("TradeInId")
+                    .HasColumnType("int")
+                    .HasColumnName("TradeInId");
+
+                b.Property<string>("Unit")
+                    .IsRequired()
+                    .HasMaxLength(40)
+                    .HasColumnType("nvarchar(40)")
+                    .HasColumnName("Unit");
+
+                b.HasKey("Id");
+
+                b.HasIndex("InventoryStockId");
+
+                b.HasIndex("ItemId");
+
+                b.HasIndex("TradeInId", "ItemId");
+
+                b.ToTable("TradeInItems");
+            });
+
         modelBuilder.Entity("Pharmacy.Domain.Entities.UserPermission", b =>
             {
                 b.Property<int>("UserId")
@@ -1952,6 +2079,72 @@ partial class PharmacyDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("User");
             });
 
+        modelBuilder.Entity("Pharmacy.Domain.Entities.TradeIn", b =>
+            {
+                b.HasOne("Pharmacy.Domain.Entities.Branch", "Branch")
+                    .WithMany()
+                    .HasForeignKey("BranchId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.HasOne("Pharmacy.Domain.Entities.Customer", "Customer")
+                    .WithMany()
+                    .HasForeignKey("CustomerId")
+                    .OnDelete(DeleteBehavior.Restrict);
+
+                b.HasOne("Pharmacy.Domain.Entities.SalesInvoice", "SalesInvoice")
+                    .WithMany()
+                    .HasForeignKey("SalesInvoiceId")
+                    .OnDelete(DeleteBehavior.Restrict);
+
+                b.HasOne("Pharmacy.Domain.Entities.Shift", "Shift")
+                    .WithMany()
+                    .HasForeignKey("ShiftId")
+                    .OnDelete(DeleteBehavior.Restrict);
+
+                b.HasOne("Pharmacy.Domain.Entities.AppUser", "User")
+                    .WithMany()
+                    .HasForeignKey("UserId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.Navigation("Branch");
+
+                b.Navigation("Customer");
+
+                b.Navigation("SalesInvoice");
+
+                b.Navigation("Shift");
+
+                b.Navigation("User");
+            });
+
+        modelBuilder.Entity("Pharmacy.Domain.Entities.TradeInItem", b =>
+            {
+                b.HasOne("Pharmacy.Domain.Entities.InventoryStock", "InventoryStock")
+                    .WithMany()
+                    .HasForeignKey("InventoryStockId")
+                    .OnDelete(DeleteBehavior.Restrict);
+
+                b.HasOne("Pharmacy.Domain.Entities.Item", "Item")
+                    .WithMany()
+                    .HasForeignKey("ItemId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.HasOne("Pharmacy.Domain.Entities.TradeIn", "TradeIn")
+                    .WithMany("Items")
+                    .HasForeignKey("TradeInId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.Navigation("InventoryStock");
+
+                b.Navigation("Item");
+
+                b.Navigation("TradeIn");
+            });
+
         modelBuilder.Entity("Pharmacy.Domain.Entities.UserPermission", b =>
             {
                 b.HasOne("Pharmacy.Domain.Entities.Permission", "Permission")
@@ -2130,6 +2323,11 @@ partial class PharmacyDbContextModelSnapshot : ModelSnapshot
         modelBuilder.Entity("Pharmacy.Domain.Entities.Supplier", b =>
             {
                 b.Navigation("PurchaseInvoices");
+            });
+
+        modelBuilder.Entity("Pharmacy.Domain.Entities.TradeIn", b =>
+            {
+                b.Navigation("Items");
             });
 #pragma warning restore 612, 618
     }
