@@ -227,21 +227,36 @@ Rules the handler enforces:
 
 ## Backup and restore
 
-Backup is SQL Server's own, not an application feature: the pharmacy has no backup screen and no backup
-endpoint. Use `BACKUP DATABASE` and `RESTORE DATABASE` on the database server, which is the path that
-covers everything the application writes, keeps the constraints and indexes, and can be scheduled by the
-database itself.
+Backups run through SQL Server, not the app. There is no backup endpoint or screen.
+The Windows runner works with SQL Server Express as well as editions with SQL Server Agent.
+Both `sqlcmd` and the intended database must be reachable from the scheduler account. Use a
+Windows account with SQL Server permissions for `BACKUP DATABASE` and `RESTORE VERIFYONLY`.
+SQL Server itself needs write access to its instance default backup directory. For LocalDB,
+run under its owning Windows account.
 
-Take a backup:
+From the repo root, run once and inspect the reported log before scheduling:
 
-```sql
-BACKUP DATABASE [Pharmacy]
-TO DISK = N'D:\Backups\Pharmacy-' + FORMAT(GETDATE(), 'yyyyMMdd-HHmm') + N'.bak'
-WITH INIT, COMPRESSION, CHECKSUM, STATS = 10;
+```powershell
+.\scripts\sqlserver\Invoke-PharmacyBackup.ps1 -ServerInstance localhost -Database PharmacyManagementDb
 ```
 
-Copy the `.bak` off the machine that holds the database; a backup that stays on the same disk does not
-survive that disk.
+Replace the instance and database with the ones in the API connection string. For a trusted
+local development server with a self-signed certificate only, add `-TrustServerCertificate`.
+For the Windows Task Scheduler, create a recurring task under that same Windows identity and
+set the frequency and time you want. Use `powershell.exe` as the program, with arguments:
+
+```text
+-NoProfile -NonInteractive -File "C:\path\to\repo\scripts\sqlserver\Invoke-PharmacyBackup.ps1" -ServerInstance localhost -Database PharmacyManagementDb
+```
+
+Enable "Run task as soon as possible after a scheduled start is missed" and choose "Do not start
+a new instance" for overlapping runs. Use a trusted, stable checkout and a path writable only by
+appropriate operators. Click **Run** in Task Scheduler once, then confirm Last Run Result `0x0`
+and that the latest file in `%LOCALAPPDATA%\PharmacyBackupLogs` lists the `.bak` and `VerifiedAtUtc`.
+A SQL Server or verification error fails the task. Do not treat a partial file as a backup. The job
+never deletes older backups; set retention separately and copy verified files to protected storage
+on another machine. Backups contain patient data: restrict access and encrypt the copy at rest.
+`VERIFYONLY` is not a restore drill: periodically restore to a separate test database.
 
 Restore it. `WITH REPLACE` overwrites the existing database, so run it against a database nobody is
 using, and stop the API first so no connection holds it:

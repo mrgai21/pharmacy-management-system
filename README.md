@@ -169,11 +169,11 @@ an approved template name to send for real. No credentials are in the repository
 
 ## Backup and restore
 
-Backup is the database's job, not the app's: there is no backup screen and no backup endpoint. On SQL
-Server use `BACKUP DATABASE ... TO DISK` on a schedule and copy the `.bak` off the machine, and restore
-with `RESTORE DATABASE ... WITH REPLACE` while the API is stopped. The uploaded prescription images live
-under `App_Data/uploads`, outside the database, so copy that folder alongside the `.bak`. The exact
-commands and the checks to run first are in [docs/api.md](docs/api.md).
+Backups use SQL Server, not an app endpoint. The scheduler-ready Windows runner is
+[`scripts/sqlserver/Invoke-PharmacyBackup.ps1`](scripts/sqlserver/Invoke-PharmacyBackup.ps1).
+It saves a new checksum backup, verifies it, and logs the path or failure. See [docs/api.md](docs/api.md)
+for one-off use, scheduling, and restore checks. Copy verified `.bak` files off the database machine;
+copy the pharmacy's `App_Data/uploads` as well, since prescription files are outside the database.
 
 There is also a developer data file (JSON export and import) behind an administrator-only page at
 `/dev-tools`, titled "أدوات المطور". It is not linked from the sidebar and is not the pharmacy's backup:
