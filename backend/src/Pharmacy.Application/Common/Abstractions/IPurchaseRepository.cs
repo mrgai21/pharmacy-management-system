@@ -16,7 +16,7 @@ public sealed record PurchaseListRow(
     decimal TotalCost,
     int LineCount);
 
-public sealed record PurchaseSearchCriteria(string? Search, int Page, int PageSize);
+public sealed record PurchaseSearchCriteria(string? Search, int Page, int PageSize, int? SupplierId = null);
 
 /// <summary>Persistence for purchase invoices and their stock batches.</summary>
 public interface IPurchaseRepository

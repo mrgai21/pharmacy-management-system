@@ -7,7 +7,13 @@ public sealed record SupplierDto(
     string Code,
     string Name,
     string? Phone,
-    string? Address);
+    string? Address,
+    string? Phone2,
+    string? BranchCode,
+    bool IsActive);
+
+public sealed record SaveSupplierRequest(string? Code, string? Name, string? Phone, string? Phone2,
+    string? Address, string? BranchCode, bool IsActive = true);
 
 public sealed record PurchaseLineDto(
     int Id,

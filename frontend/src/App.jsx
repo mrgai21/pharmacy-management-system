@@ -1,3 +1,4 @@
+import { SuppliersPage } from './pages/SuppliersPage';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { AppLayout } from './components/AppLayout';
 import { RequireAuth } from './components/RequireAuth';
@@ -42,6 +43,7 @@ export function App() {
           <Route path="/customers/new" element={<CustomerFormPage />}/>
           <Route path="/customers/:id" element={<CustomerFormPage />}/>
           <Route path="/customers/:id/account" element={<CustomerAccountPage />}/>
+          <Route path="/suppliers" element={<SuppliersPage />}/>
           <Route path="/purchases" element={<PurchasesPage />}/>
           <Route path="/returns" element={<ReturnsPage />}/>
           <Route path="/shift" element={<ShiftPage />}/>

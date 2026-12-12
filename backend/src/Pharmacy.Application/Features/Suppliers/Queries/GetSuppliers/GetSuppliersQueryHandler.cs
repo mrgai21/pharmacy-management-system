@@ -17,12 +17,7 @@ public sealed class GetSuppliersQueryHandler : IQueryHandler<GetSuppliersQuery, 
         var suppliers = await _suppliers.ListAsync(cancellationToken);
 
         return suppliers
-            .Select(supplier => new SupplierDto(
-                supplier.Id,
-                supplier.Code,
-                supplier.Name,
-                supplier.Phone1,
-                supplier.Address))
+            .Select(supplier => supplier.ToDto())
             .ToList();
     }
 }

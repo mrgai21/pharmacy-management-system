@@ -17,6 +17,8 @@ public sealed class PurchaseRepository : IPurchaseRepository
     {
         var query = _db.PurchaseInvoices.AsNoTracking();
 
+        if (criteria.SupplierId is { } supplierId) query = query.Where(invoice => invoice.SupplierId == supplierId);
+
         if (criteria.Search is { Length: > 0 } search)
         {
             query = query.Where(invoice =>

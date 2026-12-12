@@ -2,6 +2,8 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Pharmacy.Application.Common.Messaging;
 using Pharmacy.Application.Features.Suppliers.Queries.GetSuppliers;
+using Pharmacy.Application.Features.Suppliers.Queries.FindSuppliers;
+using Pharmacy.Application.Features.Suppliers.Commands.SaveSupplier;
 
 namespace Pharmacy.Api.Controllers;
 
@@ -13,6 +15,21 @@ public sealed class SuppliersController : ApiControllerBase
     private readonly ISender _sender;
 
     public SuppliersController(ISender sender) => _sender = sender;
+
+    [HttpGet("records")]
+    [Authorize(Roles = "Administrator")]
+    public async Task<IActionResult> Records(string? search, int page = 1, int pageSize = 20, CancellationToken ct = default) =>
+        FromResult(await _sender.SendAsync(new FindSuppliersQuery(search, page, pageSize), ct));
+
+    [HttpPost]
+    [Authorize(Roles = "Administrator")]
+    public async Task<IActionResult> Create(SaveSupplierRequest request, CancellationToken ct) =>
+        FromResult(await _sender.SendAsync(new SaveSupplierCommand(null, request), ct), StatusCodes.Status201Created);
+
+    [HttpPut("{id:int}")]
+    [Authorize(Roles = "Administrator")]
+    public async Task<IActionResult> Update(int id, SaveSupplierRequest request, CancellationToken ct) =>
+        FromResult(await _sender.SendAsync(new SaveSupplierCommand(id, request), ct));
 
     [HttpGet]
     [ProducesResponseType<IReadOnlyList<SupplierDto>>(StatusCodes.Status200OK)]

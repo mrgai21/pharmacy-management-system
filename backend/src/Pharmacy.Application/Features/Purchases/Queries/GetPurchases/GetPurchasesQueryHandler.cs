@@ -23,7 +23,7 @@ public sealed class GetPurchasesQueryHandler
             new PurchaseSearchCriteria(
                 string.IsNullOrWhiteSpace(query.Search) ? null : query.Search.Trim(),
                 paging.NormalizedPage,
-                paging.NormalizedPageSize),
+                paging.NormalizedPageSize, query.SupplierId),
             cancellationToken);
 
         return new PagedResult<PurchaseSummaryDto>(

@@ -46,10 +46,9 @@ public sealed class CreatePurchaseCommandHandler : ICommandHandler<CreatePurchas
             errors["lines"] = ["أضف صنفاً واحداً على الأقل."];
         }
 
-        if (await _suppliers.GetByIdAsync(command.SupplierId, cancellationToken) is null)
-        {
-            errors["supplierId"] = ["المورد غير موجود."];
-        }
+        var supplier = await _suppliers.GetByIdAsync(command.SupplierId, cancellationToken);
+        if (supplier is null) errors["supplierId"] = ["المورد غير موجود."];
+        else if (!supplier.IsActive) errors["supplierId"] = ["المورد موقوف ولا يمكن تسجيل فاتورة شراء جديدة له."];
 
         if (!await _purchases.BranchExistsAsync(command.BranchId, cancellationToken))
         {

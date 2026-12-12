@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
+import { useAuth } from '../auth/AuthContext';
 import { api, ApiError } from '../api/client';
 const emptyLine = (key) => ({
     key,
@@ -12,6 +14,9 @@ const emptyLine = (key) => ({
     unitOptions: []
 });
 export function PurchasesPage() {
+    const {user} = useAuth();
+    const [params] = useSearchParams();
+    const supplierFilter = Number(params.get('supplierId')) || null;
     const [search, setSearch] = useState('');
     const [page, setPage] = useState(1);
     const [result, setResult] = useState(null);
@@ -38,7 +43,7 @@ export function PurchasesPage() {
         setLoading(true);
         setError(null);
         try {
-            setResult(await api.purchases({ search, page, pageSize: 10 }));
+            setResult(await api.purchases({ search, page, pageSize: 10, supplierId: supplierFilter }));
         }
         catch (exception) {
             setError(exception instanceof ApiError ? exception.message : 'تعذر تحميل فواتير المشتريات.');
@@ -46,7 +51,7 @@ export function PurchasesPage() {
         finally {
             setLoading(false);
         }
-    }, [search, page]);
+    }, [search, page, supplierFilter]);
     useEffect(() => {
         const timer = setTimeout(load, 250);
         return () => clearTimeout(timer);
@@ -194,9 +199,11 @@ export function PurchasesPage() {
             {result ? `${result.totalCount} فاتورة مشتريات` : 'جارٍ التحميل…'} — كل سطر يستقبل دفعة بصلاحية وتدخل المخزون فوراً
           </div>
         </div>
-        <button type="button" className="btn btn--primary" onClick={() => void openForm()}>
-          + فاتورة مشتريات
-        </button>
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+          {supplierFilter && <Link className="btn btn--ghost" to="/purchases">عرض كل الفواتير</Link>}
+          {user?.role === 'Administrator' && <Link className="btn btn--ghost" to="/suppliers">إدارة الموردين</Link>}
+          <button type="button" className="btn btn--primary" onClick={() => void openForm()}>+ فاتورة مشتريات</button>
+        </div>
       </div>
 
       {error && <div className="alert alert--error">{error}</div>}

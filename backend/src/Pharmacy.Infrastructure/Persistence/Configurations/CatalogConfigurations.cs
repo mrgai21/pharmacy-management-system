@@ -72,6 +72,7 @@ public sealed class SupplierConfiguration : IEntityTypeConfiguration<Supplier>
 {
     public void Configure(EntityTypeBuilder<Supplier> builder)
     {
+        builder.Property(x => x.IsActive).HasDefaultValue(true).HasSentinel(true);
         builder.Property(x => x.Name).IsRequired();
         builder.Property(x => x.Code).IsRequired();
         builder.HasIndex(x => x.Code).IsUnique();

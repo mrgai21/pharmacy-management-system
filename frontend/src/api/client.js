@@ -167,10 +167,15 @@ export const api = {
         body: JSON.stringify(input)
     }),
     suppliers: () => request('/api/suppliers'),
+    supplierRecords: (search, page) => request(`/api/suppliers/records?${new URLSearchParams({search, page})}`),
+    saveSupplier: (id, input) => request(id ? `/api/suppliers/${id}` : '/api/suppliers', {
+        method: id ? 'PUT' : 'POST', body: JSON.stringify(input)
+    }),
     purchases: (params) => {
         const query = new URLSearchParams();
         if (params.search)
             query.set('search', params.search);
+        if (params.supplierId) query.set('supplierId', String(params.supplierId));
         query.set('page', String(params.page ?? 1));
         query.set('pageSize', String(params.pageSize ?? 20));
         return request(`/api/purchases?${query}`);

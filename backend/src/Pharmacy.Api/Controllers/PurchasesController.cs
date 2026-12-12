@@ -22,10 +22,11 @@ public sealed class PurchasesController : ApiControllerBase
     [ProducesResponseType<PagedResult<PurchaseSummaryDto>>(StatusCodes.Status200OK)]
     public async Task<IActionResult> List(
         [FromQuery] string? search,
+        [FromQuery] int? supplierId,
         [FromQuery] int page = 1,
         [FromQuery] int pageSize = 20,
         CancellationToken cancellationToken = default) =>
-        FromResult(await _sender.SendAsync(new GetPurchasesQuery(search, page, pageSize), cancellationToken));
+        FromResult(await _sender.SendAsync(new GetPurchasesQuery(search, page, pageSize, supplierId), cancellationToken));
 
     [HttpGet("{id:int}")]
     [ProducesResponseType<PurchaseDto>(StatusCodes.Status200OK)]

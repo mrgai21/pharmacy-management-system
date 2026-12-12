@@ -35,5 +35,7 @@ public class Supplier
     [MaxLength(300)]
     public string? Address { get; set; }
 
+    public bool IsActive { get; set; } = true;
+
     public ICollection<PurchaseInvoice> PurchaseInvoices { get; set; } = new List<PurchaseInvoice>();
 }
