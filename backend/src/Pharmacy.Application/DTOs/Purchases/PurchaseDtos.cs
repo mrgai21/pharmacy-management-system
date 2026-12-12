@@ -60,3 +60,32 @@ public sealed record PurchaseDto(
     decimal Tax,
     decimal TotalCost,
     IReadOnlyList<PurchaseLineDto> Lines);
+
+public sealed record SupplierBalanceDto(
+    int SupplierId,
+    string Code,
+    string Name,
+    string? Phone,
+    bool IsActive,
+    decimal PurchasesTotal,
+    decimal PaymentsTotal,
+    decimal Balance,
+    string Status,
+    DateTime? LastPaymentDate);
+
+public sealed record SupplierPaymentDto(
+    int Id,
+    DateTime Date,
+    decimal Amount,
+    string Method,
+    string MethodLabel,
+    string? Reference,
+    string? Notes,
+    string UserName);
+
+public sealed record RecordSupplierPaymentRequest(
+    decimal Amount,
+    DateTime? Date,
+    string? Method,
+    string? Reference,
+    string? Notes);

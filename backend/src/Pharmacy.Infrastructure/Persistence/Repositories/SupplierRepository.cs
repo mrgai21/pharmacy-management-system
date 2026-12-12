@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Pharmacy.Application.Common.Abstractions;
 using Pharmacy.Domain.Entities;
 using Pharmacy.Application.Common.Models;
+using Pharmacy.Domain.Enums;
 
 namespace Pharmacy.Infrastructure.Persistence.Repositories;
 
@@ -36,4 +37,57 @@ public sealed class SupplierRepository : ISupplierRepository
 
     public Task<Supplier?> GetByIdAsync(int id, CancellationToken cancellationToken) =>
         _db.Suppliers.FirstOrDefaultAsync(supplier => supplier.Id == id, cancellationToken);
+
+    public async Task<IReadOnlyList<SupplierBalanceRow>> GetBalancesAsync(CancellationToken cancellationToken)
+    {
+        // Drafts and cancelled invoices never became a debt to the supplier.
+        var purchases = await _db.PurchaseInvoices
+            .Where(invoice => invoice.Status == PurchaseInvoiceStatus.Completed)
+            .GroupBy(invoice => invoice.SupplierId)
+            .Select(group => new { SupplierId = group.Key, Total = group.Sum(invoice => invoice.TotalCost) })
+            .ToListAsync(cancellationToken);
+
+        var payments = await _db.SupplierPayments
+            .GroupBy(payment => payment.SupplierId)
+            .Select(group => new
+            {
+                SupplierId = group.Key,
+                Total = group.Sum(payment => payment.Amount),
+                LastDate = group.Max(payment => payment.PaymentDate)
+            })
+            .ToListAsync(cancellationToken);
+
+        var suppliers = await _db.Suppliers
+            .AsNoTracking()
+            .OrderBy(supplier => supplier.Name)
+            .ToListAsync(cancellationToken);
+
+        var purchaseTotals = purchases.ToDictionary(row => row.SupplierId, row => row.Total);
+        var paymentTotals = payments.ToDictionary(row => row.SupplierId, row => row.Total);
+        var lastPayments = payments.ToDictionary(row => row.SupplierId, row => (DateTime?)row.LastDate);
+
+        return suppliers
+            .Select(supplier => new SupplierBalanceRow(
+                supplier.Id,
+                supplier.Code,
+                supplier.Name,
+                supplier.Phone1,
+                supplier.IsActive,
+                purchaseTotals.GetValueOrDefault(supplier.Id),
+                paymentTotals.GetValueOrDefault(supplier.Id),
+                lastPayments.GetValueOrDefault(supplier.Id)))
+            .ToList();
+    }
+
+    public async Task<IReadOnlyList<SupplierPayment>> ListPaymentsAsync(int supplierId, CancellationToken cancellationToken) =>
+        await _db.SupplierPayments
+            .AsNoTracking()
+            .Where(payment => payment.SupplierId == supplierId)
+            .Include(payment => payment.User)
+            .ThenInclude(user => user.Employee)
+            .OrderByDescending(payment => payment.PaymentDate)
+            .ThenByDescending(payment => payment.Id)
+            .ToListAsync(cancellationToken);
+
+    public void AddPayment(SupplierPayment payment) => _db.SupplierPayments.Add(payment);
 }

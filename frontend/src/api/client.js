@@ -167,6 +167,12 @@ export const api = {
         body: JSON.stringify(input)
     }),
     suppliers: () => request('/api/suppliers'),
+    supplierBalances: () => request('/api/suppliers/balances'),
+    supplierPayments: (id) => request(`/api/suppliers/${id}/payments`),
+    recordSupplierPayment: (id, input) => request(`/api/suppliers/${id}/payments`, {
+        method: 'POST',
+        body: JSON.stringify(input)
+    }),
     supplierRecords: (search, page) => request(`/api/suppliers/records?${new URLSearchParams({search, page})}`),
     saveSupplier: (id, input) => request(id ? `/api/suppliers/${id}` : '/api/suppliers', {
         method: id ? 'PUT' : 'POST', body: JSON.stringify(input)

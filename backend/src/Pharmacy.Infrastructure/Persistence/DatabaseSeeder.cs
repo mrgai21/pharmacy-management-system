@@ -271,6 +271,25 @@ public static class DatabaseSeeder
         db.InventoryStocks.AddRange(stocks);
         await db.SaveChangesAsync(cancellationToken);
 
+        // ---------------------------------------------------------------- what was paid back to the suppliers
+        // Two suppliers were paid most of what they are owed, the third only part of it, so the balances
+        // screen shows a settled supplier, one still owed money and one paid ahead.
+        var payments = new[]
+        {
+            new SupplierPayment { Supplier = suppliers[0], User = users[0], PaymentDate = today.AddDays(-40), Amount = purchases.Where(p => p.Supplier == suppliers[0]).Sum(p => p.TotalCost) * 0.6m, Method = SupplierPaymentMethod.BankTransfer, Reference = "TR-8891" },
+            new SupplierPayment { Supplier = suppliers[0], User = users[0], PaymentDate = today.AddDays(-12), Amount = purchases.Where(p => p.Supplier == suppliers[0]).Sum(p => p.TotalCost) * 0.4m, Method = SupplierPaymentMethod.Cash, Notes = "سداد باقي رصيد الشهر" },
+            new SupplierPayment { Supplier = suppliers[1], User = users[1], PaymentDate = today.AddDays(-20), Amount = purchases.Where(p => p.Supplier == suppliers[1]).Sum(p => p.TotalCost) * 0.35m, Method = SupplierPaymentMethod.Cheque, Reference = "CH-4471" },
+            new SupplierPayment { Supplier = suppliers[2], User = users[0], PaymentDate = today.AddDays(-7), Amount = purchases.Where(p => p.Supplier == suppliers[2]).Sum(p => p.TotalCost) * 0.5m, Method = SupplierPaymentMethod.BankTransfer, Reference = "TR-9024" }
+        };
+
+        foreach (var payment in payments)
+        {
+            payment.Amount = Math.Round(payment.Amount, 2);
+        }
+
+        db.SupplierPayments.AddRange(payments);
+        await db.SaveChangesAsync(cancellationToken);
+
         // ---------------------------------------------------------------- patients
 
         var customerSeeds = new (string Name, string Phone, string Address, ChronicDisease[] Diseases)[]

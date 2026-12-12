@@ -19,6 +19,7 @@ public class PharmacyDbContext : DbContext
     public DbSet<ItemActiveIngredient> ItemActiveIngredients => Set<ItemActiveIngredient>();
     public DbSet<Supplier> Suppliers => Set<Supplier>();
     public DbSet<PurchaseInvoice> PurchaseInvoices => Set<PurchaseInvoice>();
+    public DbSet<SupplierPayment> SupplierPayments => Set<SupplierPayment>();
     public DbSet<PurchaseInvoiceItem> PurchaseInvoiceItems => Set<PurchaseInvoiceItem>();
     public DbSet<InventoryAlert> InventoryAlerts => Set<InventoryAlert>();
     public DbSet<InventoryAlertRead> InventoryAlertReads => Set<InventoryAlertRead>();

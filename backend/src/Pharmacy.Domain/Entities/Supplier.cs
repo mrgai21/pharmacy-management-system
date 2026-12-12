@@ -38,4 +38,5 @@ public class Supplier
     public bool IsActive { get; set; } = true;
 
     public ICollection<PurchaseInvoice> PurchaseInvoices { get; set; } = new List<PurchaseInvoice>();
+    public ICollection<SupplierPayment> Payments { get; set; } = new List<SupplierPayment>();
 }

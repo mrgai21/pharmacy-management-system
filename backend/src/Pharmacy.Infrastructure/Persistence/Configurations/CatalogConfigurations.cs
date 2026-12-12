@@ -79,6 +79,27 @@ public sealed class SupplierConfiguration : IEntityTypeConfiguration<Supplier>
     }
 }
 
+public sealed class SupplierPaymentConfiguration : IEntityTypeConfiguration<SupplierPayment>
+{
+    public void Configure(EntityTypeBuilder<SupplierPayment> builder)
+    {
+        builder.Property(x => x.Method).HasConversion<string>().HasMaxLength(30);
+
+        // A supplier's statement is read as "this supplier, in this period".
+        builder.HasIndex(x => new { x.SupplierId, x.PaymentDate });
+
+        builder.HasOne(x => x.Supplier)
+            .WithMany(x => x.Payments)
+            .HasForeignKey(x => x.SupplierId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        builder.HasOne(x => x.User)
+            .WithMany()
+            .HasForeignKey(x => x.UserId)
+            .OnDelete(DeleteBehavior.Restrict);
+    }
+}
+
 public sealed class SettingConfiguration : IEntityTypeConfiguration<Setting>
 {
     public void Configure(EntityTypeBuilder<Setting> builder)

@@ -16,7 +16,7 @@ partial class PharmacyDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261212193701_RecordSalesReturnLineRefund";
+    public override string LastMigrationId => "20261212195821_AddSupplierPayments";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -1707,6 +1707,56 @@ partial class PharmacyDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("Suppliers");
             });
 
+        modelBuilder.Entity("Pharmacy.Domain.Entities.SupplierPayment", b =>
+            {
+                var id = b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("int")
+                    .HasColumnName("supplier_payment_id");
+
+                SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
+
+                b.Property<decimal>("Amount")
+                    .HasColumnType("decimal(18,2)")
+                    .HasColumnName("Amount");
+
+                b.Property<string>("Method")
+                    .IsRequired()
+                    .HasMaxLength(30)
+                    .HasColumnType("nvarchar(30)")
+                    .HasColumnName("Method");
+
+                b.Property<string>("Notes")
+                    .HasMaxLength(500)
+                    .HasColumnType("nvarchar(500)")
+                    .HasColumnName("notes");
+
+                b.Property<DateTime>("PaymentDate")
+                    .HasColumnType("datetime2")
+                    .HasColumnName("PaymentDate");
+
+                b.Property<string>("Reference")
+                    .HasMaxLength(80)
+                    .HasColumnType("nvarchar(80)")
+                    .HasColumnName("Reference");
+
+                b.Property<int>("SupplierId")
+                    .HasColumnType("int")
+                    .HasColumnName("supplier_id");
+
+                b.Property<int>("UserId")
+                    .HasColumnType("int")
+                    .HasColumnName("User_id");
+
+                b.HasKey("Id");
+
+                b.HasIndex("UserId");
+
+                b.HasIndex("SupplierId", "PaymentDate");
+
+                b.ToTable("SupplierPayments");
+            });
+
         modelBuilder.Entity("Pharmacy.Domain.Entities.TradeIn", b =>
             {
                 var id = b.Property<int>("Id")
@@ -2396,6 +2446,25 @@ partial class PharmacyDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("User");
             });
 
+        modelBuilder.Entity("Pharmacy.Domain.Entities.SupplierPayment", b =>
+            {
+                b.HasOne("Pharmacy.Domain.Entities.Supplier", "Supplier")
+                    .WithMany("Payments")
+                    .HasForeignKey("SupplierId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.HasOne("Pharmacy.Domain.Entities.AppUser", "User")
+                    .WithMany()
+                    .HasForeignKey("UserId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.Navigation("Supplier");
+
+                b.Navigation("User");
+            });
+
         modelBuilder.Entity("Pharmacy.Domain.Entities.TradeIn", b =>
             {
                 b.HasOne("Pharmacy.Domain.Entities.Branch", "Branch")
@@ -2646,6 +2715,8 @@ partial class PharmacyDbContextModelSnapshot : ModelSnapshot
 
         modelBuilder.Entity("Pharmacy.Domain.Entities.Supplier", b =>
             {
+                b.Navigation("Payments");
+
                 b.Navigation("PurchaseInvoices");
             });
 
