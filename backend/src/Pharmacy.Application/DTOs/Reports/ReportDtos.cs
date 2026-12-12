@@ -60,3 +60,25 @@ public sealed record DebtReportDto(
     int OverLimitCount,
     decimal OverLimitTotal,
     IReadOnlyList<CustomerDebtDto> Customers);
+
+public sealed record PurchaseTotalsDto(
+    int InvoiceCount,
+    decimal SubTotal,
+    decimal DiscountTotal,
+    decimal ExpensesTotal,
+    decimal TaxTotal,
+    decimal TotalCost,
+    decimal AverageInvoice,
+    decimal BonusQuantity,
+    int ItemsCount);
+
+public sealed record PurchaseSupplierDto(string Name, int Count, decimal Total, decimal Share);
+
+/// <summary>What the pharmacy bought over a period: the money, the days, the suppliers, the items (FR-RPT-03).</summary>
+public sealed record PurchasesReportDto(
+    DateTime From,
+    DateTime To,
+    PurchaseTotalsDto Totals,
+    IReadOnlyList<ReportDayDto> ByDay,
+    IReadOnlyList<PurchaseSupplierDto> BySupplier,
+    IReadOnlyList<ReportItemDto> TopItems);

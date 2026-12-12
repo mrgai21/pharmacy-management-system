@@ -46,6 +46,7 @@ using Pharmacy.Application.Features.Purchases.Commands.DeletePurchaseDraft;
 using Pharmacy.Application.Features.Purchases.Queries.GetPurchase;
 using Pharmacy.Application.Features.Purchases.Queries.GetPurchases;
 using Pharmacy.Application.Features.Reports.Queries.GetDebtReport;
+using Pharmacy.Application.Features.Reports.Queries.GetPurchasesReport;
 using Pharmacy.Application.Features.Reports.Queries.GetSalesReport;
 using Pharmacy.Application.Features.Reports.Queries.GetStockReport;
 using Pharmacy.Application.Features.Returns.Commands.CreateGeneralReturn;
@@ -181,6 +182,7 @@ public static class DependencyInjection
 
         services.AddScoped<IQueryHandler<GetAuditEntriesQuery, PagedResult<AuditEntryDto>>, GetAuditEntriesQueryHandler>();
         services.AddScoped<IQueryHandler<GetSalesReportQuery, SalesReportDto>, GetSalesReportQueryHandler>();
+        services.AddScoped<IQueryHandler<GetPurchasesReportQuery, PurchasesReportDto>, GetPurchasesReportQueryHandler>();
         services.AddScoped<IQueryHandler<GetStockReportQuery, StockReportDto>, GetStockReportQueryHandler>();
         services.AddScoped<IQueryHandler<GetDebtReportQuery, DebtReportDto>, GetDebtReportQueryHandler>();
 

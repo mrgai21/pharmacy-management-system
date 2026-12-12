@@ -21,6 +21,20 @@ public sealed record ReportPaymentRow(PaymentType PaymentType, int Count, decima
 
 public sealed record ReportStockRow(string Category, decimal Quantity, decimal Value);
 
+public sealed record PurchaseReportTotals(
+    int InvoiceCount,
+    decimal SubTotal,
+    decimal DiscountTotal,
+    decimal ExpensesTotal,
+    decimal TaxTotal,
+    decimal TotalCost,
+    decimal BonusQuantity,
+    int ItemsCount);
+
+public sealed record ReportSupplierRow(string Name, int Count, decimal Total);
+
+public sealed record ItemPurchaseLine(string ItemNameAr, decimal Quantity, decimal Cost);
+
 public sealed record StockReport(
     int ItemsCount,
     decimal StockValue,
@@ -55,4 +69,21 @@ public interface IReportRepository
     Task<StockReport> GetStockAsync(DateTime today, DateTime expiringBy, CancellationToken cancellationToken);
 
     Task<IReadOnlyList<ReportStockRow>> GetStockByCategoryAsync(CancellationToken cancellationToken);
+
+    Task<PurchaseReportTotals> GetPurchaseTotalsAsync(DateTime from, DateTime to, CancellationToken cancellationToken);
+
+    Task<IReadOnlyList<ReportDayRow>> GetPurchaseDailyAsync(
+        DateTime from,
+        DateTime to,
+        CancellationToken cancellationToken);
+
+    Task<IReadOnlyList<ReportSupplierRow>> GetPurchasesBySupplierAsync(
+        DateTime from,
+        DateTime to,
+        CancellationToken cancellationToken);
+
+    Task<IReadOnlyList<ItemPurchaseLine>> GetPurchaseItemLinesAsync(
+        DateTime from,
+        DateTime to,
+        CancellationToken cancellationToken);
 }

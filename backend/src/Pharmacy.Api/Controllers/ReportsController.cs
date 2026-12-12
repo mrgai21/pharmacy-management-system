@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Pharmacy.Application.Common.Messaging;
 using Pharmacy.Application.Features.Reports.Queries.GetDebtReport;
+using Pharmacy.Application.Features.Reports.Queries.GetPurchasesReport;
 using Pharmacy.Application.Features.Reports.Queries.GetSalesReport;
 using Pharmacy.Application.Features.Reports.Queries.GetStockReport;
 
@@ -24,6 +25,16 @@ public sealed class ReportsController : ApiControllerBase
         [FromQuery] DateTime? to,
         CancellationToken cancellationToken = default) =>
         FromResult(await _sender.SendAsync(new GetSalesReportQuery(from, to), cancellationToken));
+
+    /// <summary>What the pharmacy bought over a period, by day, supplier and item (FR-RPT-03).</summary>
+    [HttpGet("purchases")]
+    [ProducesResponseType<PurchasesReportDto>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> Purchases(
+        [FromQuery] DateTime? from,
+        [FromQuery] DateTime? to,
+        CancellationToken cancellationToken = default) =>
+        FromResult(await _sender.SendAsync(new GetPurchasesReportQuery(from, to), cancellationToken));
 
     /// <summary>Who owes the pharmacy money and who is over their limit (FR-RPT-05).</summary>
     [HttpGet("debts")]

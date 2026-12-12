@@ -9,8 +9,6 @@ namespace Pharmacy.Application.Features.Reports.Queries.GetSalesReport;
 
 public sealed class GetSalesReportQueryHandler : IQueryHandler<GetSalesReportQuery, SalesReportDto>
 {
-    private static readonly string[] DayNames = ["الأحد", "الإثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
-
     private readonly IReportRepository _reports;
     private readonly IDateTimeProvider _clock;
 
@@ -42,14 +40,7 @@ public sealed class GetSalesReportQueryHandler : IQueryHandler<GetSalesReportQue
         var byPayment = await _reports.GetByPaymentAsync(from, exclusiveTo, cancellationToken);
         var itemLines = await _reports.GetItemSaleLinesAsync(from, exclusiveTo, cancellationToken);
 
-        var days = byDay.ToDictionary(row => row.Date.Date);
-
-        var series = Enumerable.Range(0, (to - from).Days + 1)
-            .Select(offset => from.AddDays(offset))
-            .Select(date => days.TryGetValue(date, out var row)
-                ? new ReportDayDto(date.ToString("yyyy-MM-dd"), DayNames[(int)date.DayOfWeek], row.Count, row.Total)
-                : new ReportDayDto(date.ToString("yyyy-MM-dd"), DayNames[(int)date.DayOfWeek], 0, 0m))
-            .ToList();
+        var series = ReportSeries.Fill(from, to, byDay);
 
         return new SalesReportDto(
             from,

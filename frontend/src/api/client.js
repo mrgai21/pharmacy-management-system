@@ -269,6 +269,14 @@ export const api = {
             query.set('to', params.to);
         return request(`/api/reports/sales?${query}`);
     },
+    purchasesReport: (params) => {
+        const query = new URLSearchParams();
+        if (params.from)
+            query.set('from', params.from);
+        if (params.to)
+            query.set('to', params.to);
+        return request(`/api/reports/purchases?${query}`);
+    },
     stockReport: () => request('/api/reports/stock'),
     audit: (params) => {
         const query = new URLSearchParams();

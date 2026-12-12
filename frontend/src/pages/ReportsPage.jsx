@@ -15,6 +15,7 @@ export function ReportsPage() {
     const [from, setFrom] = useState(presets[2].from);
     const [to, setTo] = useState(presets[2].to);
     const [report, setReport] = useState(null);
+    const [purchases, setPurchases] = useState(null);
     const [stock, setStock] = useState(null);
     const [debts, setDebts] = useState(null);
     const [error, setError] = useState(null);
@@ -25,6 +26,9 @@ export function ReportsPage() {
         try {
             if (tab === 'sales') {
                 setReport(await api.salesReport({ from, to }));
+            }
+            else if (tab === 'purchases') {
+                setPurchases(await api.purchasesReport({ from, to }));
             }
             else if (tab === 'stock') {
                 setStock(await api.stockReport());
@@ -45,6 +49,7 @@ export function ReportsPage() {
         return () => clearTimeout(timer);
     }, [load]);
     const peak = Math.max(1, ...(report?.byDay.map((day) => day.total) ?? [1]));
+    const purchasesPeak = Math.max(1, ...(purchases?.byDay.map((day) => day.total) ?? [1]));
     return (<>
       <div className="card__header" style={{ marginBottom: 0 }}>
         <div>
@@ -58,6 +63,9 @@ export function ReportsPage() {
           <button type="button" className={`btn ${tab === 'sales' ? 'btn--primary' : 'btn--ghost'}`} onClick={() => setTab('sales')}>
             تقرير المبيعات
           </button>
+          <button type="button" className={`btn ${tab === 'purchases' ? 'btn--primary' : 'btn--ghost'}`} onClick={() => setTab('purchases')}>
+            تقرير المشتريات
+          </button>
           <button type="button" className={`btn ${tab === 'stock' ? 'btn--primary' : 'btn--ghost'}`} onClick={() => setTab('stock')}>
             تقرير المخزون
           </button>
@@ -66,7 +74,7 @@ export function ReportsPage() {
           </button>
         </div>
 
-        {tab === 'sales' && (<>
+        {(tab === 'sales' || tab === 'purchases') && (<>
             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', margin: '14px 0' }}>
               {presets.map((preset) => (<button key={preset.label} type="button" className={`btn ${from === preset.from && to === preset.to ? 'btn--primary' : 'btn--ghost'}`} onClick={() => {
                     setFrom(preset.from);
@@ -91,7 +99,7 @@ export function ReportsPage() {
 
       {error && <div className="alert alert--error">{error}</div>}
 
-      {loading && !report && !stock ? (<div className="card">
+      {loading && !report && !stock && !purchases ? (<div className="card">
           <div className="empty">جارٍ التحميل…</div>
         </div>) : tab === 'sales' && report ? (<>
           <div className="kpi-grid">
@@ -207,6 +215,102 @@ export function ReportsPage() {
                     </tr>))}
                 </tbody>
               </table>
+            </div>
+          </div>
+        </>) : tab === 'purchases' && purchases ? (<>
+          <div className="kpi-grid">
+            <div className="kpi">
+              <span className="muted">إجمالي المشتريات</span>
+              <span className="kpi__value">{purchases.totals.totalCost.toFixed(2)} ج.م</span>
+              <span className="muted" style={{ fontSize: 12 }}>
+                {purchases.totals.invoiceCount} فاتورة — متوسط {purchases.totals.averageInvoice.toFixed(2)} ج.م
+              </span>
+            </div>
+            <div className="kpi">
+              <span className="muted">قبل الخصم والمصاريف</span>
+              <span className="kpi__value">{purchases.totals.subTotal.toFixed(2)} ج.م</span>
+              <span className="muted" style={{ fontSize: 12 }}>
+                خصم {purchases.totals.discountTotal.toFixed(2)} — مصاريف {purchases.totals.expensesTotal.toFixed(2)} — ضريبة{' '}
+                {purchases.totals.taxTotal.toFixed(2)}
+              </span>
+            </div>
+            <div className="kpi">
+              <span className="muted">البونص والأصناف</span>
+              <span className="kpi__value">{purchases.totals.bonusQuantity}</span>
+              <span className="muted" style={{ fontSize: 12 }}>
+                وحدة بونص — {purchases.totals.itemsCount} صنف اتشرى
+              </span>
+            </div>
+          </div>
+
+          <div className="card">
+            <div className="card__header">
+              <h3 style={{ fontSize: 16 }}>المشتريات يوم بيوم</h3>
+              <span className="muted" style={{ fontSize: 12 }}>الفواتير المكتملة فقط</span>
+            </div>
+            <div className="bars" style={{ gridTemplateColumns: `repeat(${Math.min(purchases.byDay.length, 14)}, minmax(0, 1fr))` }}>
+              {purchases.byDay.slice(-14).map((day) => (<div key={day.date} className="bar">
+                  <div className="bar__track">
+                    <div className="bar__fill" style={{ height: `${Math.max(3, (day.total / purchasesPeak) * 100)}%` }} title={`${day.total.toFixed(2)} ج.م`}/>
+                  </div>
+                  <span className="bar__label">{day.date.slice(5)}</span>
+                  <span className="bar__value">{day.total.toFixed(0)}</span>
+                </div>))}
+            </div>
+          </div>
+
+          <div className="split">
+            <div className="card">
+              <div className="card__header">
+                <h3 style={{ fontSize: 16 }}>حسب المورد</h3>
+              </div>
+              {purchases.bySupplier.length === 0 ? (<div className="empty">
+                  <strong>لا توجد مشتريات</strong>
+                  <span className="muted">مفيش فواتير مكتملة في الفترة دي.</span>
+                </div>) : (<div className="table-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>المورد</th>
+                        <th>فواتير</th>
+                        <th>الإجمالي</th>
+                        <th>النسبة</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {purchases.bySupplier.map((row) => (<tr key={row.name}>
+                          <td style={{ fontWeight: 600 }}>{row.name}</td>
+                          <td>{row.count}</td>
+                          <td>{row.total.toFixed(2)} ج.م</td>
+                          <td className="muted">{row.share.toFixed(1)}%</td>
+                        </tr>))}
+                    </tbody>
+                  </table>
+                </div>)}
+            </div>
+
+            <div className="card">
+              <div className="card__header">
+                <h3 style={{ fontSize: 16 }}>أعلى 10 أصناف بالتكلفة</h3>
+              </div>
+              <div className="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>الصنف</th>
+                      <th>الكمية</th>
+                      <th>التكلفة</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {purchases.topItems.map((row) => (<tr key={row.itemNameAr}>
+                        <td>{row.itemNameAr}</td>
+                        <td>{row.quantity}</td>
+                        <td style={{ fontWeight: 600 }}>{row.total.toFixed(2)} ج.م</td>
+                      </tr>))}
+                  </tbody>
+                </table>
+              </div>
             </div>
           </div>
         </>) : tab === 'stock' && stock ? (<>
