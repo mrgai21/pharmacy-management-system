@@ -4,6 +4,7 @@ using Pharmacy.Application.Common.Messaging;
 using Pharmacy.Application.Common.Models;
 using Pharmacy.Application.Features.Customers.Commands.RegisterCustomer;
 using Pharmacy.Application.Features.Customers.Commands.SetChronicDiseases;
+using Pharmacy.Application.Features.Customers.Commands.UpdateCustomer;
 using Pharmacy.Application.Features.Customers.Queries.GetCustomer;
 using Pharmacy.Application.Features.Customers.Queries.SearchCustomers;
 
@@ -54,6 +55,18 @@ public sealed class CustomersController : ApiControllerBase
     /// Replaces the chronic diseases recorded for a patient, from the fixed list on the follow-up
     /// sheet. Diseases that stay keep their diagnosis date and notes.
     /// </summary>
+    [HttpPut("{id:int}")]
+    [Authorize(Roles = "Administrator,Pharmacist")]
+    [ProducesResponseType<CustomerDto>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> Update(
+        int id,
+        [FromBody] UpdateCustomerRequest request,
+        CancellationToken cancellationToken) =>
+        FromResult(await _sender.SendAsync(
+            new UpdateCustomerCommand(id, request.FullName, request.Phone, request.Phone2, request.Address, request.IsActive, request.ChronicDiseases),
+            cancellationToken));
+
     [HttpPut("{id:int}/chronic-diseases")]
     [ProducesResponseType<CustomerDto>(StatusCodes.Status200OK)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]

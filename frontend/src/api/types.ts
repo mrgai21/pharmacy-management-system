@@ -87,6 +87,7 @@ export type StockBatch = {
 };
 
 export type ReferenceData = {
+  branches: { id: number; name: string }[];
   categories: EnumOption[];
   subCategories: EnumOption[];
   units: EnumOption[];
@@ -246,4 +247,162 @@ export type ShiftSummary = {
   expectedCash: number;
   countedCash: number;
   difference: number;
+};
+
+export type CustomerSummary = {
+  id: number;
+  code: string;
+  fullName: string;
+  phone: string | null;
+  chronicDiseaseCount: number;
+  chronicDiseaseLabels: string[];
+};
+
+export type ChronicDiseaseItem = {
+  disease: string;
+  label: string;
+  diagnosedDate: string | null;
+  notes: string | null;
+};
+
+export type Customer = {
+  id: number;
+  code: string;
+  fullName: string;
+  phone: string | null;
+  phone2: string | null;
+  address: string | null;
+  isActive: boolean;
+  chronicDiseases: ChronicDiseaseItem[];
+};
+
+export type CustomerInput = {
+  fullName: string;
+  phone: string | null;
+  phone2: string | null;
+  address: string | null;
+  chronicDiseases: string[];
+};
+
+export type DashboardOpenShift = {
+  id: number;
+  openedByName: string;
+  openedAt: string;
+  openingCash: number;
+  cashSales: number;
+};
+
+export type DashboardTopItem = { itemNameAr: string; quantity: number; total: number };
+export type DashboardDay = { date: string; dayLabel: string; count: number; total: number };
+export type DashboardRecentSale = {
+  id: number;
+  invoiceNo: string;
+  at: string;
+  customerName: string | null;
+  total: number;
+  paymentTypeLabel: string;
+};
+
+export type Dashboard = {
+  today: string;
+  todaySalesCount: number;
+  todayTotal: number;
+  monthSalesCount: number;
+  monthTotal: number;
+  monthAverage: number;
+  itemsCount: number;
+  customersCount: number;
+  lowStockCount: number;
+  expiringSoonCount: number;
+  expiredCount: number;
+  stockValue: number;
+  openShift: DashboardOpenShift | null;
+  topItems: DashboardTopItem[];
+  lastSevenDays: DashboardDay[];
+  recentSales: DashboardRecentSale[];
+};
+
+export type Supplier = {
+  id: number;
+  code: string;
+  name: string;
+  phone: string | null;
+  address: string | null;
+};
+
+export type PurchaseSummary = {
+  id: number;
+  supplierInvoiceNo: string | null;
+  supplierName: string;
+  invoiceDate: string;
+  branchName: string;
+  userName: string;
+  status: string;
+  statusLabel: string;
+  totalCost: number;
+  lineCount: number;
+};
+
+export type PurchaseLine = {
+  id: number;
+  itemId: number;
+  itemCode: string;
+  itemNameAr: string;
+  unit: string;
+  unitLabel: string;
+  quantity: number;
+  costUnit: number;
+  sellPrice: number;
+  totalCost: number;
+  batch: string | null;
+  expDate: string;
+  isExpired: boolean;
+};
+
+export type Purchase = {
+  id: number;
+  supplierInvoiceNo: string | null;
+  supplierId: number;
+  supplierName: string;
+  invoiceDate: string;
+  branchName: string;
+  userName: string;
+  status: string;
+  statusLabel: string;
+  notes: string | null;
+  totalCost: number;
+  lines: PurchaseLine[];
+};
+
+export type PurchaseLineInput = {
+  itemId: number;
+  unit: string;
+  quantity: number;
+  costUnit: number;
+  sellPrice: number;
+  batch: string | null;
+  expDate: string;
+};
+
+export type PrescriptionListItem = {
+  id: number;
+  itemNameAr: string;
+  customerName: string;
+  customerPhone: string;
+  dispensedAt: string;
+  dispensedByName: string;
+  notes: string | null;
+  isAttachedToSale: boolean;
+};
+
+export type UserListItem = {
+  id: number;
+  userName: string;
+  displayName: string;
+  role: string;
+  roleLabel: string;
+  jobTitle: string | null;
+  branchName: string | null;
+  maxDiscountPercent: number;
+  isActive: boolean;
 };

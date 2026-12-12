@@ -8,6 +8,12 @@ import { ItemStockPage } from './pages/ItemStockPage';
 import { InventoryPage } from './pages/InventoryPage';
 import { PosPage } from './pages/PosPage';
 import { SalesHistoryPage } from './pages/SalesHistoryPage';
+import { DashboardPage } from './pages/DashboardPage';
+import { CustomersPage } from './pages/CustomersPage';
+import { CustomerFormPage } from './pages/CustomerFormPage';
+import { PurchasesPage } from './pages/PurchasesPage';
+import { PrescriptionsPage } from './pages/PrescriptionsPage';
+import { UsersPage } from './pages/UsersPage';
 
 export function App() {
   return (
@@ -16,6 +22,7 @@ export function App() {
 
       <Route element={<RequireAuth />}>
         <Route element={<AppLayout />}>
+          <Route path="/dashboard" element={<DashboardPage />} />
           <Route path="/items" element={<ItemsPage />} />
           <Route path="/items/new" element={<ItemFormPage />} />
           <Route path="/items/:id/edit" element={<ItemFormPage />} />
@@ -23,11 +30,17 @@ export function App() {
           <Route path="/inventory" element={<InventoryPage />} />
           <Route path="/pos" element={<PosPage />} />
           <Route path="/sales" element={<SalesHistoryPage />} />
+          <Route path="/prescriptions" element={<PrescriptionsPage />} />
+          <Route path="/customers" element={<CustomersPage />} />
+          <Route path="/customers/new" element={<CustomerFormPage />} />
+          <Route path="/customers/:id" element={<CustomerFormPage />} />
+          <Route path="/purchases" element={<PurchasesPage />} />
+          <Route path="/users" element={<UsersPage />} />
         </Route>
       </Route>
 
-      <Route path="/" element={<Navigate to="/items" replace />} />
-      <Route path="*" element={<Navigate to="/items" replace />} />
+      <Route path="/" element={<Navigate to="/dashboard" replace />} />
+      <Route path="*" element={<Navigate to="/dashboard" replace />} />
     </Routes>
   );
 }

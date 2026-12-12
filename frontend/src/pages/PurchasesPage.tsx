@@ -1,0 +1,505 @@
+import { useCallback, useEffect, useState } from 'react';
+import { api, ApiError } from '../api/client';
+import type {
+  EnumOption,
+  ItemSummary,
+  PagedResult,
+  Purchase,
+  PurchaseSummary,
+  Supplier
+} from '../api/types';
+
+type DraftLine = {
+  key: number;
+  itemId: number;
+  unit: string;
+  quantity: string;
+  costUnit: string;
+  sellPrice: string;
+  batch: string;
+  expDate: string;
+  unitOptions: string[];
+};
+
+const emptyLine = (key: number): DraftLine => ({
+  key,
+  itemId: 0,
+  unit: '',
+  quantity: '1',
+  costUnit: '',
+  sellPrice: '',
+  batch: '',
+  expDate: '',
+  unitOptions: []
+});
+
+export function PurchasesPage() {
+  const [search, setSearch] = useState('');
+  const [page, setPage] = useState(1);
+  const [result, setResult] = useState<PagedResult<PurchaseSummary> | null>(null);
+  const [selected, setSelected] = useState<Purchase | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  const [formOpen, setFormOpen] = useState(false);
+  const [suppliers, setSuppliers] = useState<Supplier[]>([]);
+  const [items, setItems] = useState<ItemSummary[]>([]);
+  const [units, setUnits] = useState<EnumOption[]>([]);
+  const [branches, setBranches] = useState<{ id: number; name: string }[]>([]);
+  const [supplierId, setSupplierId] = useState(0);
+  const [branchId, setBranchId] = useState(0);
+  const [invoiceNo, setInvoiceNo] = useState('');
+  const [notes, setNotes] = useState('');
+  const [lines, setLines] = useState<DraftLine[]>([emptyLine(1)]);
+  const [saving, setSaving] = useState(false);
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string[]>>({});
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+
+    try {
+      setResult(await api.purchases({ search, page, pageSize: 10 }));
+    } catch (exception) {
+      setError(exception instanceof ApiError ? exception.message : 'تعذر تحميل فواتير المشتريات.');
+    } finally {
+      setLoading(false);
+    }
+  }, [search, page]);
+
+  useEffect(() => {
+    const timer = setTimeout(load, 250);
+    return () => clearTimeout(timer);
+  }, [load]);
+
+  async function openForm() {
+    setFormOpen(true);
+    setFieldErrors({});
+
+    if (suppliers.length === 0) {
+      try {
+        const [supplierList, reference, itemPage] = await Promise.all([
+          api.suppliers(),
+          api.referenceData(),
+          api.items({ pageSize: 200 })
+        ]);
+
+        setSuppliers(supplierList);
+        setUnits(reference.units);
+        setBranches(reference.branches);
+        setItems(itemPage.items);
+        setSupplierId(supplierList[0]?.id ?? 0);
+        setBranchId(reference.branches[0]?.id ?? 0);
+      } catch (exception) {
+        setError(exception instanceof ApiError ? exception.message : 'تعذر تحميل بيانات الفاتورة.');
+      }
+    }
+  }
+
+  const total = lines.reduce((sum, line) => {
+    const quantity = Number(line.quantity) || 0;
+    const cost = Number(line.costUnit) || 0;
+    return sum + quantity * cost;
+  }, 0);
+
+  function updateLine(key: number, patch: Partial<DraftLine>) {
+    setLines((current) => current.map((line) => (line.key === key ? { ...line, ...patch } : line)));
+  }
+
+  async function pickItem(key: number, itemId: number) {
+    updateLine(key, { itemId });
+
+    if (!itemId) return;
+
+    try {
+      const [price, detail] = await Promise.all([api.salePrice(itemId), api.item(itemId)]);
+      const unit = price.prices.at(-1);
+
+      updateLine(key, {
+        unit: unit?.unit ?? detail.minUnit,
+        sellPrice: unit ? unit.unitPrice.toFixed(2) : '',
+        unitOptions: [detail.maxUnit, detail.midUnit, detail.minUnit].filter(
+          (code, index, all) => Boolean(code) && all.indexOf(code) === index
+        )
+      });
+    } catch {
+      // The price is only a suggestion; the receiver can type it.
+    }
+  }
+
+  async function save() {
+    setSaving(true);
+    setError(null);
+    setFieldErrors({});
+
+    try {
+      const created = await api.createPurchase({
+        supplierId,
+        branchId,
+        supplierInvoiceNo: invoiceNo || null,
+        invoiceDate: null,
+        notes: notes || null,
+        lines: lines
+          .filter((line) => line.itemId > 0)
+          .map((line) => ({
+            itemId: line.itemId,
+            unit: line.unit,
+            quantity: Number(line.quantity),
+            costUnit: Number(line.costUnit),
+            sellPrice: Number(line.sellPrice),
+            batch: line.batch || null,
+            expDate: line.expDate
+          }))
+      });
+
+      setFormOpen(false);
+      setLines([emptyLine(1)]);
+      setInvoiceNo('');
+      setNotes('');
+      setSelected(created);
+      await load();
+    } catch (exception) {
+      if (exception instanceof ApiError) {
+        setFieldErrors(exception.fieldErrors);
+        setError(exception.message);
+      } else {
+        setError('تعذر حفظ فاتورة المشتريات.');
+      }
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function openPurchase(id: number) {
+    try {
+      setSelected(await api.purchase(id));
+    } catch (exception) {
+      setError(exception instanceof ApiError ? exception.message : 'تعذر تحميل الفاتورة.');
+    }
+  }
+
+  return (
+    <>
+      <div className="card__header" style={{ marginBottom: 0 }}>
+        <div>
+          <h2 className="page-title">المشتريات</h2>
+          <div className="page-subtitle">
+            {result ? `${result.totalCount} فاتورة مشتريات` : 'جارٍ التحميل…'} — كل سطر يستقبل دفعة بصلاحية وتدخل المخزون فوراً
+          </div>
+        </div>
+        <button type="button" className="btn btn--primary" onClick={() => void openForm()}>
+          + فاتورة مشتريات
+        </button>
+      </div>
+
+      {error && <div className="alert alert--error">{error}</div>}
+
+      <div className="card">
+        <div className="toolbar">
+          <div className="field field--plain">
+            <label htmlFor="search">بحث</label>
+            <input
+              id="search"
+              value={search}
+              onChange={(event) => {
+                setPage(1);
+                setSearch(event.target.value);
+              }}
+              placeholder="اسم المورد أو رقم فاتورته"
+            />
+          </div>
+        </div>
+      </div>
+
+      <div className="card">
+        {loading && !result ? (
+          <div className="empty">جارٍ التحميل…</div>
+        ) : result && result.items.length === 0 ? (
+          <div className="empty">
+            <strong>لا توجد فواتير مشتريات</strong>
+            <span className="muted">سجّل فاتورة من زر «فاتورة مشتريات» لتظهر هنا.</span>
+          </div>
+        ) : (
+          <div className="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>رقم الفاتورة</th>
+                  <th>المورد</th>
+                  <th>التاريخ</th>
+                  <th>الفرع</th>
+                  <th>المستلم</th>
+                  <th>الأسطر</th>
+                  <th>الإجمالي</th>
+                  <th>الحالة</th>
+                </tr>
+              </thead>
+              <tbody>
+                {result?.items.map((purchase) => (
+                  <tr key={purchase.id} style={{ cursor: 'pointer' }} onClick={() => void openPurchase(purchase.id)}>
+                    <td style={{ fontWeight: 600 }}>{purchase.supplierInvoiceNo ?? `#${purchase.id}`}</td>
+                    <td>{purchase.supplierName}</td>
+                    <td>{new Date(purchase.invoiceDate).toLocaleDateString('ar-EG')}</td>
+                    <td className="muted">{purchase.branchName}</td>
+                    <td className="muted">{purchase.userName}</td>
+                    <td>{purchase.lineCount}</td>
+                    <td style={{ fontWeight: 600 }}>{purchase.totalCost.toFixed(2)} ج.م</td>
+                    <td>
+                      <span className="badge badge--success">{purchase.statusLabel}</span>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+
+        {result && result.totalCount > 0 && (
+          <div className="pagination">
+            <span>
+              عرض {(result.page - 1) * result.pageSize + 1}-{Math.min(result.page * result.pageSize, result.totalCount)} من{' '}
+              {result.totalCount} فاتورة
+            </span>
+            <div style={{ display: 'flex', gap: 8 }}>
+              <button className="btn btn--ghost" disabled={!result.hasPreviousPage} onClick={() => setPage((value) => value - 1)}>
+                السابق
+              </button>
+              <button className="btn btn--ghost" disabled={!result.hasNextPage} onClick={() => setPage((value) => value + 1)}>
+                التالي
+              </button>
+            </div>
+          </div>
+        )}
+      </div>
+
+      {formOpen && (
+        <div className="modal-backdrop">
+          <div className="modal modal--wide">
+            <div className="card__header">
+              <div>
+                <h3 style={{ fontSize: 16 }}>فاتورة مشتريات جديدة</h3>
+                <div className="muted" style={{ fontSize: 12 }}>
+                  الإجمالي {total.toFixed(2)} ج.م — {lines.filter((line) => line.itemId > 0).length} سطر
+                </div>
+              </div>
+              <button type="button" className="btn btn--ghost" onClick={() => setFormOpen(false)}>
+                إغلاق
+              </button>
+            </div>
+
+            <div className="form-grid">
+              <div className="field field--plain">
+                <label htmlFor="supplier">المورد</label>
+                <select id="supplier" value={supplierId} onChange={(event) => setSupplierId(Number(event.target.value))}>
+                  {suppliers.map((supplier) => (
+                    <option key={supplier.id} value={supplier.id}>
+                      {supplier.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="field field--plain">
+                <label htmlFor="branch">الفرع</label>
+                <select id="branch" value={branchId} onChange={(event) => setBranchId(Number(event.target.value))}>
+                  {branches.map((branch) => (
+                    <option key={branch.id} value={branch.id}>
+                      {branch.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="field field--plain">
+                <label htmlFor="invoiceNo">رقم فاتورة المورد (اختياري)</label>
+                <input id="invoiceNo" value={invoiceNo} onChange={(event) => setInvoiceNo(event.target.value)} />
+              </div>
+
+              <div className="field field--plain">
+                <label htmlFor="notes">ملاحظات</label>
+                <input id="notes" value={notes} onChange={(event) => setNotes(event.target.value)} />
+              </div>
+            </div>
+
+            <div className="section-title">
+              <h3 style={{ fontSize: 15 }}>الأسطر</h3>
+              <button type="button" className="btn btn--ghost" onClick={() => setLines([...lines, emptyLine(Date.now())])}>
+                + سطر
+              </button>
+            </div>
+
+            <div className="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>الصنف</th>
+                    <th>الوحدة</th>
+                    <th>الكمية</th>
+                    <th>سعر التكلفة</th>
+                    <th>سعر البيع</th>
+                    <th>الدفعة</th>
+                    <th>الصلاحية</th>
+                    <th />
+                  </tr>
+                </thead>
+                <tbody>
+                  {lines.map((line) => {
+                    return (
+                      <tr key={line.key}>
+                        <td style={{ minWidth: 220 }}>
+                          <select value={line.itemId} onChange={(event) => void pickItem(line.key, Number(event.target.value))}>
+                            <option value={0}>اختر صنفاً</option>
+                            {items.map((candidate) => (
+                              <option key={candidate.id} value={candidate.id}>
+                                {candidate.nameAr}
+                              </option>
+                            ))}
+                          </select>
+                          {fieldErrors[`lines[${lines.indexOf(line)}].itemId`] && (
+                            <span className="field__error">{fieldErrors[`lines[${lines.indexOf(line)}].itemId`][0]}</span>
+                          )}
+                        </td>
+                        <td>
+                          <select value={line.unit} onChange={(event) => updateLine(line.key, { unit: event.target.value })}>
+                            <option value="">—</option>
+                            {line.unitOptions
+                              .map((code) => (
+                                <option key={code} value={code}>
+                                  {units.find((unit) => unit.code === code)?.label ?? code}
+                                </option>
+                              ))}
+                          </select>
+                        </td>
+                        <td>
+                          <input
+                            value={line.quantity}
+                            onChange={(event) => updateLine(line.key, { quantity: event.target.value })}
+                            inputMode="decimal"
+                            style={{ width: 80 }}
+                          />
+                        </td>
+                        <td>
+                          <input
+                            value={line.costUnit}
+                            onChange={(event) => updateLine(line.key, { costUnit: event.target.value })}
+                            inputMode="decimal"
+                            style={{ width: 90 }}
+                          />
+                        </td>
+                        <td>
+                          <input
+                            value={line.sellPrice}
+                            onChange={(event) => updateLine(line.key, { sellPrice: event.target.value })}
+                            inputMode="decimal"
+                            style={{ width: 90 }}
+                          />
+                        </td>
+                        <td>
+                          <input
+                            value={line.batch}
+                            onChange={(event) => updateLine(line.key, { batch: event.target.value })}
+                            style={{ width: 100 }}
+                          />
+                        </td>
+                        <td>
+                          <input
+                            type="date"
+                            value={line.expDate}
+                            onChange={(event) => updateLine(line.key, { expDate: event.target.value })}
+                          />
+                        </td>
+                        <td>
+                          <button
+                            type="button"
+                            className="link-button"
+                            onClick={() => setLines(lines.filter((candidate) => candidate.key !== line.key))}
+                            disabled={lines.length === 1}
+                          >
+                            حذف
+                          </button>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+
+            <div className="form-actions">
+              <button type="button" className="btn btn--primary" onClick={() => void save()} disabled={saving}>
+                {saving ? 'جارٍ الحفظ…' : 'حفظ الفاتورة وإدخال المخزون'}
+              </button>
+              <button type="button" className="btn btn--ghost" onClick={() => setFormOpen(false)}>
+                إلغاء
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {selected && (
+        <div className="card">
+          <div className="card__header">
+            <div>
+              <h3 style={{ fontSize: 16 }}>فاتورة {selected.supplierInvoiceNo ?? `#${selected.id}`}</h3>
+              <div className="muted" style={{ fontSize: 12 }}>
+                {selected.supplierName} — {new Date(selected.invoiceDate).toLocaleDateString('ar-EG')} — {selected.branchName}
+              </div>
+            </div>
+            <button type="button" className="btn btn--ghost" onClick={() => setSelected(null)}>
+              إغلاق
+            </button>
+          </div>
+
+          <div className="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>الصنف</th>
+                  <th>الوحدة</th>
+                  <th>الكمية</th>
+                  <th>سعر التكلفة</th>
+                  <th>سعر البيع</th>
+                  <th>الدفعة</th>
+                  <th>الصلاحية</th>
+                  <th>الإجمالي</th>
+                </tr>
+              </thead>
+              <tbody>
+                {selected.lines.map((line) => (
+                  <tr key={line.id}>
+                    <td>
+                      <div style={{ fontWeight: 600 }}>{line.itemNameAr}</div>
+                      <div className="muted" style={{ fontSize: 12 }}>
+                        {line.itemCode}
+                      </div>
+                    </td>
+                    <td>{line.unitLabel}</td>
+                    <td>{line.quantity}</td>
+                    <td>{line.costUnit.toFixed(2)}</td>
+                    <td>{line.sellPrice.toFixed(2)}</td>
+                    <td>{line.batch ?? '—'}</td>
+                    <td>
+                      {new Date(line.expDate).toLocaleDateString('ar-EG')}
+                      {line.isExpired && (
+                        <span className="badge badge--danger" style={{ marginInlineStart: 6 }}>
+                          منتهية
+                        </span>
+                      )}
+                    </td>
+                    <td style={{ fontWeight: 600 }}>{line.totalCost.toFixed(2)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          <div style={{ marginTop: 14, display: 'flex', justifyContent: 'space-between', fontWeight: 800, maxWidth: 320 }}>
+            <span>الإجمالي</span>
+            <span>{selected.totalCost.toFixed(2)} ج.م</span>
+          </div>
+        </div>
+      )}
+    </>
+  );
+}

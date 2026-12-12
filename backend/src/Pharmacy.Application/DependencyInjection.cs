@@ -13,8 +13,16 @@ using Pharmacy.Application.Features.Items.Queries.GetItem;
 using Pharmacy.Application.Features.Items.Queries.GetItems;
 using Pharmacy.Application.Features.Items.Commands.UpdateItem;
 using Pharmacy.Application.Features.Customers.Commands.SetChronicDiseases;
+using Pharmacy.Application.Features.Customers.Commands.UpdateCustomer;
 using Pharmacy.Application.Features.Customers.Queries.GetCustomer;
 using Pharmacy.Application.Features.Customers.Commands.RegisterCustomer;
+using Pharmacy.Application.Features.Dashboard.Queries.GetDashboard;
+using Pharmacy.Application.Features.Prescriptions.Queries.GetPrescriptions;
+using Pharmacy.Application.Features.Purchases.Commands.CreatePurchase;
+using Pharmacy.Application.Features.Purchases.Queries.GetPurchase;
+using Pharmacy.Application.Features.Purchases.Queries.GetPurchases;
+using Pharmacy.Application.Features.Suppliers.Queries.GetSuppliers;
+using Pharmacy.Application.Features.Users.Queries.GetUsers;
 using Pharmacy.Application.Features.Customers.Queries.SearchCustomers;
 using Pharmacy.Application.Features.Prescriptions;
 using Pharmacy.Application.Features.Prescriptions.Commands.CreatePrescription;
@@ -78,6 +86,15 @@ public static class DependencyInjection
         services.AddScoped<IQueryHandler<GetCustomerQuery, CustomerDto>, GetCustomerQueryHandler>();
         services.AddScoped<ICommandHandler<SetCustomerChronicDiseasesCommand, CustomerDto>, SetCustomerChronicDiseasesCommandHandler>();
         services.AddScoped<ICommandHandler<RegisterCustomerCommand, CustomerDto>, RegisterCustomerCommandHandler>();
+        services.AddScoped<ICommandHandler<UpdateCustomerCommand, CustomerDto>, UpdateCustomerCommandHandler>();
+
+        services.AddScoped<IQueryHandler<GetDashboardQuery, DashboardDto>, GetDashboardQueryHandler>();
+        services.AddScoped<IQueryHandler<GetPrescriptionsQuery, PagedResult<PrescriptionListItemDto>>, GetPrescriptionsQueryHandler>();
+        services.AddScoped<IQueryHandler<GetPurchasesQuery, PagedResult<PurchaseSummaryDto>>, GetPurchasesQueryHandler>();
+        services.AddScoped<IQueryHandler<GetPurchaseQuery, PurchaseDto>, GetPurchaseQueryHandler>();
+        services.AddScoped<ICommandHandler<CreatePurchaseCommand, PurchaseDto>, CreatePurchaseCommandHandler>();
+        services.AddScoped<IQueryHandler<GetSuppliersQuery, IReadOnlyList<SupplierDto>>, GetSuppliersQueryHandler>();
+        services.AddScoped<IQueryHandler<GetUsersQuery, IReadOnlyList<UserListItemDto>>, GetUsersQueryHandler>();
 
         // Reference data
         services.AddScoped<IQueryHandler<GetItemReferenceDataQuery, ItemReferenceDataDto>, GetItemReferenceDataQueryHandler>();

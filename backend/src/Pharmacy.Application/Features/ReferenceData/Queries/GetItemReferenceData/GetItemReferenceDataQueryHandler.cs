@@ -1,3 +1,4 @@
+using Pharmacy.Application.Common.Abstractions;
 using Pharmacy.Application.Common.Messaging;
 using Pharmacy.Application.Common.Results;
 using Pharmacy.Domain.Enums;
@@ -7,7 +8,11 @@ namespace Pharmacy.Application.Features.ReferenceData.Queries.GetItemReferenceDa
 public sealed class GetItemReferenceDataQueryHandler
     : IQueryHandler<GetItemReferenceDataQuery, ItemReferenceDataDto>
 {
-    public Task<Result<ItemReferenceDataDto>> HandleAsync(
+    private readonly IReferenceDataRepository _referenceData;
+
+    public GetItemReferenceDataQueryHandler(IReferenceDataRepository referenceData) => _referenceData = referenceData;
+
+    public async Task<Result<ItemReferenceDataDto>> HandleAsync(
         GetItemReferenceDataQuery query,
         CancellationToken cancellationToken)
     {
@@ -23,8 +28,9 @@ public sealed class GetItemReferenceDataQueryHandler
             SalesInvoiceStatusExtensions.Options(),
             DoseUnitExtensions.Options(),
             ChronicDiseaseExtensions.Options(),
-            CashDrawerTransactionTypeExtensions.Options());
+            CashDrawerTransactionTypeExtensions.Options(),
+            await _referenceData.GetBranchesAsync(cancellationToken));
 
-        return Task.FromResult<Result<ItemReferenceDataDto>>(dto);
+        return dto;
     }
 }

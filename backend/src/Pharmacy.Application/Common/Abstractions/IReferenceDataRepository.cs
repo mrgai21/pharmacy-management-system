@@ -1,8 +1,13 @@
 namespace Pharmacy.Application.Common.Abstractions;
 
+/// <summary>A branch as a dropdown shows it.</summary>
+public sealed record BranchOption(int Id, string Name);
+
 /// <summary>Existence checks for lookups an item or a stock batch points at.</summary>
 public interface IReferenceDataRepository
 {
+    Task<IReadOnlyList<BranchOption>> GetBranchesAsync(CancellationToken cancellationToken);
+
     Task<bool> CompanyExistsAsync(int companyId, CancellationToken cancellationToken);
 
     Task<bool> BranchExistsAsync(int branchId, CancellationToken cancellationToken);

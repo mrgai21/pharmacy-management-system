@@ -1,0 +1,45 @@
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Pharmacy.Application.Common.Messaging;
+using Pharmacy.Application.Common.Models;
+using Pharmacy.Application.Features.Purchases.Commands.CreatePurchase;
+using Pharmacy.Application.Features.Purchases.Queries.GetPurchase;
+using Pharmacy.Application.Features.Purchases.Queries.GetPurchases;
+
+namespace Pharmacy.Api.Controllers;
+
+/// <summary>Supplier invoices and the stock batches they bring in.</summary>
+[Route("api/purchases")]
+[Authorize(Roles = "Administrator,Pharmacist,Supervisor")]
+public sealed class PurchasesController : ApiControllerBase
+{
+    private readonly ISender _sender;
+
+    public PurchasesController(ISender sender) => _sender = sender;
+
+    [HttpGet]
+    [ProducesResponseType<PagedResult<PurchaseSummaryDto>>(StatusCodes.Status200OK)]
+    public async Task<IActionResult> List(
+        [FromQuery] string? search,
+        [FromQuery] int page = 1,
+        [FromQuery] int pageSize = 20,
+        CancellationToken cancellationToken = default) =>
+        FromResult(await _sender.SendAsync(new GetPurchasesQuery(search, page, pageSize), cancellationToken));
+
+    [HttpGet("{id:int}")]
+    [ProducesResponseType<PurchaseDto>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> Get(int id, CancellationToken cancellationToken) =>
+        FromResult(await _sender.SendAsync(new GetPurchaseQuery(id), cancellationToken));
+
+    [HttpPost]
+    [Authorize(Roles = "Administrator,Pharmacist")]
+    [ProducesResponseType<PurchaseDto>(StatusCodes.Status201Created)]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> Create(
+        [FromBody] CreatePurchaseCommand command,
+        CancellationToken cancellationToken) =>
+        FromResult(
+            await _sender.SendAsync(command, cancellationToken),
+            StatusCodes.Status201Created);
+}

@@ -16,7 +16,7 @@ export function LoginPage() {
   const [attempted, setAttempted] = useState(false);
 
   if (ready && user) {
-    return <Navigate to="/items" replace />;
+    return <Navigate to="/dashboard" replace />;
   }
 
   async function onSubmit(event: React.FormEvent) {
@@ -33,7 +33,7 @@ export function LoginPage() {
 
     try {
       await signIn(userName.trim(), password);
-      navigate('/items', { replace: true });
+      navigate('/dashboard', { replace: true });
     } catch (exception) {
       setError(
         exception instanceof ApiError

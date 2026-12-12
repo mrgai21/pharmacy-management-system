@@ -25,3 +25,12 @@ public sealed record CustomerDto(
     string? Address,
     bool IsActive,
     IReadOnlyList<ChronicDiseaseItemDto> ChronicDiseases);
+
+/// <summary>The edit form's body: the patient's details and the diseases ticked for them.</summary>
+public sealed record UpdateCustomerRequest(
+    string FullName,
+    string? Phone,
+    string? Phone2,
+    string? Address,
+    bool IsActive,
+    IReadOnlyList<ChronicDisease> ChronicDiseases);

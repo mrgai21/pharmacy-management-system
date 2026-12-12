@@ -190,4 +190,71 @@ export const api = {
       `/api/sales/summary?${query}`
     );
   }
+
+  ,
+
+  dashboard: () => request<import('./types').Dashboard>('/api/dashboard'),
+
+  customers: (params: { search?: string; page?: number; pageSize?: number }) => {
+    const query = new URLSearchParams();
+
+    if (params.search) query.set('search', params.search);
+    query.set('page', String(params.page ?? 1));
+    query.set('pageSize', String(params.pageSize ?? 20));
+
+    return request<import('./types').PagedResult<import('./types').CustomerSummary>>(`/api/customers?${query}`);
+  },
+
+  customer: (id: number) => request<import('./types').Customer>(`/api/customers/${id}`),
+
+  registerCustomer: (input: import('./types').CustomerInput) =>
+    request<import('./types').Customer>('/api/customers', {
+      method: 'POST',
+      body: JSON.stringify(input)
+    }),
+
+  updateCustomer: (id: number, input: import('./types').CustomerInput & { isActive: boolean }) =>
+    request<import('./types').Customer>(`/api/customers/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify(input)
+    }),
+
+  suppliers: () => request<import('./types').Supplier[]>('/api/suppliers'),
+
+  purchases: (params: { search?: string; page?: number; pageSize?: number }) => {
+    const query = new URLSearchParams();
+
+    if (params.search) query.set('search', params.search);
+    query.set('page', String(params.page ?? 1));
+    query.set('pageSize', String(params.pageSize ?? 20));
+
+    return request<import('./types').PagedResult<import('./types').PurchaseSummary>>(`/api/purchases?${query}`);
+  },
+
+  purchase: (id: number) => request<import('./types').Purchase>(`/api/purchases/${id}`),
+
+  createPurchase: (input: {
+    supplierId: number;
+    branchId: number;
+    supplierInvoiceNo: string | null;
+    invoiceDate: string | null;
+    notes: string | null;
+    lines: import('./types').PurchaseLineInput[];
+  }) =>
+    request<import('./types').Purchase>('/api/purchases', {
+      method: 'POST',
+      body: JSON.stringify(input)
+    }),
+
+  prescriptions: (params: { search?: string; page?: number; pageSize?: number }) => {
+    const query = new URLSearchParams();
+
+    if (params.search) query.set('search', params.search);
+    query.set('page', String(params.page ?? 1));
+    query.set('pageSize', String(params.pageSize ?? 20));
+
+    return request<import('./types').PagedResult<import('./types').PrescriptionListItem>>(`/api/prescriptions?${query}`);
+  },
+
+  users: () => request<import('./types').UserListItem[]>('/api/users')
 };

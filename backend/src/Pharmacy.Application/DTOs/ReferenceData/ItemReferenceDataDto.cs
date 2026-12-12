@@ -1,3 +1,4 @@
+using Pharmacy.Application.Common.Abstractions;
 using Pharmacy.Domain.Enums;
 
 namespace Pharmacy.Application.DTOs.ReferenceData;
@@ -18,4 +19,5 @@ public sealed record ItemReferenceDataDto(
     IReadOnlyList<EnumOption> SalesInvoiceStatuses,
     IReadOnlyList<EnumOption> DoseUnits,
     IReadOnlyList<EnumOption> ChronicDiseases,
-    IReadOnlyList<EnumOption> CashDrawerTransactionTypes);
+    IReadOnlyList<EnumOption> CashDrawerTransactionTypes,
+    IReadOnlyList<BranchOption> Branches);

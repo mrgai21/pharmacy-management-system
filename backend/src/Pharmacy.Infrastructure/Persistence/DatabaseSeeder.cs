@@ -9,14 +9,18 @@ using Pharmacy.Domain.Enums;
 namespace Pharmacy.Infrastructure.Persistence;
 
 /// <summary>
-/// Development seed data: one branch, a few companies and active ingredients, the permission list,
-/// the four roles' users, a handful of items with stock batches, and one patient with a medication
-/// plan. Runs only when the tables are empty, so it never overwrites real data.
-/// Passwords come from configuration ("Seed:...Password"), which is set in appsettings.Development.json
-/// for local work only.
+/// Development seed data, shaped so every screen has something to show: two branches, three suppliers,
+/// twenty-four items with purchase batches (including one expiring soon and one already expired),
+/// fourteen patients with chronic diseases, prescriptions, fourteen days of shifts and sales with their
+/// stock allocations, and the cash-drawer movements that go with them.
+/// Runs only when the user table is empty, so it never overwrites real data.
+/// Passwords come from configuration ("Seed:...Password"), set in appsettings.Development.json for local work.
 /// </summary>
 public static class DatabaseSeeder
 {
+    /// <summary>Fixed seed so the same demo data comes out on every machine.</summary>
+    private const int RandomSeed = 20261212;
+
     public static async Task SeedAsync(IServiceProvider services, CancellationToken cancellationToken = default)
     {
         using var scope = services.CreateScope();
@@ -34,33 +38,25 @@ public static class DatabaseSeeder
         }
 
         logger.LogInformation("Seeding development data.");
+        var random = new Random(RandomSeed);
+        var today = clock.UtcNow.Date;
 
-        var branch = new Branch
-        {
-            Name = "الفرع الرئيسي",
-            Address = "شارع الهرم، الجيزة",
-            Phone = "0233334444",
-            IsActive = true
-        };
+        // ---------------------------------------------------------------- branches, companies, ingredients
 
-        var secondBranch = new Branch
-        {
-            Name = "فرع الدقي",
-            Address = "شارع التحرير، الدقي، الجيزة",
-            Phone = "0233335555",
-            IsActive = true
-        };
-
-        db.Branches.AddRange(branch, secondBranch);
+        var mainBranch = new Branch { Name = "الفرع الرئيسي", Address = "شارع الهرم، الجيزة", Phone = "0233334444", IsActive = true };
+        var dokkiBranch = new Branch { Name = "فرع الدقي", Address = "شارع التحرير، الدقي، الجيزة", Phone = "0233335555", IsActive = true };
+        var maadiBranch = new Branch { Name = "فرع المعادي", Address = "شارع 9، المعادي، القاهرة", Phone = "0233336666", IsActive = true };
+        db.Branches.AddRange(mainBranch, dokkiBranch, maadiBranch);
 
         var companies = new[]
         {
             new Company { Name = "إيبيكو" },
             new Company { Name = "نوفارتس" },
             new Company { Name = "سيديكو" },
-            new Company { Name = "ممفيس" }
+            new Company { Name = "ممفيس" },
+            new Company { Name = "أمون" },
+            new Company { Name = "مينا فارم" }
         };
-
         db.Companies.AddRange(companies);
 
         var ingredients = new[]
@@ -70,10 +66,15 @@ public static class DatabaseSeeder
             new ActiveIngredient { Name = "Amoxicillin" },
             new ActiveIngredient { Name = "Metformin" },
             new ActiveIngredient { Name = "Omeprazole" },
-            new ActiveIngredient { Name = "Vitamin C" }
+            new ActiveIngredient { Name = "Vitamin C" },
+            new ActiveIngredient { Name = "Amlodipine" },
+            new ActiveIngredient { Name = "Atorvastatin" },
+            new ActiveIngredient { Name = "Salbutamol" },
+            new ActiveIngredient { Name = "Insulin Glargine" }
         };
-
         db.ActiveIngredients.AddRange(ingredients);
+
+        // ---------------------------------------------------------------- permissions and users
 
         var permissions = new (string Key, string Name)[]
         {
@@ -92,177 +93,539 @@ public static class DatabaseSeeder
             ("audit.view", "عرض سجل النشاط")
         };
 
-        var permissionEntities = permissions
-            .Select(p => new Permission { Key = p.Key, Name = p.Name })
-            .ToList();
-
+        var permissionEntities = permissions.Select(p => new Permission { Key = p.Key, Name = p.Name }).ToList();
         db.Permissions.AddRange(permissionEntities);
 
         var employees = new[]
         {
-            new Employee { FullName = "محمد رمضان", JobTitle = "مدير النظام", Phone = "01000000001", HireDate = clock.UtcNow.AddYears(-2), Branch = branch },
-            new Employee { FullName = "سارة أحمد", JobTitle = "صيدلي", Phone = "01000000002", HireDate = clock.UtcNow.AddYears(-1), Branch = branch },
-            new Employee { FullName = "أحمد سمير", JobTitle = "كاشير", Phone = "01000000003", HireDate = clock.UtcNow.AddMonths(-6), Branch = branch },
-            new Employee { FullName = "منى حسن", JobTitle = "مشرف", Phone = "01000000004", HireDate = clock.UtcNow.AddMonths(-3), Branch = secondBranch }
+            new Employee { FullName = "محمد رمضان", JobTitle = "مدير النظام", Phone = "01000000001", HireDate = today.AddYears(-2), Branch = mainBranch },
+            new Employee { FullName = "سارة أحمد", JobTitle = "صيدلي", Phone = "01000000002", HireDate = today.AddYears(-1), Branch = mainBranch },
+            new Employee { FullName = "أحمد سمير", JobTitle = "كاشير", Phone = "01000000003", HireDate = today.AddMonths(-6), Branch = mainBranch },
+            new Employee { FullName = "منى حسن", JobTitle = "مشرف", Phone = "01000000004", HireDate = today.AddMonths(-3), Branch = dokkiBranch },
+            new Employee { FullName = "كريم فؤاد", JobTitle = "صيدلي", Phone = "01000000005", HireDate = today.AddMonths(-9), Branch = dokkiBranch }
         };
-
         db.Employees.AddRange(employees);
 
         var users = new[]
         {
             NewUser("admin", hasher.Hash(configuration["Seed:AdminPassword"] ?? "Admin@12345"), UserRole.Administrator, employees[0], 100m, permissionEntities),
-            NewUser("pharmacist", hasher.Hash(configuration["Seed:PharmacistPassword"] ?? "Pharmacist@123"), UserRole.Pharmacist, employees[1], 10m, permissionEntities.Where(p => p.Key is "items.read" or "items.create" or "items.update" or "inventory.read" or "inventory.adjust" or "sales.create" or "customers.manage")),
-            NewUser("cashier", hasher.Hash(configuration["Seed:CashierPassword"] ?? "Cashier@123"), UserRole.Cashier, employees[2], 5m, permissionEntities.Where(p => p.Key is "items.read" or "sales.create")),
-            NewUser("supervisor", hasher.Hash(configuration["Seed:SupervisorPassword"] ?? "Supervisor@123"), UserRole.Supervisor, employees[3], 25m, permissionEntities.Where(p => p.Key is "items.read" or "inventory.read" or "inventory.adjust" or "reports.view" or "audit.view"))
+            NewUser("pharmacist", hasher.Hash(configuration["Seed:PharmacistPassword"] ?? "Pharmacist@123"), UserRole.Pharmacist, employees[1], 10m, permissionEntities.Where(p => p.Key is "items.read" or "items.create" or "items.update" or "inventory.read" or "inventory.adjust" or "sales.create" or "sales.return" or "customers.manage")),
+            NewUser("cashier", hasher.Hash(configuration["Seed:CashierPassword"] ?? "Cashier@123"), UserRole.Cashier, employees[2], 5m, permissionEntities.Where(p => p.Key is "items.read" or "sales.create" or "customers.manage")),
+            NewUser("supervisor", hasher.Hash(configuration["Seed:SupervisorPassword"] ?? "Supervisor@123"), UserRole.Supervisor, employees[3], 25m, permissionEntities.Where(p => p.Key is "items.read" or "inventory.read" or "inventory.adjust" or "reports.view" or "audit.view")),
+            NewUser("pharmacist2", hasher.Hash(configuration["Seed:PharmacistPassword"] ?? "Pharmacist@123"), UserRole.Pharmacist, employees[4], 10m, permissionEntities.Where(p => p.Key is "items.read" or "inventory.read" or "sales.create" or "customers.manage"))
         };
-
         db.AppUsers.AddRange(users);
 
         var suppliers = new[]
         {
             new Supplier { Code = "SUP-0001", Name = "شركة النيل للأدوية", Phone1 = "0225556666", Address = "المعادي، القاهرة", BranchCode = "CAI-01" },
-            new Supplier { Code = "SUP-0002", Name = "مخازن الشفاء", Phone1 = "0225557777", Address = "6 أكتوبر، الجيزة", BranchCode = "OCT-01" }
+            new Supplier { Code = "SUP-0002", Name = "مخازن الشفاء", Phone1 = "0225557777", Address = "6 أكتوبر، الجيزة", BranchCode = "OCT-01" },
+            new Supplier { Code = "SUP-0003", Name = "ابن سينا فارما", Phone1 = "0225558888", Address = "مدينة نصر، القاهرة", BranchCode = "CAI-02" }
         };
-
         db.Suppliers.AddRange(suppliers);
 
-        var items = new[]
+        // ---------------------------------------------------------------- items
+
+        var itemSeeds = new[]
         {
-            NewItem("ITM-000001", "باراسيتامول 500 مجم أقراص", "Paracetamol 500mg Tablets", "6221001001001", ItemCategory.MedicinesSolidForms, ItemSubCategory.Tablets, UsageMethod.Oral, ItemOrigin.Local, ItemUnit.Carton, ItemUnit.Box, ItemUnit.Tablet, 20, 10, companies[0], ingredients[0]),
-            NewItem("ITM-000002", "بروفين 400 مجم أقراص", "Brufen 400mg Tablets", "6221001001002", ItemCategory.MedicinesSolidForms, ItemSubCategory.Tablets, UsageMethod.Oral, ItemOrigin.Imported, ItemUnit.Box, ItemUnit.Strip, ItemUnit.Tablet, 10, 10, companies[1], ingredients[1]),
-            NewItem("ITM-000003", "أموكسيل 500 مجم كبسول", "Amoxil 500mg Capsules", "6221001001003", ItemCategory.MedicinesSolidForms, ItemSubCategory.Capsules, UsageMethod.Oral, ItemOrigin.Imported, ItemUnit.Box, ItemUnit.Strip, ItemUnit.Capsule, 12, 10, companies[1], ingredients[2], requiresPrescription: true, minStockLevel: 30),
-            NewItem("ITM-000004", "جلوكوفاج 850 مجم أقراص", "Glucophage 850mg Tablets", "6221001001004", ItemCategory.MedicinesSolidForms, ItemSubCategory.Tablets, UsageMethod.Oral, ItemOrigin.Imported, ItemUnit.Box, ItemUnit.Strip, ItemUnit.Tablet, 10, 15, companies[1], ingredients[3], requiresPrescription: true),
-            NewItem("ITM-000005", "لوزيك 20 مجم كبسول", "Losec 20mg Capsules", "6221001001005", ItemCategory.MedicinesSolidForms, ItemSubCategory.Capsules, UsageMethod.Oral, ItemOrigin.Imported, ItemUnit.Box, ItemUnit.Strip, ItemUnit.Capsule, 10, 14, companies[1], ingredients[4], requiresPrescription: true, minStockLevel: 20),
-            NewItem("ITM-000006", "فيتامين سي 500 مجم أقراص فوارة", "Vitamin C 500mg Effervescent", "6221001001006", ItemCategory.FoodSupplementsAndNutrition, ItemSubCategory.EffervescentTablets, UsageMethod.Oral, ItemOrigin.Local, ItemUnit.Box, ItemUnit.Tube, ItemUnit.Tablet, 12, 20, companies[0], ingredients[5]),
-            NewItem("ITM-000007", "كريم مرطب للبشرة الجافة", "Moisturising Cream Dry Skin", "6221001001007", ItemCategory.SkinAndBodyCare, ItemSubCategory.Cream, UsageMethod.Topical, ItemOrigin.Local, ItemUnit.Carton, ItemUnit.Box, ItemUnit.Tube, 24, 1, companies[2], null),
-            NewItem("ITM-000008", "جهاز قياس ضغط الدم الرقمي", "Digital Blood Pressure Monitor", "6221001001008", ItemCategory.MedicalDevicesAndMeasuringTools, ItemSubCategory.BloodPressureMonitor, UsageMethod.Other, ItemOrigin.Imported, ItemUnit.Carton, ItemUnit.Box, ItemUnit.Unit, 6, 1, companies[3], null)
+            new ItemSeed("ITM-000001", "باراسيتامول 500 مجم أقراص", "Paracetamol 500mg Tablets", "6221001001001", ItemCategory.MedicinesSolidForms, ItemSubCategory.Tablets, UsageMethod.Oral, ItemOrigin.Local, ItemUnit.Carton, ItemUnit.Box, ItemUnit.Tablet, 20, 10, 0, 0, false, 20, 1.25m, 1.75m),
+            new ItemSeed("ITM-000002", "بروفين 400 مجم أقراص", "Brufen 400mg Tablets", "6221001001002", ItemCategory.MedicinesSolidForms, ItemSubCategory.Tablets, UsageMethod.Oral, ItemOrigin.Imported, ItemUnit.Carton, ItemUnit.Box, ItemUnit.Tablet, 12, 10, 1, 1, false, 30, 2.10m, 3.00m),
+            new ItemSeed("ITM-000003", "أموكسيل 500 مجم كبسول", "Amoxil 500mg Capsules", "6221001001003", ItemCategory.MedicinesSolidForms, ItemSubCategory.Capsules, UsageMethod.Oral, ItemOrigin.Imported, ItemUnit.Carton, ItemUnit.Box, ItemUnit.Capsule, 24, 12, 1, 2, true, 30, 3.40m, 5.50m),
+            new ItemSeed("ITM-000004", "جلوكوفاج 850 مجم أقراص", "Glucophage 850mg Tablets", "6221001001004", ItemCategory.MedicinesSolidForms, ItemSubCategory.Tablets, UsageMethod.Oral, ItemOrigin.Imported, ItemUnit.Carton, ItemUnit.Box, ItemUnit.Tablet, 20, 15, 1, 3, true, 25, 1.90m, 3.00m),
+            new ItemSeed("ITM-000005", "لوزيك 20 مجم كبسول", "Losec 20mg Capsules", "6221001001005", ItemCategory.MedicinesSolidForms, ItemSubCategory.Capsules, UsageMethod.Oral, ItemOrigin.Imported, ItemUnit.Carton, ItemUnit.Box, ItemUnit.Capsule, 20, 14, 1, 4, true, 20, 4.75m, 7.50m),
+            new ItemSeed("ITM-000006", "فيتامين سي 500 مجم أقراص فوارة", "Vitamin C 500mg Effervescent", "6221001001006", ItemCategory.FoodSupplementsAndNutrition, ItemSubCategory.EffervescentTablets, UsageMethod.Oral, ItemOrigin.Local, ItemUnit.Carton, ItemUnit.Tube, ItemUnit.Tablet, 12, 20, 0, 5, false, 15, 2.60m, 4.00m),
+            new ItemSeed("ITM-000007", "كريم مرطب للبشرة الجافة", "Moisturising Cream Dry Skin", "6221001001007", ItemCategory.SkinAndBodyCare, ItemSubCategory.Cream, UsageMethod.Topical, ItemOrigin.Local, ItemUnit.Carton, ItemUnit.Box, ItemUnit.Tube, 24, 1, 2, null, false, 6, 18.00m, 28.00m),
+            new ItemSeed("ITM-000008", "جهاز قياس ضغط الدم الرقمي", "Digital Blood Pressure Monitor", "6221001001008", ItemCategory.MedicalDevicesAndMeasuringTools, ItemSubCategory.BloodPressureMonitor, UsageMethod.Other, ItemOrigin.Imported, ItemUnit.Carton, ItemUnit.Box, ItemUnit.Unit, 6, 1, 3, null, false, 3, 320.00m, 450.00m),
+            new ItemSeed("ITM-000009", "كونكور 5 مجم أقراص", "Concor 5mg Tablets", "6221001001009", ItemCategory.MedicinesSolidForms, ItemSubCategory.Tablets, UsageMethod.Oral, ItemOrigin.Imported, ItemUnit.Carton, ItemUnit.Box, ItemUnit.Tablet, 20, 15, 1, 6, true, 20, 2.40m, 3.75m),
+            new ItemSeed("ITM-000010", "أتورفاستاتين 20 مجم أقراص", "Atorvastatin 20mg Tablets", "6221001001010", ItemCategory.MedicinesSolidForms, ItemSubCategory.Tablets, UsageMethod.Oral, ItemOrigin.Imported, ItemUnit.Carton, ItemUnit.Box, ItemUnit.Tablet, 20, 14, 1, 7, true, 15, 3.10m, 4.80m),
+            new ItemSeed("ITM-000011", "فنتولين بخاخ 100 ميكروجرام", "Ventolin Inhaler 100mcg", "6221001001011", ItemCategory.MedicinesLiquidForms, ItemSubCategory.Spray, UsageMethod.OralInhalation, ItemOrigin.Imported, ItemUnit.Carton, ItemUnit.Box, ItemUnit.Unit, 12, 1, 1, 8, true, 10, 22.00m, 32.00m),
+            new ItemSeed("ITM-000012", "لانتوس سولوستار 100 وحدة/مل", "Lantus SoloStar 100IU/ml", "6221001001012", ItemCategory.MedicinesInjectables, ItemSubCategory.Injections, UsageMethod.Subcutaneous, ItemOrigin.Imported, ItemUnit.Carton, ItemUnit.Box, ItemUnit.Syringe, 5, 5, 1, 9, true, 8, 145.00m, 185.00m),
+            new ItemSeed("ITM-000013", "شراب تاسيتين 100 مل", "Tussin Syrup 100ml", "6221001001013", ItemCategory.MedicinesLiquidForms, ItemSubCategory.SyrupOrSuspension, UsageMethod.Oral, ItemOrigin.Local, ItemUnit.Carton, ItemUnit.Box, ItemUnit.Bottle, 12, 1, 4, null, false, 12, 9.50m, 14.00m),
+            new ItemSeed("ITM-000014", "قطرة عين توبيكس 5 مل", "Tobex Eye Drops 5ml", "6221001001014", ItemCategory.MedicinesLiquidForms, ItemSubCategory.Drops, UsageMethod.Ophthalmic, ItemOrigin.Local, ItemUnit.Carton, ItemUnit.Box, ItemUnit.Bottle, 24, 1, 5, null, true, 10, 7.20m, 11.00m),
+            new ItemSeed("ITM-000015", "جل مضاد للبكتيريا 30 جم", "Antibacterial Gel 30g", "6221001001015", ItemCategory.SkinAndBodyCare, ItemSubCategory.Gel, UsageMethod.Topical, ItemOrigin.Local, ItemUnit.Carton, ItemUnit.Box, ItemUnit.Tube, 24, 1, 2, null, false, 8, 11.00m, 17.50m),
+            new ItemSeed("ITM-000016", "شامبو ضد القشرة 400 مل", "Anti-Dandruff Shampoo 400ml", "6221001001016", ItemCategory.HairCare, ItemSubCategory.Shampoo, UsageMethod.Topical, ItemOrigin.Local, ItemUnit.Carton, ItemUnit.Box, ItemUnit.Bottle, 12, 1, 5, null, false, 6, 26.00m, 39.00m),
+            new ItemSeed("ITM-000017", "معجون أسنان بالفلورايد 100 مل", "Fluoride Toothpaste 100ml", "6221001001017", ItemCategory.OralAndDentalCare, ItemSubCategory.Soap, UsageMethod.Topical, ItemOrigin.Local, ItemUnit.Carton, ItemUnit.Box, ItemUnit.Tube, 24, 1, 5, null, false, 10, 14.00m, 22.00m),
+            new ItemSeed("ITM-000018", "كمامات طبية معقمة (50 قطعة)", "Sterile Medical Masks (50)", "6221001001018", ItemCategory.MedicalAndSurgicalSupplies, ItemSubCategory.SterileDevices, UsageMethod.Other, ItemOrigin.Local, ItemUnit.Carton, ItemUnit.Box, ItemUnit.Pack, 20, 1, 2, null, false, 12, 32.00m, 48.00m),
+            new ItemSeed("ITM-000019", "شاش طبي 10 سم × 10 سم", "Sterile Gauze 10x10cm", "6221001001019", ItemCategory.MedicalAndSurgicalSupplies, ItemSubCategory.GauzeAndBandages, UsageMethod.Other, ItemOrigin.Local, ItemUnit.Carton, ItemUnit.Box, ItemUnit.Pack, 24, 1, 3, null, false, 10, 8.00m, 13.00m),
+            new ItemSeed("ITM-000020", "حفاضات أطفال مقاس 3", "Baby Diapers Size 3", "6221001001020", ItemCategory.BabyAndMaternity, ItemSubCategory.BabyDiapers, UsageMethod.Other, ItemOrigin.Local, ItemUnit.Carton, ItemUnit.Pack, ItemUnit.Unit, 6, 30, 5, null, false, 40, 95.00m, 135.00m),
+            new ItemSeed("ITM-000021", "حليب أطفال 400 جم", "Infant Formula 400g", "6221001001021", ItemCategory.BabyAndMaternity, ItemSubCategory.BabyFood, UsageMethod.Oral, ItemOrigin.Imported, ItemUnit.Carton, ItemUnit.Box, ItemUnit.Pack, 12, 1, 3, null, false, 8, 78.00m, 105.00m),
+            new ItemSeed("ITM-000022", "أقراص جلوكوز لقياس السكر (50)", "Glucose Test Strips (50)", "6221001001022", ItemCategory.MedicalDevicesAndMeasuringTools, ItemSubCategory.GlucoseTestStrips, UsageMethod.Other, ItemOrigin.Imported, ItemUnit.Carton, ItemUnit.Box, ItemUnit.Pack, 10, 1, 1, null, false, 6, 120.00m, 165.00m),
+            new ItemSeed("ITM-000023", "بابونج مجفف 100 جم", "Dried Chamomile 100g", "6221001001023", ItemCategory.Herbs, ItemSubCategory.DriedHerbs, UsageMethod.Oral, ItemOrigin.Local, ItemUnit.Carton, ItemUnit.Box, ItemUnit.Pack, 20, 1, 4, null, false, 6, 12.00m, 19.00m),
+            new ItemSeed("ITM-000024", "مضاد التهاب أموكسيكلاف 625 مجم", "Amoxiclav 625mg Tablets", "6221001001024", ItemCategory.MedicinesSolidForms, ItemSubCategory.Tablets, UsageMethod.Oral, ItemOrigin.Imported, ItemUnit.Carton, ItemUnit.Box, ItemUnit.Tablet, 14, 14, 2, 2, true, 20, 4.20m, 6.50m)
         };
 
+        var items = itemSeeds.Select(seed => seed.ToEntity(companies, ingredients)).ToArray();
         db.Items.AddRange(items);
-
         await db.SaveChangesAsync(cancellationToken);
 
-        var today = clock.UtcNow.Date;
+        // ---------------------------------------------------------------- purchases and their stock batches
 
-        // Two completed purchase invoices, so every stock batch carries the purchase line and the
-        // selling price it came from. The point of sale prices a line from the newest purchase line.
-        var purchaseA = new PurchaseInvoice
+        var purchaseSeeds = new[]
         {
-            Supplier = suppliers[0],
-            User = users[0],
-            Branch = branch,
-            InvoiceDate = today.AddDays(-45),
-            SupplierInvoiceNo = "S-1042",
-            Status = PurchaseInvoiceStatus.Completed,
-            Notes = "فاتورة افتتاحية"
-        };
-
-        var purchaseB = new PurchaseInvoice
-        {
-            Supplier = suppliers[1],
-            User = users[0],
-            Branch = branch,
-            InvoiceDate = today.AddDays(-20),
-            SupplierInvoiceNo = "S-2210",
-            Status = PurchaseInvoiceStatus.Completed
-        };
-
-        var stockPlan = new (Item Item, PurchaseInvoice Invoice, Branch Branch, string Batch, DateTime Exp, decimal Quantity, decimal Cost, decimal Sell)[]
-        {
-            (items[0], purchaseA, branch, "B-2401", today.AddMonths(8), 400, 1.25m, 1.75m),
-            (items[0], purchaseB, branch, "B-2402", today.AddMonths(18), 600, 1.30m, 1.75m),
-            (items[1], purchaseB, branch, "B-2403", today.AddMonths(5), 150, 2.10m, 3.00m),
-            (items[1], purchaseA, branch, "B-2312", today.AddMonths(-2), 40, 2.10m, 3.00m),
-            (items[2], purchaseA, branch, "B-2404", today.AddMonths(11), 240, 3.40m, 5.50m),
-            (items[3], purchaseB, branch, "B-2405", today.AddMonths(14), 300, 1.90m, 3.00m),
-            (items[4], purchaseB, branch, "B-2406", today.AddMonths(3), 90, 4.75m, 7.50m),
-            (items[5], purchaseA, branch, "B-2407", today.AddMonths(20), 120, 2.60m, 4.00m),
-            (items[6], purchaseB, branch, "B-2408", today.AddMonths(24), 36, 18.00m, 28.00m),
-            (items[7], purchaseB, secondBranch, "B-2409", today.AddYears(3), 8, 320.00m, 450.00m)
+            (Supplier: suppliers[0], Branch: mainBranch, DaysAgo: 60, No: "S-1042", Lines: new[] { 0, 1, 2, 3 }),
+            (Supplier: suppliers[1], Branch: mainBranch, DaysAgo: 35, No: "S-2210", Lines: new[] { 4, 5, 6, 7, 8, 9 }),
+            (Supplier: suppliers[2], Branch: mainBranch, DaysAgo: 14, No: "S-3301", Lines: new[] { 10, 11, 12, 13, 14, 15, 16, 17 }),
+            (Supplier: suppliers[0], Branch: dokkiBranch, DaysAgo: 21, No: "S-1188", Lines: new[] { 18, 19, 20, 21, 22, 23 })
         };
 
         var stocks = new List<InventoryStock>();
+        var purchases = new List<PurchaseInvoice>();
+        var batchCounter = 2400;
 
-        foreach (var plan in stockPlan)
+        foreach (var seed in purchaseSeeds)
         {
-            var purchaseLine = new PurchaseInvoiceItem
+            var invoice = new PurchaseInvoice
             {
-                Item = plan.Item,
-                UnitUsed = plan.Item.MinUnit,
-                Quantity = plan.Quantity,
-                CostUnit = plan.Cost,
-                SellPrice = plan.Sell,
-                TotalCost = plan.Quantity * plan.Cost,
-                Batch = plan.Batch,
-                ExpDate = plan.Exp
+                Supplier = seed.Supplier,
+                User = users[0],
+                Branch = seed.Branch,
+                InvoiceDate = today.AddDays(-seed.DaysAgo),
+                SupplierInvoiceNo = seed.No,
+                Status = PurchaseInvoiceStatus.Completed
             };
 
-            plan.Invoice.Items.Add(purchaseLine);
-
-            stocks.Add(new InventoryStock
+            foreach (var index in seed.Lines)
             {
-                Item = plan.Item,
-                Branch = plan.Branch,
-                PurchaseInvoiceItem = purchaseLine,
-                Batch = plan.Batch,
-                ExpDate = plan.Exp,
-                Quantity = plan.Quantity,
-                CostPerBaseUnit = plan.Cost
+                var item = items[index];
+                var itemSeed = itemSeeds[index];
+
+                // Two batches per line: one expiring within a few months, one further out.
+                for (var batch = 0; batch < 2; batch++)
+                {
+                    batchCounter++;
+                    // Aim each batch at a realistic shelf value rather than a fixed unit count, so an
+                    // expensive device does not arrive as thousands of pieces.
+                    var targetValue = batch == 0 ? 1200m : 2400m;
+                    var quantity = Math.Max(10m, Math.Round(targetValue / itemSeed.Cost, 0));
+                    var expiry = batch == 0 ? today.AddMonths(2 + random.Next(0, 4)) : today.AddMonths(14 + random.Next(0, 12));
+
+                    var line = new PurchaseInvoiceItem
+                    {
+                        Item = item,
+                        UnitUsed = item.MinUnit,
+                        Quantity = quantity,
+                        CostUnit = itemSeed.Cost,
+                        SellPrice = itemSeed.Sell,
+                        TotalCost = quantity * itemSeed.Cost,
+                        Batch = $"B-{batchCounter}",
+                        ExpDate = expiry
+                    };
+
+                    invoice.Items.Add(line);
+
+                    stocks.Add(new InventoryStock
+                    {
+                        Item = item,
+                        Branch = seed.Branch,
+                        PurchaseInvoiceItem = line,
+                        Batch = line.Batch,
+                        ExpDate = expiry,
+                        Quantity = quantity,
+                        CostPerBaseUnit = itemSeed.Cost
+                    });
+                }
+            }
+
+            invoice.SubTotal = invoice.Items.Sum(line => line.TotalCost);
+            invoice.TotalCost = invoice.SubTotal;
+            purchases.Add(invoice);
+        }
+
+        // One batch that has already expired and one that runs out this month, so the expiry screen
+        // has something to warn about.
+        var expiredLine = new PurchaseInvoiceItem
+        {
+            Item = items[1],
+            UnitUsed = items[1].MinUnit,
+            Quantity = 120,
+            CostUnit = 2.10m,
+            SellPrice = 3.00m,
+            TotalCost = 252m,
+            Batch = "B-2312",
+            ExpDate = today.AddDays(-25)
+        };
+        purchases[0].Items.Add(expiredLine);
+        stocks.Add(new InventoryStock
+        {
+            Item = items[1],
+            Branch = mainBranch,
+            PurchaseInvoiceItem = expiredLine,
+            Batch = expiredLine.Batch,
+            ExpDate = expiredLine.ExpDate,
+            Quantity = 120,
+            CostPerBaseUnit = 2.10m
+        });
+        purchases[0].SubTotal += expiredLine.TotalCost;
+        purchases[0].TotalCost = purchases[0].SubTotal;
+
+        db.PurchaseInvoices.AddRange(purchases);
+        db.InventoryStocks.AddRange(stocks);
+        await db.SaveChangesAsync(cancellationToken);
+
+        // ---------------------------------------------------------------- patients
+
+        var customerSeeds = new (string Name, string Phone, string Address, ChronicDisease[] Diseases)[]
+        {
+            ("فاطمة عبد الرحمن", "01122334455", "فيصل، الجيزة", [ChronicDisease.Dm]),
+            ("سيد إبراهيم محمد", "01122334456", "العمرانية، الجيزة", [ChronicDisease.Htn, ChronicDisease.Ihd]),
+            ("نجاة السيد", "01122334457", "الدقي، الجيزة", [ChronicDisease.Dm, ChronicDisease.Htn]),
+            ("مصطفى كامل", "01122334458", "الهرم، الجيزة", [ChronicDisease.CopdAsthma]),
+            ("هدى فتحي", "01122334459", "المهندسين، الجيزة", [ChronicDisease.HypoHyperThyroidism]),
+            ("عبد الله الشريف", "01122334460", "إمبابة، الجيزة", [ChronicDisease.Ckd, ChronicDisease.Htn]),
+            ("أمينة حسن", "01122334461", "فيصل، الجيزة", [ChronicDisease.Chf, ChronicDisease.Af]),
+            ("طارق زكي", "01122334462", "6 أكتوبر، الجيزة", [ChronicDisease.Dm]),
+            ("سعاد محمود", "01122334463", "بولاق الدكرور، الجيزة", [ChronicDisease.OldCvs]),
+            ("إبراهيم عادل", "01122334464", "المعادي، القاهرة", [ChronicDisease.Cld]),
+            ("ليلى مرسي", "01122334465", "زهراء المعادي، القاهرة", [ChronicDisease.PostCovid, ChronicDisease.HypoHyperThyroidism]),
+            ("حسن عليوة", "01122334466", "دار السلام، القاهرة", []),
+            ("منال صابر", "01122334467", "الوراق، الجيزة", [ChronicDisease.Htn]),
+            ("يوسف حمدي", "01122334468", "أوسيم، الجيزة", [ChronicDisease.Af, ChronicDisease.Ckd, ChronicDisease.Dm])
+        };
+
+        var customers = new List<Customer>();
+
+        for (var i = 0; i < customerSeeds.Length; i++)
+        {
+            var seed = customerSeeds[i];
+
+            var customer = new Customer
+            {
+                Code = $"CUS-{i + 1:D4}",
+                FullName = seed.Name,
+                Phone = seed.Phone,
+                Address = seed.Address,
+                IsActive = true
+            };
+
+            foreach (var disease in seed.Diseases)
+            {
+                customer.Conditions.Add(new CustomerCondition
+                {
+                    ChronicDisease = disease,
+                    DiagnosedDate = today.AddYears(-1 - random.Next(0, 6)),
+                    Notes = disease switch
+                    {
+                        ChronicDisease.Dm => "متابعة السكر التراكمي كل ثلاثة أشهر",
+                        ChronicDisease.Htn => "قياس الضغط أسبوعياً",
+                        ChronicDisease.CopdAsthma => "بخاخ عند اللزوم",
+                        _ => null
+                    },
+                    IsActive = true
+                });
+            }
+
+            customers.Add(customer);
+        }
+
+        db.Customers.AddRange(customers);
+        await db.SaveChangesAsync(cancellationToken);
+
+        // ---------------------------------------------------------------- shifts
+
+        var cashier = users[2];
+        var pharmacist = users[1];
+
+        var shifts = new List<Shift>();
+
+        foreach (var daysAgo in new[] { 13, 12, 11, 9, 8, 7, 6, 5, 4, 3, 2, 1 })
+        {
+            var opened = today.AddDays(-daysAgo).AddHours(9);
+            var closed = opened.AddHours(11);
+            shifts.Add(new Shift
+            {
+                OpenedBy = cashier.Id,
+                OpenedAt = opened,
+                OpeningCash = 300m,
+                ClosedAt = closed,
+                HandedOverTo = pharmacist.Id
             });
         }
 
-        foreach (var invoice in new[] { purchaseA, purchaseB })
+        var todayShift = new Shift
         {
-            invoice.SubTotal = invoice.Items.Sum(line => line.TotalCost);
-            invoice.TotalCost = invoice.SubTotal;
-        }
-
-        db.PurchaseInvoices.AddRange(purchaseA, purchaseB);
-        db.InventoryStocks.AddRange(stocks);
-
-        db.Settings.Add(new Setting { Key = "pharmacy.name", Value = "صيدلية النور" });
-
-        var customer = new Customer
-        {
-            Code = "CUS-0001",
-            FullName = "فاطمة عبد الرحمن",
-            Phone = "01122334455",
-            Address = "فيصل، الجيزة",
-            IsActive = true
+            OpenedBy = cashier.Id,
+            OpenedAt = today.AddHours(9),
+            OpeningCash = 300m
         };
 
-        db.Customers.Add(customer);
+        shifts.Add(todayShift);
+        db.Shifts.AddRange(shifts);
         await db.SaveChangesAsync(cancellationToken);
 
-        db.CustomerConditions.Add(new CustomerCondition
-        {
-            CustomerId = customer.Id,
-            ChronicDisease = ChronicDisease.Dm,
-            DiagnosedDate = today.AddYears(-4),
-            Notes = "متابعة دورية كل ثلاثة أشهر",
-            IsActive = true
-        });
+        // ---------------------------------------------------------------- sales with their allocations
 
-        db.MedicationPlans.Add(new MedicationPlan
+        var sellableStocks = stocks
+            .Where(stock => stock.ExpDate > today && stock.Branch == mainBranch)
+            .GroupBy(stock => stock.Item.Code)
+            .ToDictionary(group => group.Key, group => group.OrderBy(stock => stock.ExpDate).ToList());
+
+        var invoices = new List<SalesInvoice>();
+        var drawerMovements = new List<CashDrawerTransaction>();
+        var prescriptions = new List<Prescription>();
+
+        foreach (var shift in shifts)
         {
-            CustomerId = customer.Id,
-            ItemId = items[3].Id,
-            UserId = users[1].Id,
-            Date = today,
-            StartDate = today,
-            EndDate = today.AddMonths(3),
-            FirstDoseTime = new TimeSpan(9, 0, 0),
-            DosesPerDay = 2,
-            IntervalHours = 12,
-            DoseAmount = 1,
-            DoseUnit = DoseUnit.Tablet,
-            Notes = "بعد الأكل",
-            IsActive = true
-        });
+            var day = shift.OpenedAt.Date;
+            var salesToday = day == today ? 4 : random.Next(2, 6);
+            var sequence = 0;
+
+            for (var s = 0; s < salesToday; s++)
+            {
+                sequence++;
+                var saleTime = shift.OpenedAt.AddMinutes(25 * sequence + random.Next(0, 20));
+                var lineCount = random.Next(1, 4);
+                var usedItems = new HashSet<string>();
+
+                var invoice = new SalesInvoice
+                {
+                    InvoiceNo = $"INV-{day:yyyyMMdd}-{sequence:D4}",
+                    InvoiceDate = saleTime,
+                    PaymentType = random.Next(0, 10) switch
+                    {
+                        <= 5 => PaymentType.Cash,
+                        <= 8 => PaymentType.Visa,
+                        _ => PaymentType.Credit
+                    },
+                    Status = SalesInvoiceStatus.Completed,
+                    ShiftId = shift.Id,
+                    UserId = cashier.Id,
+                    BranchId = mainBranch.Id
+                };
+
+                var gross = 0m;
+                var discount = 0m;
+
+                for (var l = 0; l < lineCount; l++)
+                {
+                    var itemSeed = itemSeeds[random.Next(0, itemSeeds.Length)];
+                    var item = items.First(candidate => candidate.Code == itemSeed.Code);
+
+                    if (!sellableStocks.TryGetValue(item.Code, out var batches) || batches.Count == 0 || !usedItems.Add(item.Code))
+                    {
+                        continue;
+                    }
+
+                    var available = batches.Sum(batch => batch.Quantity);
+
+                    if (available < 1)
+                    {
+                        continue;
+                    }
+
+                    var quantity = Math.Min(available, random.Next(1, 4) * (itemSeed.MinUnit == ItemUnit.Tablet || itemSeed.MinUnit == ItemUnit.Capsule ? 10 : 1));
+                    var remaining = quantity;
+                    var line = new SalesInvoiceItem
+                    {
+                        ItemId = item.Id,
+                        SelectedUnit = item.MinUnit,
+                        Quantity = quantity,
+                        UnitPrice = itemSeed.Sell,
+                        Discount = 0m
+                    };
+
+                    foreach (var batch in batches)
+                    {
+                        if (remaining <= 0)
+                        {
+                            break;
+                        }
+
+                        var take = Math.Min(batch.Quantity, remaining);
+
+                        if (take <= 0)
+                        {
+                            continue;
+                        }
+
+                        batch.Quantity -= take;
+                        remaining -= take;
+                        line.StockAllocations.Add(new SalesInvoiceItemStock
+                        {
+                            InventoryStockId = batch.Id,
+                            DedicatedQuantity = take
+                        });
+                    }
+
+                    if (remaining > 0)
+                    {
+                        continue;
+                    }
+
+                    if (item.RequiresPrescription)
+                    {
+                        var prescription = new Prescription
+                        {
+                            ItemId = item.Id,
+                            CustomerId = customers[random.Next(0, customers.Count)].Id,
+                            PrescriptionImagePath = $"seed/prescriptions/rx-{item.Id:D4}-{sequence:D4}.jpg",
+                            DispensedByUserId = pharmacist.Id,
+                            DispensedAt = saleTime,
+                            Notes = "روشتة مصورة عند التسليم"
+                        };
+
+                        prescriptions.Add(prescription);
+                        line.Prescription = prescription;
+                    }
+
+                    var lineGross = quantity * itemSeed.Sell;
+                    var lineDiscount = random.Next(0, 6) == 0 ? Math.Round(lineGross * 0.05m, 2) : 0m;
+                    line.Discount = lineDiscount;
+                    line.Subtotal = lineGross - lineDiscount;
+                    gross += lineGross;
+                    discount += lineDiscount;
+
+                    invoice.Items.Add(line);
+                }
+
+                if (invoice.Items.Count == 0)
+                {
+                    continue;
+                }
+
+                invoice.TotalAmount = gross - discount;
+
+                if (invoice.PaymentType == PaymentType.Credit)
+                {
+                    invoice.CustomerId = customers[random.Next(0, customers.Count)].Id;
+                }
+                else if (random.Next(0, 2) == 0)
+                {
+                    invoice.CustomerId = customers[random.Next(0, customers.Count)].Id;
+                }
+
+                invoices.Add(invoice);
+
+                if (invoice.PaymentType == PaymentType.Cash)
+                {
+                    drawerMovements.Add(new CashDrawerTransaction
+                    {
+                        ShiftId = shift.Id,
+                        Type = CashDrawerTransactionType.Sale,
+                        Amount = invoice.TotalAmount
+                    });
+                }
+            }
+        }
+
+        // A few expenses taken out of the drawer, so the shift summary is not just sales.
+        drawerMovements.Add(new CashDrawerTransaction { ShiftId = shifts[^1].Id, Type = CashDrawerTransactionType.Expense, Amount = 45m });
+        drawerMovements.Add(new CashDrawerTransaction { ShiftId = shifts[^2].Id, Type = CashDrawerTransactionType.Expense, Amount = 60m });
+
+        db.SalesInvoices.AddRange(invoices);
+        db.CashDrawerTransactions.AddRange(drawerMovements);
+        db.Prescriptions.AddRange(prescriptions);
+        await db.SaveChangesAsync(cancellationToken);
+
+        // Close every shift except today's: expected cash is opening cash plus cash sales minus expenses.
+        foreach (var shift in shifts.Where(shift => shift.ClosedAt is not null))
+        {
+            var cashSales = invoices.Where(invoice => invoice.ShiftId == shift.Id && invoice.PaymentType == PaymentType.Cash).Sum(invoice => invoice.TotalAmount);
+            var expenses = drawerMovements.Where(movement => movement.ShiftId == shift.Id && movement.Type == CashDrawerTransactionType.Expense).Sum(movement => movement.Amount);
+
+            shift.ExpectedCash = shift.OpeningCash + cashSales - expenses;
+            shift.CountedCash = shift.ExpectedCash + (shift == shifts[^2] ? -5m : 0m);
+            shift.Difference = shift.CountedCash - shift.ExpectedCash;
+        }
+
+        // ---------------------------------------------------------------- medication plans and settings
+
+        db.MedicationPlans.AddRange(
+            new MedicationPlan
+            {
+                CustomerId = customers[0].Id,
+                ItemId = items[3].Id,
+                UserId = pharmacist.Id,
+                Date = today,
+                StartDate = today,
+                EndDate = today.AddMonths(3),
+                FirstDoseTime = new TimeSpan(9, 0, 0),
+                DosesPerDay = 2,
+                IntervalHours = 12,
+                DoseAmount = 1,
+                DoseUnit = DoseUnit.Tablet,
+                Notes = "بعد الأكل",
+                IsActive = true
+            },
+            new MedicationPlan
+            {
+                CustomerId = customers[1].Id,
+                ItemId = items[8].Id,
+                UserId = pharmacist.Id,
+                Date = today.AddDays(-10),
+                StartDate = today.AddDays(-10),
+                EndDate = today.AddMonths(2),
+                FirstDoseTime = new TimeSpan(8, 0, 0),
+                DosesPerDay = 1,
+                IntervalHours = 24,
+                DoseAmount = 1,
+                DoseUnit = DoseUnit.Tablet,
+                Notes = "قبل الفطار",
+                IsActive = true
+            });
+
+        db.Settings.AddRange(
+            new Setting { Key = "pharmacy.name", Value = "صيدلية النور" },
+            new Setting { Key = "pharmacy.phone", Value = "0233334444" },
+            new Setting { Key = "pharmacy.address", Value = "شارع الهرم، الجيزة" },
+            new Setting { Key = "receipt.footer", Value = "شكراً لتعاملكم معنا - الشفاء تمنياتنا" });
 
         await db.SaveChangesAsync(cancellationToken);
 
-        logger.LogInformation("Seed complete: {Users} users, {Items} items, {Stocks} stock batches.", users.Length, items.Length, stocks.Count);
+        logger.LogInformation(
+            "Seed complete: {Users} users, {Items} items, {Stocks} stock batches, {Customers} patients, {Shifts} shifts, {Invoices} sales.",
+            users.Length, items.Length, stocks.Count, customers.Count, shifts.Count, invoices.Count);
+    }
+
+    private sealed record ItemSeed(
+        string Code,
+        string NameAr,
+        string NameEn,
+        string Barcode,
+        ItemCategory Category,
+        ItemSubCategory SubCategory,
+        UsageMethod UsageMethod,
+        ItemOrigin Origin,
+        ItemUnit MaxUnit,
+        ItemUnit MidUnit,
+        ItemUnit MinUnit,
+        int MaxToMid,
+        int MidToMin,
+        int? CompanyIndex,
+        int? IngredientIndex,
+        bool RequiresPrescription,
+        int MinStockLevel,
+        decimal Cost,
+        decimal Sell)
+    {
+        public Item ToEntity(Company[] companies, ActiveIngredient[] ingredients)
+        {
+            var item = new Item
+            {
+                Code = Code,
+                NameAr = NameAr,
+                NameEn = NameEn,
+                Barcode = Barcode,
+                Category = Category,
+                SubCategory = SubCategory,
+                UsageMethod = UsageMethod,
+                Origin = Origin,
+                MaxUnit = MaxUnit,
+                MidUnit = MidUnit,
+                MinUnit = MinUnit,
+                MaxToMidAmount = MaxToMid,
+                MidToMinAmount = MidToMin,
+                Company = CompanyIndex is { } company ? companies[company] : null,
+                RequiresPrescription = RequiresPrescription,
+                MinStockLevel = MinStockLevel
+            };
+
+            if (IngredientIndex is { } ingredient)
+            {
+                item.ActiveIngredients.Add(new ItemActiveIngredient { ActiveIngredient = ingredients[ingredient] });
+            }
+
+            return item;
+        }
     }
 
     private static AppUser NewUser(
@@ -281,51 +644,4 @@ public static class DatabaseSeeder
             IsActive = true,
             Permissions = permissions.Select(p => new UserPermission { Permission = p }).ToList()
         };
-
-    private static Item NewItem(
-        string code,
-        string nameAr,
-        string nameEn,
-        string barcode,
-        ItemCategory category,
-        ItemSubCategory subCategory,
-        UsageMethod usageMethod,
-        ItemOrigin origin,
-        ItemUnit maxUnit,
-        ItemUnit midUnit,
-        ItemUnit minUnit,
-        int maxToMid,
-        int midToMin,
-        Company company,
-        ActiveIngredient? ingredient,
-        bool requiresPrescription = false,
-        int minStockLevel = 10)
-    {
-        var item = new Item
-        {
-            Code = code,
-            NameAr = nameAr,
-            NameEn = nameEn,
-            Barcode = barcode,
-            Category = category,
-            SubCategory = subCategory,
-            UsageMethod = usageMethod,
-            Origin = origin,
-            MaxUnit = maxUnit,
-            MidUnit = midUnit,
-            MinUnit = minUnit,
-            MaxToMidAmount = maxToMid,
-            MidToMinAmount = midToMin,
-            Company = company,
-            RequiresPrescription = requiresPrescription,
-            MinStockLevel = minStockLevel
-        };
-
-        if (ingredient is not null)
-        {
-            item.ActiveIngredients.Add(new ItemActiveIngredient { ActiveIngredient = ingredient });
-        }
-
-        return item;
-    }
 }

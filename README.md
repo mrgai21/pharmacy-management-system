@@ -85,6 +85,24 @@ Development users (from the seed, development only):
 | pharmacist | Pharmacist@123 | Pharmacist |
 | cashier | Cashier@123 | Cashier |
 | supervisor | Supervisor@123 | Supervisor |
+| pharmacist2 | Pharmacist@123 | Pharmacist (Dokki branch) |
+
+#### What the seed data contains
+
+Every screen has something to show out of the box, and the figures are internally consistent (the
+stock left equals what was received minus what was sold):
+
+- 3 branches (الفرع الرئيسي، الدقي، المعادي), 3 suppliers, 6 companies, 10 active ingredients
+- 24 items across 8 categories with their unit chains, 5 of them prescription-only
+- 4 supplier invoices with 49 stock batches: two batches per line, one expiring within months and
+  one further out, plus one batch already expired and one running out this month
+- 14 patients with the chronic diseases from the follow-up sheet, some with two or three
+- 13 shifts (12 closed over the last two weeks, one open for today) and 39 sales spread over them,
+  each with its FEFO stock allocations, prescriptions for the prescription-only lines and the
+  cash-drawer movements that go with them
+- 2 medication plans, the pharmacy settings, and the permission list for the four roles
+
+The data is generated with a fixed random seed, so every machine gets the same demo pharmacy.
 
 ### Running without SQL Server
 
@@ -108,9 +126,13 @@ npm run dev                    # http://localhost:5173
 npm run build                  # type-check + production build
 ```
 
-Screens: login, items list with search and paging, item create/edit, stock batches per item, the
-inventory list, the point of sale (shift, cart, payment, confirmation, printable receipt) and sales
-history with filters, summary cards and a sale detail. The design language comes from the team's Figma mockups (see
+Screens: a home dashboard (today's takings, the week's sales, stock warnings, the open shift, top
+items, the newest invoices); items list with search and paging, item create/edit, stock batches per
+item; the inventory list; the point of sale (shift, cart, payment, confirmation, printable receipt);
+sales history with filters, summary cards and a sale detail; prescriptions; patients with the
+registration and edit form where the pharmacist ticks the chronic diseases; purchase invoices with
+the receiving form that puts each line into stock as a batch; and the staff list. The design
+language comes from the team's Figma mockups (see
 [docs/design-reference.md](docs/design-reference.md)).
 
 ## 3. Run the WhatsApp bridge
@@ -140,7 +162,8 @@ an approved template name to send for real. No credentials are in the repository
 
 ```bash
 cd backend
-dotnet test        # 35 tests: prescription rule, unit conversion, FEFO allocation, discount limit, file storage
+dotnet test        # 38 tests: prescription rule, unit conversion, FEFO allocation, discount limit,
+                   # chronic disease list, file storage
 ```
 
 ## Status
@@ -148,10 +171,13 @@ dotnet test        # 35 tests: prescription rule, unit conversion, FEFO allocati
 Built and verified: authentication with four roles; items and inventory end to end; the prescription
 record and the prescription-only sale rule; register shifts with opening float and closing report;
 point of sale with unit conversion, first-expiry-first-out batch allocation, the cashier's discount
-limit, payment and receipt data; sales history with filters and summary cards; the reminder bridge;
-and the login, items, inventory, POS and sales history screens.
+limit, payment and receipt data; sales history with filters and summary cards; patients with the
+chronic diseases from the follow-up sheet, recorded by the pharmacist; purchase invoices that bring
+stock in as batches; the dashboard; the reminder bridge; and the login, dashboard, items, inventory,
+POS, sales, prescriptions, patients, purchases and staff screens.
 
-Not built yet: sales returns and general returns, purchases and suppliers, customer management,
-cash drawer handover between employees, reports, the audit trail, backup/restore, the herbal search,
-and sending medication plans from the pharmacy to the bridge. Each one slots in as another vertical
-slice; see [docs/architecture.md](docs/architecture.md) for the pattern.
+Not built yet: sales returns and general returns, editing items' prices from the purchase screen,
+cash drawer handover between employees, reports beyond the dashboard, the audit trail,
+backup/restore, the herbal search, and sending medication plans from the pharmacy to the bridge.
+Each one slots in as another vertical slice; see [docs/architecture.md](docs/architecture.md) for
+the pattern.

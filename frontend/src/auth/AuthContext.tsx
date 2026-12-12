@@ -30,7 +30,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setUser({
           id: profile.id,
           userName: profile.userName ?? '',
-          displayName: profile.userName ?? '',
+          displayName: profile.displayName ?? profile.userName ?? '',
           role: profile.role ?? '',
           roleLabel: profile.roleLabel,
           maxDiscountPercent: 0,

@@ -2,6 +2,8 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Pharmacy.Application.Common.Abstractions;
 using Pharmacy.Application.Common.Messaging;
+using Pharmacy.Application.Common.Models;
+using Pharmacy.Application.Features.Prescriptions.Queries.GetPrescriptions;
 using Pharmacy.Application.Features.Prescriptions;
 using Pharmacy.Application.Features.Prescriptions.Commands.CreatePrescription;
 using Pharmacy.Application.Features.Prescriptions.Queries.GetPrescription;
@@ -25,6 +27,15 @@ public sealed class PrescriptionsController : ApiControllerBase
     /// Files a prescription: the item, the patient, the prescription image, and optionally the
     /// patient's identity card image and number.
     /// </summary>
+    [HttpGet]
+    [ProducesResponseType<PagedResult<PrescriptionListItemDto>>(StatusCodes.Status200OK)]
+    public async Task<IActionResult> List(
+        [FromQuery] string? search,
+        [FromQuery] int page = 1,
+        [FromQuery] int pageSize = 20,
+        CancellationToken cancellationToken = default) =>
+        FromResult(await _sender.SendAsync(new GetPrescriptionsQuery(search, page, pageSize), cancellationToken));
+
     [HttpPost]
     [Authorize(Roles = "Administrator,Pharmacist")]
     [RequestSizeLimit(MaxUploadBytes)]

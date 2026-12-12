@@ -10,6 +10,21 @@ public sealed class UserRepository : IUserRepository
 
     public UserRepository(PharmacyDbContext db) => _db = db;
 
+    public async Task<IReadOnlyList<UserListRow>> ListAsync(CancellationToken cancellationToken) =>
+        await _db.AppUsers
+            .AsNoTracking()
+            .OrderBy(user => user.Id)
+            .Select(user => new UserListRow(
+                user.Id,
+                user.UserName,
+                user.Employee != null ? user.Employee.FullName : user.UserName,
+                user.Role,
+                user.Employee != null ? user.Employee.JobTitle : null,
+                user.Employee != null && user.Employee.Branch != null ? user.Employee.Branch.Name : null,
+                user.MaxDiscountPercent,
+                user.IsActive))
+            .ToListAsync(cancellationToken);
+
     public Task<AppUser?> FindByUserNameAsync(string userName, CancellationToken cancellationToken) =>
         _db.AppUsers
             .Include(u => u.Employee)

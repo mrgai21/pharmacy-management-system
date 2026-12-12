@@ -9,6 +9,13 @@ public sealed class ReferenceDataRepository : IReferenceDataRepository
 
     public ReferenceDataRepository(PharmacyDbContext db) => _db = db;
 
+    public async Task<IReadOnlyList<BranchOption>> GetBranchesAsync(CancellationToken cancellationToken) =>
+        await _db.Branches
+            .AsNoTracking()
+            .OrderBy(branch => branch.Id)
+            .Select(branch => new BranchOption(branch.Id, branch.Name))
+            .ToListAsync(cancellationToken);
+
     public Task<bool> CompanyExistsAsync(int companyId, CancellationToken cancellationToken) =>
         _db.Companies.AnyAsync(c => c.Id == companyId, cancellationToken);
 

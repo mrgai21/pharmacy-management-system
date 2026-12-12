@@ -33,6 +33,7 @@ Errors are RFC 7807 problem responses; a validation failure lists the fields in 
 
 | Method | Path | Roles | Notes |
 | --- | --- | --- | --- |
+| GET | `/api/prescriptions?search=&page=&pageSize=` | any | paged list; `search` matches the patient name, phone or item name, and each row says whether it was dispensed |
 | POST | `/api/prescriptions` | Administrator, Pharmacist | `multipart/form-data`: `itemId`, `customerId`, `patientIdCardNumber`, `notes`, `prescriptionImage` (required), `patientIdCardImage` (optional). JPG/PNG/WEBP/HEIC/PDF, max 10 MB |
 | GET | `/api/prescriptions/{id}` | any | the record: item, patient, card number, who dispensed it and when |
 | GET | `/api/prescriptions/{id}/images/{kind}` | any | `kind` = `prescription` or `id-card` |
@@ -86,6 +87,42 @@ What the endpoint refuses, with the field it names in `errors`:
 Stock comes out first-expiry-first-out and every allocated batch is written to
 `SalesInvoiceItemStocks`, so a sale can be traced back to the batch it left.
 
+## Dashboard
+
+| Method | Path | Roles | Notes |
+| --- | --- | --- | --- |
+| GET | `/api/dashboard` | all four roles | today's takings, the month's totals, stock value, low-stock / expiring / expired counts, the open shift, the five best-selling items, the last seven days and the five newest invoices |
+
+Every figure is a projection (counts, sums, grouped rows); the home screen never loads invoices with
+their lines.
+
+## Purchases and suppliers
+
+| Method | Path | Roles | Notes |
+| --- | --- | --- | --- |
+| GET | `/api/suppliers` | Admin, Pharmacist, Supervisor | the supplier list with phone and address |
+| GET | `/api/purchases?search=&page=&pageSize=` | Admin, Pharmacist, Supervisor | paged invoices; `search` matches the supplier name or its invoice number |
+| GET | `/api/purchases/{id}` | same | one invoice with its lines and the batch each line created |
+| POST | `/api/purchases` | Admin, Pharmacist | records an invoice and puts every line into stock as a batch |
+
+```json
+POST /api/purchases
+{ "supplierId": 1, "branchId": 1, "supplierInvoiceNo": null, "invoiceDate": null, "notes": null,
+  "lines": [{ "itemId": 1, "unit": "Box", "quantity": 5, "costUnit": 18.0, "sellPrice": 25.0,
+              "batch": "T-1", "expDate": "2027-12-01" }] }
+```
+
+The line's `quantity` is in the unit the receiver picked and is converted to base units for the
+stock batch; `costUnit` is per that unit. A blank `supplierInvoiceNo` gets a `PO-yyyyMMdd-NNNN`
+number. An expiry date on or before the invoice date is rejected with
+`errors["lines[i].expDate"]`.
+
+## Staff
+
+| Method | Path | Roles | Notes |
+| --- | --- | --- | --- |
+| GET | `/api/users` | Admin, Supervisor | name, login, role, job title, branch, discount ceiling, active |
+
 ## Patients (customers)
 
 | Method | Path | Roles | Notes |
@@ -93,7 +130,8 @@ Stock comes out first-expiry-first-out and every allocated batch is written to
 | GET | `/api/customers?search=&page=&pageSize=` | Admin, Pharmacist, Supervisor, Cashier | paged list; `search` matches name, code or phone |
 | GET | `/api/customers/{id}` | same | one patient with the chronic diseases recorded for them |
 | POST | `/api/customers` | Admin, Pharmacist | registers a patient; the system assigns `CUS-0001` style codes |
-| PUT | `/api/customers/{id}/chronic-diseases` | Admin, Pharmacist | replaces the set: `{ "diseases": ["Dm", "Htn"] }` |
+| PUT | `/api/customers/{id}` | Admin, Pharmacist | edits the patient's details and the diseases together |
+| PUT | `/api/customers/{id}/chronic-diseases` | Admin, Pharmacist | replaces the diseases only: `{ "diseases": ["Dm", "Htn"] }` |
 
 Chronic diseases are recorded by the pharmacist at the counter, not by the patient. `diseases`
 takes the `ChronicDisease` names; anything outside the enum returns `400` with
@@ -109,7 +147,7 @@ POST /api/customers
 
 | Method | Path | Roles | Notes |
 | --- | --- | --- | --- |
-| GET | `/api/reference-data/items` | any | every enum the item screens need, with Arabic labels |
+| GET | `/api/reference-data/items` | any | every enum the item screens need, with Arabic labels, plus the branch list |
 
 ## Health
 

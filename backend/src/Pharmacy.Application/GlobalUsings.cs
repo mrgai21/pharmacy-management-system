@@ -2,10 +2,13 @@
 // as a using in each handler.
 global using Pharmacy.Application.DTOs.Auth;
 global using Pharmacy.Application.DTOs.Customers;
+global using Pharmacy.Application.DTOs.Dashboard;
 global using Pharmacy.Application.DTOs.Inventory;
 global using Pharmacy.Application.DTOs.Items;
 global using Pharmacy.Application.DTOs.Prescriptions;
+global using Pharmacy.Application.DTOs.Purchases;
 global using Pharmacy.Application.DTOs.ReferenceData;
 global using Pharmacy.Application.DTOs.Sales;
 global using Pharmacy.Application.DTOs.Shifts;
+global using Pharmacy.Application.DTOs.Users;
 global using Pharmacy.Application.Mappings;
