@@ -136,7 +136,8 @@ registration and edit form where the pharmacist ticks the chronic diseases; purc
 the receiving form that puts each line into stock as a batch; returns (against an invoice, without an
 invoice, and the history of both); the shift and drawer page with the handover form and the shift
 history; reports for sales over a period and for the stock; the activity log; backup and restore (download the
-whole database as one JSON file, restore it into an empty one); and the staff list. The design
+whole database as one JSON file, restore it into an empty one); the herbal reference (search by disease,
+by active ingredient or by name, and read the monograph); and the staff list. The design
 language comes from the team's Figma mockups (see
 [docs/design-reference.md](docs/design-reference.md)).
 
@@ -170,6 +171,15 @@ it back into an empty database. Ids are reassigned on restore and every referenc
 taken on one machine restores on another. The file contains staff accounts, so keep it somewhere safe.
 On SQL Server the native `BACKUP DATABASE` is still the production path; see
 [docs/api.md](docs/api.md) for both endpoints and the guards.
+
+## Herbal reference
+
+The pharmacist can search the herbal reference by the disease the patient mentions, by an active
+ingredient or by the herb's name, and read the monograph: constituents, contraindications, warnings,
+interactions, pregnancy and driving notes, side effects, overdose, and the doses recorded for each
+disease. Each result says whether the herb is on the shelf. Search folds the Arabic letter variants and
+strips diacritics, so a query typed quickly still matches. The content ships as seed reference data; see
+[docs/api.md](docs/api.md) for the endpoints.
 
 ## Tests
 

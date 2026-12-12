@@ -246,6 +246,33 @@ POST /api/customers
 | --- | --- | --- | --- |
 | GET | `/api/reference-data/items` | any | every enum the item screens need, with Arabic labels, plus the branch list |
 
+## Herbal reference
+
+The pharmacist's herbal reference (FR-9): search by a disease name, by an active ingredient or by the
+herb's own name, then read the monograph. The search is Arabic-normalising — alef, ya and ta-marbuta
+variants are folded and diacritics are stripped — so `اعشاب`, `أعشاب` and `اعشاب` all match, and the
+English name matches too. The content is reference material, not a prescription.
+
+| Method | Path | Roles | Notes |
+| --- | --- | --- | --- |
+| GET | `/api/herbs?q=` | any | matching herbs: `id, nameAr, nameEn, scientificName, constituents, uses[], inStock`. An empty `q` returns the whole list (max 40). |
+| GET | `/api/herbs/{id}` | any | the full monograph, `404` with `Herbs.NotFound` when the id is unknown |
+
+```json
+{ "id": 1, "nameAr": "بابونج", "nameEn": "Chamomile", "scientificName": "Matricaria chamomilla",
+  "constituents": "زيوت طيارة (ألفا-بيسابولول)، فلافونويدات",
+  "contraindications": "حساسية من نباتات العائلة المركبة",
+  "warnings": "قد يسبب نعاساً", "interactions": "قد يزيد تأثير مضادات التخثر",
+  "fertilityPregnancyLactation": "يُستخدم بحذر في الحمل",
+  "drivingMachines": "قد يقلل التركيز", "undesirableEffects": "نادراً: حساسية جلدية",
+  "overdose": "غثيان ودوار",
+  "uses": [ { "disease": "الأرق", "dose": "كوب قبل النوم", "methodOfUse": "منقوع" } ],
+  "stockItems": ["بابونج مجفف 100 جم"] }
+```
+
+`inStock` and `stockItems` come from the items whose name matches the monograph and that have quantity
+left at the branch, so the counter knows whether the herb can be handed over now.
+
 ## Health
 
 | Method | Path | Notes |

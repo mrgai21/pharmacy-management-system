@@ -151,7 +151,14 @@ public static class DatabaseSeeder
             new ItemSeed("ITM-000021", "حليب أطفال 400 جم", "Infant Formula 400g", "6221001001021", ItemCategory.BabyAndMaternity, ItemSubCategory.BabyFood, UsageMethod.Oral, ItemOrigin.Imported, ItemUnit.Carton, ItemUnit.Box, ItemUnit.Pack, 12, 1, 3, null, false, 8, 78.00m, 105.00m),
             new ItemSeed("ITM-000022", "أقراص جلوكوز لقياس السكر (50)", "Glucose Test Strips (50)", "6221001001022", ItemCategory.MedicalDevicesAndMeasuringTools, ItemSubCategory.GlucoseTestStrips, UsageMethod.Other, ItemOrigin.Imported, ItemUnit.Carton, ItemUnit.Box, ItemUnit.Pack, 10, 1, 1, null, false, 6, 120.00m, 165.00m),
             new ItemSeed("ITM-000023", "بابونج مجفف 100 جم", "Dried Chamomile 100g", "6221001001023", ItemCategory.Herbs, ItemSubCategory.DriedHerbs, UsageMethod.Oral, ItemOrigin.Local, ItemUnit.Carton, ItemUnit.Box, ItemUnit.Pack, 20, 1, 4, null, false, 6, 12.00m, 19.00m),
-            new ItemSeed("ITM-000024", "مضاد التهاب أموكسيكلاف 625 مجم", "Amoxiclav 625mg Tablets", "6221001001024", ItemCategory.MedicinesSolidForms, ItemSubCategory.Tablets, UsageMethod.Oral, ItemOrigin.Imported, ItemUnit.Carton, ItemUnit.Box, ItemUnit.Tablet, 14, 14, 2, 2, true, 20, 4.20m, 6.50m)
+            new ItemSeed("ITM-000024", "مضاد التهاب أموكسيكلاف 625 مجم", "Amoxiclav 625mg Tablets", "6221001001024", ItemCategory.MedicinesSolidForms, ItemSubCategory.Tablets, UsageMethod.Oral, ItemOrigin.Imported, ItemUnit.Carton, ItemUnit.Box, ItemUnit.Tablet, 14, 14, 2, 2, true, 20, 4.20m, 6.50m),
+            new ItemSeed("ITM-000025", "نعناع مجفف 100 جم", "Dried Peppermint 100g", "6221001001025", ItemCategory.Herbs, ItemSubCategory.DriedHerbs, UsageMethod.Oral, ItemOrigin.Local, ItemUnit.Carton, ItemUnit.Box, ItemUnit.Pack, 20, 1, 5, null, false, 6, 11.00m, 18.00m),
+            new ItemSeed("ITM-000026", "يانسون مجفف 100 جم", "Dried Anise 100g", "6221001001026", ItemCategory.Herbs, ItemSubCategory.DriedHerbs, UsageMethod.Oral, ItemOrigin.Local, ItemUnit.Carton, ItemUnit.Box, ItemUnit.Pack, 20, 1, 5, null, false, 6, 10.00m, 16.00m),
+            new ItemSeed("ITM-000027", "زنجبيل مجفف 100 جم", "Dried Ginger 100g", "6221001001027", ItemCategory.Herbs, ItemSubCategory.DriedHerbs, UsageMethod.Oral, ItemOrigin.Local, ItemUnit.Carton, ItemUnit.Box, ItemUnit.Pack, 20, 1, 5, null, false, 6, 14.00m, 22.00m),
+            new ItemSeed("ITM-000028", "سنامكي (سنا) 100 جم", "Senna Leaves 100g", "6221001001028", ItemCategory.Herbs, ItemSubCategory.DriedHerbs, UsageMethod.Oral, ItemOrigin.Local, ItemUnit.Carton, ItemUnit.Box, ItemUnit.Pack, 20, 1, 5, null, false, 6, 9.00m, 15.00m),
+            new ItemSeed("ITM-000029", "عرقسوس مجفف 100 جم", "Dried Liquorice 100g", "6221001001029", ItemCategory.Herbs, ItemSubCategory.DriedHerbs, UsageMethod.Oral, ItemOrigin.Local, ItemUnit.Carton, ItemUnit.Box, ItemUnit.Pack, 20, 1, 5, null, false, 6, 12.00m, 19.00m),
+            new ItemSeed("ITM-000030", "زعتر مجفف 100 جم", "Dried Thyme 100g", "6221001001030", ItemCategory.Herbs, ItemSubCategory.DriedHerbs, UsageMethod.Oral, ItemOrigin.Local, ItemUnit.Carton, ItemUnit.Box, ItemUnit.Pack, 20, 1, 5, null, false, 6, 11.00m, 18.00m),
+            new ItemSeed("ITM-000031", "كراوية مجففة 100 جم", "Dried Caraway 100g", "6221001001031", ItemCategory.Herbs, ItemSubCategory.DriedHerbs, UsageMethod.Oral, ItemOrigin.Local, ItemUnit.Carton, ItemUnit.Box, ItemUnit.Pack, 20, 1, 5, null, false, 6, 10.00m, 16.00m)
         };
 
         var items = itemSeeds.Select(seed => seed.ToEntity(companies, ingredients)).ToArray();
@@ -165,6 +172,7 @@ public static class DatabaseSeeder
             (Supplier: suppliers[0], Branch: mainBranch, DaysAgo: 60, No: "S-1042", Lines: new[] { 0, 1, 2, 3 }),
             (Supplier: suppliers[1], Branch: mainBranch, DaysAgo: 35, No: "S-2210", Lines: new[] { 4, 5, 6, 7, 8, 9 }),
             (Supplier: suppliers[2], Branch: mainBranch, DaysAgo: 14, No: "S-3301", Lines: new[] { 10, 11, 12, 13, 14, 15, 16, 17 }),
+            (Supplier: suppliers[1], Branch: mainBranch, DaysAgo: 10, No: "S-3410", Lines: new[] { 22, 24, 25, 26, 27, 28, 29, 30 }),
             (Supplier: suppliers[0], Branch: dokkiBranch, DaysAgo: 21, No: "S-1188", Lines: new[] { 18, 19, 20, 21, 22, 23 })
         };
 
@@ -606,6 +614,179 @@ public static class DatabaseSeeder
             Amount = 34.00m
         });
 
+        // ---------------------------------------------------------------- herbal reference (FR-9)
+
+        var diseaseSeeds = new (string NameEn, string NameAr)[]
+        {
+            ("Insomnia", "الأرق"),
+            ("Indigestion", "عسر الهضم"),
+            ("Bloating", "انتفاخ البطن"),
+            ("Headache", "الصداع"),
+            ("Cough", "السعال"),
+            ("Sore throat", "التهاب الحلق"),
+            ("Constipation", "الإمساك"),
+            ("Nausea", "الغثيان"),
+            ("Motion sickness", "دوار الحركة"),
+            ("Arthritis", "التهاب المفاصل"),
+            ("Kidney stones", "حصوات الكلى"),
+            ("Skin inflammation", "التهاب الجلد"),
+            ("Mild hyperglycaemia", "ارتفاع سكر الدم البسيط")
+        };
+
+        var diseases = diseaseSeeds
+            .Select(seed => new Disease { NameEn = seed.NameEn, NameAr = seed.NameAr })
+            .ToList();
+
+        db.Diseases.AddRange(diseases);
+
+        // The monographs are reference material for the pharmacist, written in the same plain style as
+        // the team's follow-up sheet: what the herb is used for, and the cautions that matter at the counter.
+        var monographSeeds = new[]
+        {
+            new MonographSeed(
+                "بابونج", "Chamomile", "Matricaria chamomilla",
+                "زيوت طيارة (ألفا-بيسابولول)، فلافونويدات، مواد هلامية",
+                "حساسية من نباتات العائلة المركبة (حب العزيز)",
+                "يُستخدم تحت إشراف الصيدلي؛ قد يسبب نعاساً",
+                "قد يزيد تأثير مضادات التخثر ومهدئات الجهاز العصبي",
+                "يُستخدم بحذر في الحمل؛ يُفضّل استشارة الطبيب",
+                "قد يقلل التركيز — يُنصح بالحذر عند القيادة",
+                "نادراً: حساسية جلدية أو اضطراب بالمعدة",
+                "الجرعات الكبيرة قد تسبب غثياناً ودواراً",
+                [("الأرق", "كوب قبل النوم", "منقوع: ملعقة صغيرة في كوب ماء مغلي 10 دقائق"), ("عسر الهضم", "كوب بعد الأكل", "منقوع"), ("التهاب الجلد", "غسول موضعي", "كمادات من المنقوع المبرد")]),
+            new MonographSeed(
+                "نعناع", "Peppermint", "Mentha piperita",
+                "منثول، منتون، فلافونويدات",
+                "ارتجاع المريء، حصوات المرارة، حساسية المنثول",
+                "زيت النعناع النقي لا يُعطى للأطفال تحت 8 سنوات",
+                "قد يزيد حرقة المعدة مع مثبطات مضخة البروتون",
+                "الاستخدام الموضعي للزيت يُتجنب في الحمل",
+                "آمن بالجرعات المعتادة",
+                "حرقة معدة عند الحساسين",
+                "زيت النعناع بجرعات عالية يسبب اضطراباً معوياً",
+                [("عسر الهضم", "كوب بعد الأكل", "منقوع"), ("انتفاخ البطن", "كوب مرتين يومياً", "منقوع"), ("الصداع", "دهان على الصدغين", "زيت مخفف")]),
+            new MonographSeed(
+                "يانسون", "Anise", "Pimpinella anisum",
+                "أنيثول، زيوت طيارة، فلافونويدات",
+                "حساسية من العائلة الخيمية",
+                "لا يُستخدم الزيت النقي للأطفال",
+                "قد يزيد تأثير مضادات التخثر",
+                "يُستخدم بحذر في الحمل والرضاعة",
+                "آمن بالجرعات المعتادة",
+                "نادراً: حساسية جلدية",
+                "الزيوت بجرعات عالية قد تسبب تشنجات",
+                [("انتفاخ البطن", "كوب بعد الأكل", "منقوع"), ("السعال", "كوب دافئ مرتين يومياً", "منقوع")]),
+            new MonographSeed(
+                "زنجبيل", "Ginger", "Zingiber officinale",
+                "جينجيرول، شوجول، زيوت طيارة",
+                "حصوات المرارة، اضطرابات النزيف",
+                "الجرعات العالية قد تسبب حرقة معدة",
+                "قد يزيد تأثير مضادات التخثر ومضادات الصفائح",
+                "آمن بكميات الطعام؛ الجرعات العلاجية تُستشار في الحمل",
+                "آمن بالجرعات المعتادة",
+                "حرقة معدة وإسهال بجرعات عالية",
+                "قد يسبب اضطراباً معوياً",
+                [("الغثيان", "نصف ملعقة قبل الأكل", "منقوع أو مسحوق"), ("دوار الحركة", "قبل السفر بنصف ساعة", "منقوع"), ("التهاب المفاصل", "كوب مرتين يومياً", "منقوع")]),
+            new MonographSeed(
+                "كراوية", "Caraway", "Carum carvi",
+                "كارفون، ليمونين، زيوت طيارة",
+                "حساسية من العائلة الخيمية",
+                "الزيت النقي لا يُستخدم للأطفال",
+                "لا تداخلات مهمة بالجرعات المعتادة",
+                "يُستخدم بحذر في الحمل",
+                "آمن بالجرعات المعتادة",
+                "نادراً: حساسية جلدية",
+                "الزيوت بجرعات عالية قد تسبب تشنجات",
+                [("انتفاخ البطن", "كوب بعد الأكل", "منقوع"), ("عسر الهضم", "كوب بعد الأكل", "منقوع")]),
+            new MonographSeed(
+                "سنا", "Senna", "Senna alexandrina",
+                "سينوزيدات أ وب، أنثراكينونات",
+                "انسداد الأمعاء، التهاب القولون التقرحي، البواسير الحادة",
+                "لا يُستخدم أكثر من أسبوع دون إشراف؛ يسبب مغصاً",
+                "قد يقلل امتصاص الأدوية مع الاستخدام المتزامن",
+                "يُمنع في الحمل والرضاعة",
+                "آمن بالجرعات المعتادة",
+                "مغص وإسهال، وقد يسبب اضطراباً في الأملاح",
+                "الإسهال الشديد وفقد السوائل",
+                [("الإمساك", "كوب قبل النوم", "منقوع: ملعقة صغيرة في كوب ماء دافئ")]),
+            new MonographSeed(
+                "عرقسوس", "Liquorice", "Glycyrrhiza glabra",
+                "جليسيريزين، فلافونويدات، سكريات",
+                "ارتفاع ضغط الدم، قصور القلب، قصور الكلى، نقص البوتاسيوم",
+                "الاستخدام الطويل يرفع الضغط ويسبب احتباس سوائل",
+                "يقلل تأثير مدرات البول ويطيل عمر الكورتيزون",
+                "يُمنع في الحمل",
+                "قد يسبب احتباس سوائل",
+                "احتباس سوائل، ارتفاع ضغط، نقص بوتاسيوم",
+                "اضطراب شديد في ضغط الدم والأملاح",
+                [("التهاب الحلق", "غرغرة 3 مرات يومياً", "منقوع مخفف")]),
+            new MonographSeed(
+                "زعتر", "Thyme", "Thymus vulgaris",
+                "ثيمول، كارفاكرول، فلافونويدات",
+                "حساسية من العائلة الشفوية",
+                "الزيت النقي لا يُستخدم للأطفال",
+                "لا تداخلات مهمة بالجرعات المعتادة",
+                "يُستخدم بحذر في الحمل",
+                "آمن بالجرعات المعتادة",
+                "نادراً: حساسية جلدية",
+                "الزيوت بجرعات عالية قد تسبب اضطراباً معوياً",
+                [("السعال", "كوب 3 مرات يومياً", "منقوع"), ("التهاب الحلق", "غرغرة", "منقوع")]),
+            new MonographSeed(
+                "حلفا بر", "Halfa bar", "Cymbopogon proximus",
+                "زيوت طيارة، مركبات فينولية",
+                "التهاب الكلى الحاد، الحمل",
+                "مدر بولي قوي؛ يُشرب بكثرة الماء معه",
+                "قد يقلل تأثير الأدوية التي تعتمد على إفراز كلوي",
+                "يُمنع في الحمل",
+                "آمن بالجرعات المعتادة",
+                "جفاف إذا لم يُشرب ماء كافٍ",
+                "الجفاف واضطراب الأملاح",
+                [("حصوات الكلى", "كوب 3 مرات يومياً مع ماء وفير", "منقوع")]),
+            new MonographSeed(
+                "قرفة", "Cinnamon", "Cinnamomum verum",
+                "سينامالدهيد، بوليفينولات، ألياف",
+                "حساسية، التهاب الكبد النشط (الأنواع الرخيصة بكميات كبيرة)",
+                "الأنواع الرديئة تحتوي كومارين؛ لا تُستخدم بكثرة",
+                "قد تقلل تأثير مضادات السكر — يُراقب السكر",
+                "الكميات الغذائية آمنة؛ الجرعات الكبيرة تُستشار في الحمل",
+                "آمن بالجرعات المعتادة",
+                "تهيج معدي بجرعات عالية",
+                "كميات كبيرة من الكومارين تضر الكبد",
+                [("ارتفاع سكر الدم البسيط", "نصف ملعقة مع الأكل", "مسحوق"), ("انتفاخ البطن", "كوب بعد الأكل", "منقوع")])
+        };
+
+        foreach (var seed in monographSeeds)
+        {
+            var monograph = new Monograph
+            {
+                NameAr = seed.NameAr,
+                NameEn = seed.NameEn,
+                ScientificName = seed.ScientificName,
+                ChemicalConstituents = seed.Constituents,
+                Contraindications = seed.Contraindications,
+                Warnings = seed.Warnings,
+                Interactions = seed.Interactions,
+                FertilityPregnancyLactation = seed.Pregnancy,
+                DrivingMachines = seed.Driving,
+                UndesirableEffects = seed.SideEffects,
+                Overdose = seed.Overdose
+            };
+
+            foreach (var use in seed.Uses)
+            {
+                var disease = diseases.First(candidate => candidate.NameAr == use.Disease);
+
+                monograph.Diseases.Add(new DiseaseMonograph
+                {
+                    Disease = disease,
+                    Dose = use.Dose,
+                    MethodOfUse = use.Method
+                });
+            }
+
+            db.Monographs.Add(monograph);
+        }
+
         // ---------------------------------------------------------------- activity log
 
         // The seeded sales, shifts and returns were not made through the API, so their log lines are
@@ -732,6 +913,20 @@ public static class DatabaseSeeder
             "Seed complete: {Users} users, {Items} items, {Stocks} stock batches, {Customers} patients, {Shifts} shifts, {Invoices} sales.",
             users.Length, items.Length, stocks.Count, customers.Count, shifts.Count, invoices.Count);
     }
+
+    private sealed record MonographSeed(
+        string NameAr,
+        string NameEn,
+        string ScientificName,
+        string Constituents,
+        string Contraindications,
+        string Warnings,
+        string Interactions,
+        string Pregnancy,
+        string Driving,
+        string SideEffects,
+        string Overdose,
+        (string Disease, string Dose, string Method)[] Uses);
 
     private sealed record ItemSeed(
         string Code,

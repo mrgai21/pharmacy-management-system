@@ -217,6 +217,8 @@ export const api = {
         query.set('pageSize', String(params.pageSize ?? 25));
         return request(`/api/audit?${query}`);
     },
+    herbs: (term) => request(term ? `/api/herbs?q=${encodeURIComponent(term)}` : '/api/herbs'),
+    herb: (id) => request(`/api/herbs/${id}`),
     backupStatus: () => request('/api/backup/status'),
     backupDownload: async () => {
         const token = tokenStore.get();
