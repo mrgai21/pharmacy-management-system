@@ -12,4 +12,7 @@ public sealed record CreatePurchaseCommand(
     string? SupplierInvoiceNo,
     DateTime? InvoiceDate,
     string? Notes,
+    decimal Discount,
+    decimal Expenses,
+    decimal Tax,
     IReadOnlyList<PurchaseLineInput> Lines) : ICommand<PurchaseDto>;

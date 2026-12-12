@@ -23,6 +23,7 @@ public sealed record PurchaseLineDto(
     ItemUnit Unit,
     string UnitLabel,
     decimal Quantity,
+    decimal BonusQuantity,
     decimal CostUnit,
     decimal SellPrice,
     decimal TotalCost,
@@ -53,5 +54,9 @@ public sealed record PurchaseDto(
     PurchaseInvoiceStatus Status,
     string StatusLabel,
     string? Notes,
+    decimal SubTotal,
+    decimal Discount,
+    decimal Expenses,
+    decimal Tax,
     decimal TotalCost,
     IReadOnlyList<PurchaseLineDto> Lines);

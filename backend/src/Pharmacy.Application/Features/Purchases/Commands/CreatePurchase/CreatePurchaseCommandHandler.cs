@@ -62,6 +62,16 @@ public sealed class CreatePurchaseCommandHandler : ICommandHandler<CreatePurchas
 
         var now = _clock.UtcNow;
         var invoiceDate = command.InvoiceDate?.Date ?? now.Date;
+        var subTotal = command.Lines.Sum(line => line.Quantity * line.CostUnit);
+
+        foreach (var (field, messages) in PurchaseInvoiceTotals.Validate(
+                     subTotal,
+                     command.Discount,
+                     command.Expenses,
+                     command.Tax))
+        {
+            errors[field] = messages;
+        }
 
         var invoice = new PurchaseInvoice
         {
@@ -102,6 +112,12 @@ public sealed class CreatePurchaseCommandHandler : ICommandHandler<CreatePurchas
                 continue;
             }
 
+            if (line.BonusQuantity < 0)
+            {
+                lineErrors[$"{key}.bonusQuantity"] = ["الكمية البونص لا تكون بالسالب."];
+                continue;
+            }
+
             if (line.ExpDate.Date <= invoiceDate)
             {
                 lineErrors[$"{key}.expDate"] = ["تاريخ الانتهاء يجب أن يكون بعد تاريخ الفاتورة."];
@@ -116,7 +132,10 @@ public sealed class CreatePurchaseCommandHandler : ICommandHandler<CreatePurchas
                 continue;
             }
 
-            var baseQuantity = line.Quantity * factor.Value;
+            var baseQuantity = PurchaseInvoiceTotals.StockedBaseQuantity(
+                line.Quantity,
+                line.BonusQuantity,
+                factor.Value);
 
             var purchaseLine = new PurchaseInvoiceItem
             {
@@ -126,6 +145,7 @@ public sealed class CreatePurchaseCommandHandler : ICommandHandler<CreatePurchas
                 CostUnit = line.CostUnit,
                 SellPrice = line.SellPrice,
                 TotalCost = line.Quantity * line.CostUnit,
+                BonusQuantity = line.BonusQuantity,
                 Batch = string.IsNullOrWhiteSpace(line.Batch) ? null : line.Batch.Trim(),
                 ExpDate = line.ExpDate.Date
             };
@@ -149,8 +169,17 @@ public sealed class CreatePurchaseCommandHandler : ICommandHandler<CreatePurchas
             return Error.Validation(lineErrors);
         }
 
-        invoice.SubTotal = invoice.Items.Sum(line => line.TotalCost);
-        invoice.TotalCost = invoice.SubTotal;
+        var totals = PurchaseInvoiceTotals.Calculate(
+            invoice.Items.Sum(line => line.TotalCost),
+            command.Discount,
+            command.Expenses,
+            command.Tax);
+
+        invoice.SubTotal = totals.SubTotal;
+        invoice.Discount = totals.Discount;
+        invoice.Expenses = totals.Expenses;
+        invoice.Tax = totals.Tax;
+        invoice.TotalCost = totals.Total;
 
         _purchases.Add(invoice);
         await _unitOfWork.SaveChangesAsync(cancellationToken);

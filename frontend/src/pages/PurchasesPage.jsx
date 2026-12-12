@@ -32,6 +32,9 @@ export function PurchasesPage() {
     const [branchId, setBranchId] = useState(0);
     const [invoiceNo, setInvoiceNo] = useState('');
     const [notes, setNotes] = useState('');
+    const [discount, setDiscount] = useState('0');
+    const [expenses, setExpenses] = useState('0');
+    const [tax, setTax] = useState('0');
     const [lines, setLines] = useState([emptyLine(1)]);
     const [saving, setSaving] = useState(false);
     const [fieldErrors, setFieldErrors] = useState({});
@@ -78,11 +81,12 @@ export function PurchasesPage() {
             }
         }
     }
-    const total = lines.reduce((sum, line) => {
+    const subTotal = lines.reduce((sum, line) => {
         const quantity = Number(line.quantity) || 0;
         const cost = Number(line.costUnit) || 0;
         return sum + quantity * cost;
     }, 0);
+    const total = subTotal - (Number(discount) || 0) + (Number(expenses) || 0) + (Number(tax) || 0);
     function updateLine(key, patch) {
         setLines((current) => current.map((line) => (line.key === key ? { ...line, ...patch } : line)));
     }
@@ -114,6 +118,9 @@ export function PurchasesPage() {
                 supplierInvoiceNo: invoiceNo || null,
                 invoiceDate: null,
                 notes: notes || null,
+                discount: Number(discount) || 0,
+                expenses: Number(expenses) || 0,
+                tax: Number(tax) || 0,
                 lines: lines
                     .filter((line) => line.itemId > 0)
                     .map((line) => ({
@@ -122,6 +129,7 @@ export function PurchasesPage() {
                     quantity: Number(line.quantity),
                     costUnit: Number(line.costUnit),
                     sellPrice: Number(line.sellPrice),
+                    bonusQuantity: Number(line.bonusQuantity) || 0,
                     batch: line.batch || null,
                     expDate: line.expDate
                 }))
@@ -277,7 +285,7 @@ export function PurchasesPage() {
               <div>
                 <h3 style={{ fontSize: 16 }}>فاتورة مشتريات جديدة</h3>
                 <div className="muted" style={{ fontSize: 12 }}>
-                  الإجمالي {total.toFixed(2)} ج.م — {lines.filter((line) => line.itemId > 0).length} سطر
+                  البنود {subTotal.toFixed(2)} − خصم {(Number(discount) || 0).toFixed(2)} + مصاريف {(Number(expenses) || 0).toFixed(2)} + ضريبة {(Number(tax) || 0).toFixed(2)} = {total.toFixed(2)} ج.م — {lines.filter((line) => line.itemId > 0).length} سطر
                 </div>
               </div>
               <button type="button" className="btn btn--ghost" onClick={() => setFormOpen(false)}>
@@ -313,6 +321,21 @@ export function PurchasesPage() {
                 <label htmlFor="notes">ملاحظات</label>
                 <input id="notes" value={notes} onChange={(event) => setNotes(event.target.value)}/>
               </div>
+
+              <div className="field field--plain">
+                <label htmlFor="discount">خصم الفاتورة</label>
+                <input id="discount" value={discount} onChange={(event) => setDiscount(event.target.value)} inputMode="decimal"/>
+              </div>
+
+              <div className="field field--plain">
+                <label htmlFor="expenses">مصاريف الفاتورة</label>
+                <input id="expenses" value={expenses} onChange={(event) => setExpenses(event.target.value)} inputMode="decimal"/>
+              </div>
+
+              <div className="field field--plain">
+                <label htmlFor="tax">ضريبة الفاتورة</label>
+                <input id="tax" value={tax} onChange={(event) => setTax(event.target.value)} inputMode="decimal"/>
+              </div>
             </div>
 
             <div className="section-title">
@@ -329,6 +352,7 @@ export function PurchasesPage() {
                     <th>الصنف</th>
                     <th>الوحدة</th>
                     <th>الكمية</th>
+                    <th>بونص</th>
                     <th>سعر التكلفة</th>
                     <th>سعر البيع</th>
                     <th>الدفعة</th>
@@ -359,6 +383,9 @@ export function PurchasesPage() {
                         </td>
                         <td>
                           <input value={line.quantity} onChange={(event) => updateLine(line.key, { quantity: event.target.value })} inputMode="decimal" style={{ width: 80 }}/>
+                        </td>
+                        <td>
+                          <input value={line.bonusQuantity ?? '0'} onChange={(event) => updateLine(line.key, { bonusQuantity: event.target.value })} inputMode="decimal" style={{ width: 70 }}/>
                         </td>
                         <td>
                           <input value={line.costUnit} onChange={(event) => updateLine(line.key, { costUnit: event.target.value })} inputMode="decimal" style={{ width: 90 }}/>

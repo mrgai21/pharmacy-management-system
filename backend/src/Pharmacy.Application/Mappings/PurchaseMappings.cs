@@ -21,6 +21,10 @@ public static class PurchaseMappings
             invoice.Status,
             invoice.Status.ToArabic(),
             invoice.Notes,
+            invoice.SubTotal,
+            invoice.Discount,
+            invoice.Expenses,
+            invoice.Tax,
             invoice.TotalCost,
             invoice.Items
                 .OrderBy(line => line.Id)
@@ -32,6 +36,7 @@ public static class PurchaseMappings
                     line.UnitUsed,
                     line.UnitUsed.ToArabic(),
                     line.Quantity,
+                    line.BonusQuantity,
                     line.CostUnit,
                     line.SellPrice,
                     line.TotalCost,

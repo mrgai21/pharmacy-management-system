@@ -9,5 +9,6 @@ public sealed record PurchaseLineInput(
     decimal Quantity,
     decimal CostUnit,
     decimal SellPrice,
+    decimal BonusQuantity,
     string? Batch,
     DateTime ExpDate);
