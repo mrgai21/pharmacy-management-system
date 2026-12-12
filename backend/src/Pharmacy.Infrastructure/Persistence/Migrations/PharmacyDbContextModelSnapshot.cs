@@ -16,7 +16,7 @@ partial class PharmacyDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261212184847_RecordSalesReturnSettlement";
+    public override string LastMigrationId => "20261212185715_AddStockReconciliation";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -664,6 +664,7 @@ partial class PharmacyDbContextModelSnapshot : ModelSnapshot
                     .HasColumnName("PurchaseInvoiceItemId");
 
                 b.Property<decimal>("Quantity")
+                    .IsConcurrencyToken()
                     .HasColumnType("decimal(18,3)")
                     .HasColumnName("Quantity");
 
@@ -1530,6 +1531,43 @@ partial class PharmacyDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("ShortageItems");
             });
 
+        modelBuilder.Entity("Pharmacy.Domain.Entities.StockAdjustment", b =>
+            {
+                var id = b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("int");
+
+                SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
+
+                b.Property<decimal>("CountedQuantity")
+                    .HasColumnType("decimal(18,3)");
+
+                b.Property<decimal>("PreviousQuantity")
+                    .HasColumnType("decimal(18,3)");
+
+                b.Property<string>("Reason")
+                    .IsRequired()
+                    .HasMaxLength(300)
+                    .HasColumnType("nvarchar(300)");
+
+                b.Property<DateTime>("RecordedAt")
+                    .HasColumnType("datetime2");
+
+                b.Property<int>("StockId")
+                    .HasColumnType("int");
+
+                b.Property<int>("UserId")
+                    .HasColumnType("int");
+
+                b.HasKey("Id");
+
+                b.HasIndex("UserId");
+
+                b.HasIndex("StockId", "RecordedAt");
+
+                b.ToTable("StockAdjustments");
+            });
+
         modelBuilder.Entity("Pharmacy.Domain.Entities.Supplier", b =>
             {
                 var id = b.Property<int>("Id")
@@ -2204,6 +2242,25 @@ partial class PharmacyDbContextModelSnapshot : ModelSnapshot
                     .IsRequired();
 
                 b.Navigation("Item");
+
+                b.Navigation("User");
+            });
+
+        modelBuilder.Entity("Pharmacy.Domain.Entities.StockAdjustment", b =>
+            {
+                b.HasOne("Pharmacy.Domain.Entities.InventoryStock", "Stock")
+                    .WithMany()
+                    .HasForeignKey("StockId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.HasOne("Pharmacy.Domain.Entities.AppUser", "User")
+                    .WithMany()
+                    .HasForeignKey("UserId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.Navigation("Stock");
 
                 b.Navigation("User");
             });

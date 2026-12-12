@@ -3,6 +3,8 @@ using Microsoft.AspNetCore.Mvc;
 using Pharmacy.Application.Common.Messaging;
 using Pharmacy.Application.Common.Models;
 using Pharmacy.Application.Features.Inventory.Commands.AddStock;
+using Pharmacy.Application.Features.Inventory.Commands.ReconcileStock;
+using Pharmacy.Application.Features.Inventory.Queries.GetStockAdjustments;
 using Pharmacy.Application.Features.Inventory.Queries.GetStock;
 
 namespace Pharmacy.Api.Controllers;
@@ -28,6 +30,17 @@ public sealed class InventoryController : ApiControllerBase
         FromResult(await _sender.SendAsync(
             new GetStockQuery(itemId, branchId, includeExpired, page, pageSize),
             cancellationToken));
+
+    [HttpPost("stock/{stockId:int}/adjustments")]
+    [Authorize(Roles = "Administrator,Pharmacist,Supervisor")]
+    public async Task<IActionResult> Reconcile(int stockId, ReconcileStockRequest request, CancellationToken cancellationToken) =>
+        FromResult(await _sender.SendAsync(new ReconcileStockCommand(stockId, request.ExpectedQuantity, request.CountedQuantity, request.Reason), cancellationToken), StatusCodes.Status201Created);
+
+    [HttpGet("stock/{stockId:int}/adjustments")]
+    [Authorize(Roles = "Administrator,Pharmacist,Supervisor")]
+    public async Task<IActionResult> Adjustments(int stockId, [FromQuery] int page = 1, [FromQuery] int pageSize = 20,
+        CancellationToken cancellationToken = default) =>
+        FromResult(await _sender.SendAsync(new GetStockAdjustmentsQuery(stockId, page, pageSize), cancellationToken));
 
     /// <summary>Records an opening or adjusted stock batch, in the item's base unit.</summary>
     [HttpPost("stock")]

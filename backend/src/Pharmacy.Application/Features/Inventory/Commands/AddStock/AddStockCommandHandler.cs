@@ -97,9 +97,7 @@ public sealed class AddStockCommandHandler : ICommandHandler<AddStockCommand, St
 
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-        var saved = (await _stock.GetBatchesAsync(
-            new StockQuery(command.ItemId, command.BranchId, true, 1, 1),
-            cancellationToken)).FirstOrDefault(b => b.Id == stock.Id);
+        var saved = await _stock.GetForAdjustmentAsync(stock.Id, cancellationToken);
 
         return saved!.ToDto(_clock.UtcNow);
     }

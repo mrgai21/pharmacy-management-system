@@ -12,6 +12,8 @@ using Pharmacy.Application.Features.Audit.Queries.GetAuditEntries;
 using Pharmacy.Application.Features.Auth.Commands.Login;
 using Pharmacy.Application.Features.Inventory;
 using Pharmacy.Application.Features.Inventory.Commands.AddStock;
+using Pharmacy.Application.Features.Inventory.Commands.ReconcileStock;
+using Pharmacy.Application.Features.Inventory.Queries.GetStockAdjustments;
 using Pharmacy.Application.Features.Inventory.Queries.GetStock;
 using Pharmacy.Application.Features.Herbs.Queries.GetHerb;
 using Pharmacy.Application.Features.Herbs.Queries.SearchHerbs;
@@ -104,6 +106,8 @@ public static class DependencyInjection
         // Inventory
         services.AddScoped<IQueryHandler<GetStockQuery, PagedResult<StockBatchDto>>, GetStockQueryHandler>();
         services.AddScoped<ICommandHandler<AddStockCommand, StockBatchDto>, AddStockCommandHandler>();
+        services.AddScoped<ICommandHandler<ReconcileStockCommand, StockAdjustmentDto>, ReconcileStockCommandHandler>();
+        services.AddScoped<IQueryHandler<GetStockAdjustmentsQuery, PagedResult<StockAdjustmentDto>>, GetStockAdjustmentsQueryHandler>();
 
         // Prescriptions
         services.AddScoped<ICommandHandler<CreatePrescriptionCommand, PrescriptionDto>, CreatePrescriptionCommandHandler>();

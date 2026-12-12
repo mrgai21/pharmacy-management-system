@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Pharmacy.Application.Common.Abstractions;
 using Pharmacy.Domain.Entities;
+using Pharmacy.Application.Common.Models;
 
 namespace Pharmacy.Infrastructure.Persistence.Repositories;
 
@@ -57,6 +58,23 @@ public sealed class InventoryStockRepository : IInventoryStockRepository
             .ThenBy(stock => stock.Id)
             .ToListAsync(cancellationToken);
     }
+
+    public Task<InventoryStock?> GetForAdjustmentAsync(int stockId, CancellationToken cancellationToken) =>
+        _db.InventoryStocks.Include(batch => batch.Item).Include(batch => batch.Branch)
+            .SingleOrDefaultAsync(batch => batch.Id == stockId, cancellationToken);
+
+    public async Task<PagedResult<StockAdjustment>> GetAdjustmentsAsync(
+        int stockId, int page, int pageSize, CancellationToken cancellationToken)
+    {
+        var query = _db.StockAdjustments.AsNoTracking().Where(row => row.StockId == stockId);
+        var total = await query.CountAsync(cancellationToken);
+        var rows = await query.Include(row => row.User).ThenInclude(user => user.Employee)
+            .OrderByDescending(row => row.RecordedAt).ThenByDescending(row => row.Id)
+            .Skip((page - 1) * pageSize).Take(pageSize).ToListAsync(cancellationToken);
+        return new PagedResult<StockAdjustment>(rows, page, pageSize, total);
+    }
+
+    public void AddAdjustment(StockAdjustment entry) => _db.StockAdjustments.Add(entry);
 
     public void Add(InventoryStock stock) => _db.InventoryStocks.Add(stock);
 

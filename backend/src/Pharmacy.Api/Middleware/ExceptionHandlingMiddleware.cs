@@ -1,5 +1,6 @@
 using System.Net;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 
 namespace Pharmacy.Api.Middleware;
 
@@ -23,6 +24,17 @@ public sealed class ExceptionHandlingMiddleware
         try
         {
             await _next(context);
+        }
+        catch (DbUpdateConcurrencyException) when (!context.Response.HasStarted)
+        {
+            context.Response.Clear();
+            context.Response.StatusCode = StatusCodes.Status409Conflict;
+            await context.Response.WriteAsJsonAsync(new ProblemDetails
+            {
+                Status = StatusCodes.Status409Conflict,
+                Title = "تغيّرت البيانات أثناء الحفظ. حدّث الصفحة وراجع العملية قبل المحاولة مرة أخرى.",
+                Instance = context.Request.Path
+            });
         }
         catch (Exception exception)
         {

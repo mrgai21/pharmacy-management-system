@@ -74,6 +74,10 @@ export const api = {
         method: 'POST',
         body: JSON.stringify(body)
     }),
+    reconcileStock: (id, input) => request(`/api/inventory/stock/${id}/adjustments`, {
+        method: 'POST', body: JSON.stringify(input)
+    }),
+    stockAdjustments: (id, page = 1) => request(`/api/inventory/stock/${id}/adjustments?page=${page}`),
     inventoryStock: (includeExpired) => request(`/api/inventory/stock?includeExpired=${includeExpired}&pageSize=100`),
     referenceData: () => request('/api/reference-data/items'),
     currentShift: () => request('/api/shifts/current'),

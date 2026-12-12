@@ -1,4 +1,5 @@
 using Pharmacy.Domain.Entities;
+using Pharmacy.Application.Common.Models;
 
 namespace Pharmacy.Application.Common.Abstractions;
 
@@ -28,5 +29,8 @@ public interface IInventoryStockRepository
         DateTime asOf,
         CancellationToken cancellationToken);
 
+    Task<InventoryStock?> GetForAdjustmentAsync(int stockId, CancellationToken cancellationToken);
+    Task<PagedResult<StockAdjustment>> GetAdjustmentsAsync(int stockId, int page, int pageSize, CancellationToken cancellationToken);
+    void AddAdjustment(StockAdjustment entry);
     void Add(InventoryStock stock);
 }

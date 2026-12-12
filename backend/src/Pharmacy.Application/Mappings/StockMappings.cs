@@ -6,6 +6,11 @@ namespace Pharmacy.Application.Mappings;
 
 public static class StockMappings
 {
+    public static StockAdjustmentDto ToDto(this StockAdjustment entry) =>
+        new(entry.Id, entry.StockId, entry.PreviousQuantity, entry.CountedQuantity,
+            entry.CountedQuantity - entry.PreviousQuantity, entry.Reason, entry.RecordedAt,
+            entry.User.Employee?.FullName ?? entry.User.UserName);
+
     public static StockBatchDto ToDto(this InventoryStock stock, DateTime utcNow)
     {
         var expDate = stock.ExpDate.Date;

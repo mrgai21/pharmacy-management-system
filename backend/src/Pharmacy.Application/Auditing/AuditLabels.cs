@@ -29,6 +29,7 @@ public static class AuditLabels
         ["CreateGeneralReturnCommand"] = ("تسجيل مرتجع بدون فاتورة", "GeneralReturn"),
         ["RecordCustomerPaymentCommand"] = ("تحصيل دفعة من حساب عميل", "CustomerCreditEntry"),
         ["AdjustCustomerAccountCommand"] = ("تسوية حساب عميل", "CustomerCreditEntry"),
+        ["ReconcileStockCommand"] = ("تسوية كمية دفعة بعد الجرد", "StockAdjustment"),
         ["UpdateSettingsCommand"] = ("تعديل إعدادات الصيدلية", "Setting")
     };
 

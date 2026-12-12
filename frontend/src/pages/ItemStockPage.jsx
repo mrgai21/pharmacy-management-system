@@ -1,9 +1,14 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { api, ApiError } from '../api/client';
+import { useAuth } from '../auth/AuthContext';
+import { StockCountPanel } from '../components/StockCountPanel';
 export function ItemStockPage() {
     const { id } = useParams();
     const itemId = Number(id);
+    const { user } = useAuth();
+    const canAdjust = ['Administrator', 'Pharmacist', 'Supervisor'].includes(user?.role);
+    const [selected, setSelected] = useState(null);
     const [item, setItem] = useState(null);
     const [batches, setBatches] = useState([]);
     const [includeExpired, setIncludeExpired] = useState(true);
@@ -19,9 +24,11 @@ export function ItemStockPage() {
             const [detail, stock] = await Promise.all([api.item(itemId), api.itemStock(itemId, includeExpired)]);
             setItem(detail);
             setBatches(stock.items);
+            return true;
         }
         catch (exception) {
             setError(exception instanceof ApiError ? exception.message : 'تعذر تحميل بيانات الصنف.');
+            return false;
         }
     }, [itemId, includeExpired]);
     useEffect(() => {
@@ -93,6 +100,7 @@ export function ItemStockPage() {
                   <th>تكلفة الوحدة</th>
                   <th>الفرع</th>
                   <th>الحالة</th>
+                  {canAdjust && <th>الجرد</th>}
                 </tr>
               </thead>
               <tbody>
@@ -107,13 +115,19 @@ export function ItemStockPage() {
                     <td>
                       {row.isExpired ? (<span className="badge badge--danger">منتهية</span>) : row.daysToExpiry <= 90 ? (<span className="badge badge--warning">قاربت على الانتهاء ({row.daysToExpiry} يوم)</span>) : (<span className="badge badge--success">سارية</span>)}
                     </td>
+                    {canAdjust && <td><button type="button" className="link-button" onClick={() => setSelected(row.stockId)}>تسوية الجرد</button></td>}
                   </tr>))}
               </tbody>
             </table>
           </div>)}
       </div>
 
-      <form className="card" onSubmit={addBatch}>
+      {canAdjust && batches.find((row) => row.stockId === selected) && (
+        <StockCountPanel key={selected} batch={batches.find((row) => row.stockId === selected)}
+          onRefresh={load} onClose={() => setSelected(null)} />
+      )}
+
+      {canAdjust && <form className="card" onSubmit={addBatch}>
         <div className="card__header">
           <h3 style={{ fontSize: 16 }}>إضافة دفعة (رصيد افتتاحي أو تسوية)</h3>
         </div>
@@ -140,6 +154,6 @@ export function ItemStockPage() {
             {saving ? 'جارٍ الحفظ…' : 'إضافة الدفعة'}
           </button>
         </div>
-      </form>
+      </form>}
     </>);
 }

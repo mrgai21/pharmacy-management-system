@@ -50,6 +50,7 @@ public sealed class InventoryStockConfiguration : IEntityTypeConfiguration<Inven
 {
     public void Configure(EntityTypeBuilder<InventoryStock> builder)
     {
+        builder.Property(x => x.Quantity).IsConcurrencyToken();
         builder.HasIndex(x => new { x.ItemId, x.BranchId, x.ExpDate });
         builder.HasIndex(x => x.ExpDate);
 
@@ -155,5 +156,15 @@ public sealed class SalesInvoiceItemStockConfiguration : IEntityTypeConfiguratio
             .WithMany(x => x.SalesAllocations)
             .HasForeignKey(x => x.InventoryStockId)
             .OnDelete(DeleteBehavior.Restrict);
+    }
+}
+
+public sealed class StockAdjustmentConfiguration : IEntityTypeConfiguration<StockAdjustment>
+{
+    public void Configure(EntityTypeBuilder<StockAdjustment> builder)
+    {
+        builder.HasIndex(x => new { x.StockId, x.RecordedAt });
+        builder.HasOne(x => x.Stock).WithMany().HasForeignKey(x => x.StockId).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne(x => x.User).WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Restrict);
     }
 }

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { api, ApiError } from '../api/client';
 export function InventoryPage() {
     const [batches, setBatches] = useState([]);
@@ -41,7 +42,7 @@ export function InventoryPage() {
               <tbody>
                 {batches.map((row) => (<tr key={row.stockId}>
                     <td>
-                      <div style={{ fontWeight: 600 }}>{row.itemNameAr}</div>
+                      <Link className="link-button" to={`/items/${row.itemId}/stock`}>{row.itemNameAr}</Link>
                       <div className="muted" style={{ fontSize: 12 }}>
                         {row.itemCode}
                       </div>
