@@ -60,6 +60,10 @@ builder.Services
 
 builder.Services.AddAuthorization();
 
+// Endpoints guarded by a permission key: "perm:items.create" is the whole wiring.
+builder.Services.AddSingleton<Microsoft.AspNetCore.Authorization.IAuthorizationPolicyProvider, Pharmacy.Api.Security.PermissionPolicyProvider>();
+builder.Services.AddSingleton<Microsoft.AspNetCore.Authorization.IAuthorizationHandler, Pharmacy.Api.Security.PermissionAuthorizationHandler>();
+
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("Frontend", policy => policy

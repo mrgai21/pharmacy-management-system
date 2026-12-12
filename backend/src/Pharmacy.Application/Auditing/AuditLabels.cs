@@ -32,7 +32,10 @@ public static class AuditLabels
         ["SaveSupplierCommand"] = ("حفظ بيانات مورد", "Supplier"),
         ["MarkInventoryAlertReadCommand"] = ("قراءة تنبيه مخزون", "InventoryAlert"),
         ["ReconcileStockCommand"] = ("تسوية كمية دفعة بعد الجرد", "StockAdjustment"),
-        ["UpdateSettingsCommand"] = ("تعديل إعدادات الصيدلية", "Setting")
+        ["UpdateSettingsCommand"] = ("تعديل إعدادات الصيدلية", "Setting"),
+        ["CreateUserCommand"] = ("إضافة مستخدم جديد", "User"),
+        ["UpdateUserCommand"] = ("تعديل بيانات مستخدم وصلاحياته", "User"),
+        ["ResetUserPasswordCommand"] = ("تغيير كلمة مرور مستخدم", "User")
     };
 
     public static bool TryGet(string action, out string summary, out string entity)

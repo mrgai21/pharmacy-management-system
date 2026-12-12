@@ -35,7 +35,7 @@ public sealed class PurchasesController : ApiControllerBase
         FromResult(await _sender.SendAsync(new GetPurchaseQuery(id), cancellationToken));
 
     [HttpPost]
-    [Authorize(Roles = "Administrator,Pharmacist")]
+    [Authorize(Policy = "perm:purchases.create")]
     [ProducesResponseType<PurchaseDto>(StatusCodes.Status201Created)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> Create(
@@ -47,7 +47,7 @@ public sealed class PurchasesController : ApiControllerBase
 
     /// <summary>Changes the selling price on the invoice's lines, so the counter charges the new price.</summary>
     [HttpPut("{id:int}/prices")]
-    [Authorize(Roles = "Administrator,Pharmacist")]
+    [Authorize(Policy = "perm:purchases.create")]
     [ProducesResponseType<PurchaseDto>(StatusCodes.Status200OK)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]

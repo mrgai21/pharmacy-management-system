@@ -55,7 +55,7 @@ public sealed class ItemsController : ApiControllerBase
 
     /// <summary>Creates an item. The system assigns the item code.</summary>
     [HttpPost]
-    [Authorize(Roles = "Administrator,Pharmacist")]
+    [Authorize(Policy = "perm:items.create")]
     [ProducesResponseType<ItemDetailDto>(StatusCodes.Status201Created)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> CreateItem([FromBody] ItemInput input, CancellationToken cancellationToken) =>
@@ -65,7 +65,7 @@ public sealed class ItemsController : ApiControllerBase
 
     /// <summary>Updates an item's editable fields. The code cannot be changed.</summary>
     [HttpPut("{id:int}")]
-    [Authorize(Roles = "Administrator,Pharmacist")]
+    [Authorize(Policy = "perm:items.update")]
     [ProducesResponseType<ItemDetailDto>(StatusCodes.Status200OK)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]

@@ -38,6 +38,7 @@ public sealed class CustomersController : ApiControllerBase
     /// </summary>
     [HttpPost]
     [Authorize(Roles = "Administrator,Pharmacist")]
+    [Authorize(Policy = "perm:customers.manage")]
     [ProducesResponseType<CustomerDto>(StatusCodes.Status201Created)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> Register(
@@ -60,6 +61,7 @@ public sealed class CustomersController : ApiControllerBase
     /// </summary>
     [HttpPut("{id:int}")]
     [Authorize(Roles = "Administrator,Pharmacist")]
+    [Authorize(Policy = "perm:customers.manage")]
     [ProducesResponseType<CustomerDto>(StatusCodes.Status200OK)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> Update(
@@ -79,6 +81,7 @@ public sealed class CustomersController : ApiControllerBase
             cancellationToken));
 
     [HttpPut("{id:int}/chronic-diseases")]
+    [Authorize(Policy = "perm:customers.manage")]
     [ProducesResponseType<CustomerDto>(StatusCodes.Status200OK)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
@@ -106,6 +109,7 @@ public sealed class CustomersController : ApiControllerBase
 
     /// <summary>A payment against what the patient owes. Cash goes into the employee's open drawer.</summary>
     [HttpPost("{id:int}/payments")]
+    [Authorize(Policy = "perm:customers.manage")]
     [ProducesResponseType<CustomerAccountDto>(StatusCodes.Status200OK)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]

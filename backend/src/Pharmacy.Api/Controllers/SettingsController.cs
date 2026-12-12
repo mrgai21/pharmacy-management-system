@@ -12,7 +12,6 @@ namespace Pharmacy.Api.Controllers;
 /// name prints on every receipt and the return window is a promise to every patient.
 /// </summary>
 [Route("api/settings")]
-[Authorize(Roles = "Administrator")]
 public sealed class SettingsController : ApiControllerBase
 {
     private readonly ISender _sender;
@@ -25,6 +24,7 @@ public sealed class SettingsController : ApiControllerBase
         FromResult(await _sender.SendAsync(new GetSettingsQuery(), cancellationToken));
 
     [HttpPut]
+    [Authorize(Policy = "perm:settings.manage")]
     [ProducesResponseType<SettingsDto>(StatusCodes.Status200OK)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> Update(

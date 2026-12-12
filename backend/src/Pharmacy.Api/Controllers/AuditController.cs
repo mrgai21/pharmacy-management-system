@@ -8,7 +8,7 @@ namespace Pharmacy.Api.Controllers;
 
 /// <summary>The activity log: who did what, when, and on which record.</summary>
 [Route("api/audit")]
-[Authorize(Roles = "Administrator,Supervisor")]
+[Authorize(Policy = "perm:audit.view")]
 public sealed class AuditController : ApiControllerBase
 {
     private readonly ISender _sender;

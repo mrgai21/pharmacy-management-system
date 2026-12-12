@@ -22,7 +22,7 @@ public sealed class SalesController : ApiControllerBase
 
     /// <summary>Records a sale against the caller's open shift and returns it with its receipt data.</summary>
     [HttpPost]
-    [Authorize(Roles = "Administrator,Pharmacist,Cashier")]
+    [Authorize(Policy = "perm:sales.create")]
     [ProducesResponseType<SaleDto>(StatusCodes.Status201Created)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> Create([FromBody] CreateSaleCommand command, CancellationToken cancellationToken) =>

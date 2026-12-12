@@ -39,7 +39,7 @@ public sealed class ReturnsController : ApiControllerBase
         FromResult(await _sender.SendAsync(new GetSalesReturnQuery(id), cancellationToken));
 
     [HttpPost("sales")]
-    [Authorize(Roles = "Administrator,Pharmacist,Cashier")]
+    [Authorize(Policy = "perm:sales.return")]
     [ProducesResponseType<SalesReturnDto>(StatusCodes.Status201Created)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> CreateSalesReturn(
@@ -65,7 +65,7 @@ public sealed class ReturnsController : ApiControllerBase
         FromResult(await _sender.SendAsync(new GetGeneralReturnQuery(id), cancellationToken));
 
     [HttpPost("general")]
-    [Authorize(Roles = "Administrator,Pharmacist")]
+    [Authorize(Policy = "perm:sales.return")]
     [ProducesResponseType<GeneralReturnDto>(StatusCodes.Status201Created)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> CreateGeneralReturn(

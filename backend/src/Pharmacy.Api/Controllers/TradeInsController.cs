@@ -21,6 +21,7 @@ public sealed class TradeInsController : ApiControllerBase
     public TradeInsController(ISender sender) => _sender = sender;
 
     [HttpPost]
+    [Authorize(Policy = "perm:sales.return")]
     [ProducesResponseType<TradeInDto>(StatusCodes.Status201Created)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> Create(

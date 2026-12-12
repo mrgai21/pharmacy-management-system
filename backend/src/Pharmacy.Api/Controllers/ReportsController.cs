@@ -9,7 +9,7 @@ namespace Pharmacy.Api.Controllers;
 
 /// <summary>The reports the supervisor reads: sales over a period, and where the stock money sits.</summary>
 [Route("api/reports")]
-[Authorize(Roles = "Administrator,Supervisor,Pharmacist")]
+[Authorize(Policy = "perm:reports.view")]
 public sealed class ReportsController : ApiControllerBase
 {
     private readonly ISender _sender;

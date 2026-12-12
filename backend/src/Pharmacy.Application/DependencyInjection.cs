@@ -59,6 +59,11 @@ using Pharmacy.Application.Features.Suppliers.Queries.GetSuppliers;
 using Pharmacy.Application.Features.Suppliers.Queries.FindSuppliers;
 using Pharmacy.Application.Features.Suppliers.Commands.SaveSupplier;
 using Pharmacy.Application.Features.Users.Queries.GetUsers;
+using Pharmacy.Application.Features.Users.Queries.GetUserFormOptions;
+using Pharmacy.Application.Features.Users.Commands.CreateUser;
+using Pharmacy.Application.Features.Users.Commands.UpdateUser;
+using Pharmacy.Application.Features.Users.Commands.ResetUserPassword;
+using Pharmacy.Application.DTOs.Users;
 using Pharmacy.Application.Features.Customers.Queries.SearchCustomers;
 using Pharmacy.Application.Features.Prescriptions;
 using Pharmacy.Application.Features.Prescriptions.Commands.CreatePrescription;
@@ -154,6 +159,10 @@ public static class DependencyInjection
         services.AddScoped<ICommandHandler<SaveSupplierCommand, SupplierDto>, SaveSupplierCommandHandler>();
         services.AddScoped<IQueryHandler<GetSuppliersQuery, IReadOnlyList<SupplierDto>>, GetSuppliersQueryHandler>();
         services.AddScoped<IQueryHandler<GetUsersQuery, IReadOnlyList<UserListItemDto>>, GetUsersQueryHandler>();
+        services.AddScoped<IQueryHandler<GetUserFormOptionsQuery, UserFormOptionsDto>, GetUserFormOptionsQueryHandler>();
+        services.AddScoped<ICommandHandler<CreateUserCommand, UserListItemDto>, CreateUserCommandHandler>();
+        services.AddScoped<ICommandHandler<UpdateUserCommand, UserListItemDto>, UpdateUserCommandHandler>();
+        services.AddScoped<ICommandHandler<ResetUserPasswordCommand, bool>, ResetUserPasswordCommandHandler>();
 
         services.AddScoped<IQueryHandler<SearchHerbsQuery, IReadOnlyList<HerbSummaryDto>>, SearchHerbsQueryHandler>();
         services.AddScoped<IQueryHandler<GetMedicationPlansQuery, IReadOnlyList<MedicationPlanDto>>, GetMedicationPlansQueryHandler>();

@@ -22,12 +22,12 @@ public sealed class SuppliersController : ApiControllerBase
         FromResult(await _sender.SendAsync(new FindSuppliersQuery(search, page, pageSize), ct));
 
     [HttpPost]
-    [Authorize(Roles = "Administrator")]
+    [Authorize(Policy = "perm:purchases.create")]
     public async Task<IActionResult> Create(SaveSupplierRequest request, CancellationToken ct) =>
         FromResult(await _sender.SendAsync(new SaveSupplierCommand(null, request), ct), StatusCodes.Status201Created);
 
     [HttpPut("{id:int}")]
-    [Authorize(Roles = "Administrator")]
+    [Authorize(Policy = "perm:purchases.create")]
     public async Task<IActionResult> Update(int id, SaveSupplierRequest request, CancellationToken ct) =>
         FromResult(await _sender.SendAsync(new SaveSupplierCommand(id, request), ct));
 

@@ -110,8 +110,8 @@ public static class DatabaseSeeder
         var users = new[]
         {
             NewUser("admin", hasher.Hash(configuration["Seed:AdminPassword"] ?? "Admin@12345"), UserRole.Administrator, employees[0], 100m, permissionEntities),
-            NewUser("pharmacist", hasher.Hash(configuration["Seed:PharmacistPassword"] ?? "Pharmacist@123"), UserRole.Pharmacist, employees[1], 10m, permissionEntities.Where(p => p.Key is "items.read" or "items.create" or "items.update" or "inventory.read" or "inventory.adjust" or "sales.create" or "sales.return" or "customers.manage")),
-            NewUser("cashier", hasher.Hash(configuration["Seed:CashierPassword"] ?? "Cashier@123"), UserRole.Cashier, employees[2], 5m, permissionEntities.Where(p => p.Key is "items.read" or "sales.create" or "customers.manage")),
+            NewUser("pharmacist", hasher.Hash(configuration["Seed:PharmacistPassword"] ?? "Pharmacist@123"), UserRole.Pharmacist, employees[1], 10m, permissionEntities.Where(p => p.Key is "items.read" or "items.create" or "items.update" or "inventory.read" or "inventory.adjust" or "purchases.create" or "sales.create" or "sales.return" or "customers.manage" or "reports.view")),
+            NewUser("cashier", hasher.Hash(configuration["Seed:CashierPassword"] ?? "Cashier@123"), UserRole.Cashier, employees[2], 5m, permissionEntities.Where(p => p.Key is "items.read" or "sales.create" or "sales.return" or "customers.manage")),
             NewUser("supervisor", hasher.Hash(configuration["Seed:SupervisorPassword"] ?? "Supervisor@123"), UserRole.Supervisor, employees[3], 25m, permissionEntities.Where(p => p.Key is "items.read" or "inventory.read" or "inventory.adjust" or "reports.view" or "audit.view")),
             NewUser("pharmacist2", hasher.Hash(configuration["Seed:PharmacistPassword"] ?? "Pharmacist@123"), UserRole.Pharmacist, employees[4], 10m, permissionEntities.Where(p => p.Key is "items.read" or "inventory.read" or "sales.create" or "customers.manage"))
         };

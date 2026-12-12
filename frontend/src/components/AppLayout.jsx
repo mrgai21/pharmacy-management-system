@@ -4,6 +4,8 @@ import { BoxIcon, PillIcon } from './Icons';
 import { ShiftIndicator } from './ShiftIndicator';
 export function AppLayout() {
     const { user, signOut } = useAuth();
+    // A screen the account has no right to is not offered in the menu; the API refuses it as well.
+    const can = (key) => user?.role === 'Administrator' || (user?.permissions ?? []).includes(key);
     return (<div className="shell">
       <aside className="sidebar">
         <div className="sidebar__brand">
@@ -57,10 +59,10 @@ export function AppLayout() {
             الأعشاب الطبية
           </NavLink>
           <span className="sidebar__group">المشتريات</span>
-          <NavLink to="/purchases" className={({ isActive }) => `sidebar__link${isActive ? ' sidebar__link--active' : ''}`}>
+          {can('purchases.create') && (<NavLink to="/purchases" className={({ isActive }) => `sidebar__link${isActive ? ' sidebar__link--active' : ''}`}>
             <BoxIcon />
             فواتير المشتريات
-          </NavLink>
+          </NavLink>)}
           <span className="sidebar__group">المخزون</span>
           <NavLink to="/inventory" className={({ isActive }) => `sidebar__link${isActive ? ' sidebar__link--active' : ''}`}>
             <BoxIcon />
@@ -71,26 +73,26 @@ export function AppLayout() {
             <BoxIcon />
             الوردية والدرج
           </NavLink>
-          <NavLink to="/users" className={({ isActive }) => `sidebar__link${isActive ? ' sidebar__link--active' : ''}`}>
+          {can('users.manage') && (<NavLink to="/users" className={({ isActive }) => `sidebar__link${isActive ? ' sidebar__link--active' : ''}`}>
             <BoxIcon />
             المستخدمون
-          </NavLink>
+          </NavLink>)}
           <NavLink to="/returns" className={({ isActive }) => `sidebar__link${isActive ? ' sidebar__link--active' : ''}`}>
             <BoxIcon />
             المرتجعات
           </NavLink>
-          <NavLink to="/reports" className={({ isActive }) => `sidebar__link${isActive ? ' sidebar__link--active' : ''}`}>
+          {can('reports.view') && (<NavLink to="/reports" className={({ isActive }) => `sidebar__link${isActive ? ' sidebar__link--active' : ''}`}>
             <BoxIcon />
             التقارير
-          </NavLink>
-          <NavLink to="/audit" className={({ isActive }) => `sidebar__link${isActive ? ' sidebar__link--active' : ''}`}>
+          </NavLink>)}
+          {can('audit.view') && (<NavLink to="/audit" className={({ isActive }) => `sidebar__link${isActive ? ' sidebar__link--active' : ''}`}>
             <BoxIcon />
             سجل النشاط
-          </NavLink>
-          {user?.role === 'Administrator' && (<NavLink to="/settings" className={({ isActive }) => `sidebar__link${isActive ? ' sidebar__link--active' : ''}`}>
-              <BoxIcon />
-              إعدادات الصيدلية
-            </NavLink>)}
+          </NavLink>)}
+          {can('settings.manage') && (<NavLink to="/settings" className={({ isActive }) => `sidebar__link${isActive ? ' sidebar__link--active' : ''}`}>
+            <BoxIcon />
+            إعدادات الصيدلية
+          </NavLink>)}
         </nav>
 
         <div className="sidebar__footer">

@@ -198,6 +198,19 @@ export const api = {
         return request(`/api/prescriptions?${query}`);
     },
     users: () => request('/api/users'),
+    userOptions: () => request('/api/users/options'),
+    createUser: (input) => request('/api/users', {
+        method: 'POST',
+        body: JSON.stringify(input)
+    }),
+    updateUser: (id, input) => request(`/api/users/${id}`, {
+        method: 'PUT',
+        body: JSON.stringify(input)
+    }),
+    resetUserPassword: (id, newPassword) => request(`/api/users/${id}/password`, {
+        method: 'POST',
+        body: JSON.stringify({ newPassword })
+    }),
     salesReturns: (params) => {
         const query = new URLSearchParams();
         if (params.search)

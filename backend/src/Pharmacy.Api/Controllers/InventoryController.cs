@@ -49,7 +49,7 @@ public sealed class InventoryController : ApiControllerBase
         FromResult(await _sender.SendAsync(new GetReorderSuggestionsQuery(), ct));
 
     [HttpPost("stock/{stockId:int}/adjustments")]
-    [Authorize(Roles = "Administrator,Pharmacist,Supervisor")]
+    [Authorize(Policy = "perm:inventory.adjust")]
     public async Task<IActionResult> Reconcile(int stockId, ReconcileStockRequest request, CancellationToken cancellationToken) =>
         FromResult(await _sender.SendAsync(new ReconcileStockCommand(stockId, request.ExpectedQuantity, request.CountedQuantity, request.Reason), cancellationToken), StatusCodes.Status201Created);
 
@@ -61,7 +61,7 @@ public sealed class InventoryController : ApiControllerBase
 
     /// <summary>Records an opening or adjusted stock batch, in the item's base unit.</summary>
     [HttpPost("stock")]
-    [Authorize(Roles = "Administrator,Pharmacist,Supervisor")]
+    [Authorize(Policy = "perm:inventory.adjust")]
     [ProducesResponseType<StockBatchDto>(StatusCodes.Status201Created)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> AddStock(

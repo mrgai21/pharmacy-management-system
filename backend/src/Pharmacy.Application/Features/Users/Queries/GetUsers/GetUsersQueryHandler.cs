@@ -22,12 +22,15 @@ public sealed class GetUsersQueryHandler : IQueryHandler<GetUsersQuery, IReadOnl
                 user.Id,
                 user.UserName,
                 user.DisplayName,
+                user.Phone,
                 user.Role.ToString(),
                 user.Role.ToArabic(),
                 user.JobTitle,
                 user.BranchName,
+                user.BranchId,
                 user.MaxDiscountPercent,
-                user.IsActive))
+                user.IsActive,
+                user.PermissionKeys))
             .ToList();
     }
 }
