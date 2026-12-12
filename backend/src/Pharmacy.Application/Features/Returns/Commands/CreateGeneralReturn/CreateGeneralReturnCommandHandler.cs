@@ -162,19 +162,34 @@ public sealed class CreateGeneralReturnCommandHandler
             if (input.AddToStock)
             {
                 var factor = item.GetBaseUnitFactor(input.Unit) ?? 1m;
+                var batch = string.IsNullOrWhiteSpace(input.Batch) ? null : input.Batch.Trim();
+                var expiry = input.ExpiryDate.Date;
 
-                var stock = new InventoryStock
+                // Same item, same batch number and same expiry is the same shelf batch: the quantity
+                // adds to it rather than a second row appearing beside it. The batch keeps the cost it
+                // already carries, so an older receipt's cost per unit is not rewritten.
+                var existing = await _stocks.FindBatchAsync(item.Id, branchId.Value, batch, expiry, cancellationToken);
+
+                if (existing is not null)
                 {
-                    ItemId = item.Id,
-                    BranchId = branchId.Value,
-                    Batch = string.IsNullOrWhiteSpace(input.Batch) ? null : input.Batch.Trim(),
-                    ExpDate = input.ExpiryDate.Date,
-                    Quantity = baseQuantity,
-                    CostPerBaseUnit = Math.Round(costPerUnit / factor, 4)
-                };
+                    existing.Quantity += baseQuantity;
+                    line.Stock = existing;
+                }
+                else
+                {
+                    var stock = new InventoryStock
+                    {
+                        ItemId = item.Id,
+                        BranchId = branchId.Value,
+                        Batch = batch,
+                        ExpDate = expiry,
+                        Quantity = baseQuantity,
+                        CostPerBaseUnit = Math.Round(costPerUnit / factor, 4)
+                    };
 
-                _stocks.Add(stock);
-                line.Stock = stock;
+                    _stocks.Add(stock);
+                    line.Stock = stock;
+                }
             }
 
             generalReturn.Items.Add(line);
