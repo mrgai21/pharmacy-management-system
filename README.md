@@ -137,7 +137,8 @@ the receiving form that puts each line into stock as a batch, and the invoice de
 price can be corrected after receiving; returns (against an invoice, without an
 invoice, and the history of both); the shift and drawer page with the handover form and the shift
 history; reports for sales over a period and for the stock; the activity log; the herbal reference (search by disease,
-by active ingredient or by name, and read the monograph); and the staff list. The design
+by active ingredient or by name, and read the monograph); medication plans with the reminder button that
+sends the dose times to the WhatsApp bridge; and the staff list. The design
 language comes from the team's Figma mockups (see
 [docs/design-reference.md](docs/design-reference.md)).
 

@@ -222,6 +222,12 @@ export const api = {
         return request(`/api/audit?${query}`);
     },
     // Developer tools only: a JSON copy of the database, and importing one back.
+    medicationPlans: (customerId) => request(customerId ? `/api/medication-plans?customerId=${customerId}` : '/api/medication-plans'),
+    createMedicationPlan: (input) => request('/api/medication-plans', {
+        method: 'POST',
+        body: JSON.stringify(input)
+    }),
+    sendPlanReminders: (id) => request(`/api/medication-plans/${id}/reminders`, { method: 'POST' }),
     herbs: (term) => request(term ? `/api/herbs?q=${encodeURIComponent(term)}` : '/api/herbs'),
     herb: (id) => request(`/api/herbs/${id}`),
 };

@@ -38,6 +38,10 @@ export function AppLayout() {
             <BoxIcon />
             الروشتات
           </NavLink>
+          <NavLink to="/plans" className={({ isActive }) => `sidebar__link${isActive ? ' sidebar__link--active' : ''}`}>
+            <BoxIcon />
+            خطط الدواء
+          </NavLink>
           <span className="sidebar__group">المرضى</span>
           <NavLink to="/customers" className={({ isActive }) => `sidebar__link${isActive ? ' sidebar__link--active' : ''}`}>
             <BoxIcon />

@@ -4,6 +4,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Pharmacy.Application.Common.Abstractions;
 using Pharmacy.Infrastructure.Persistence;
 using Pharmacy.Infrastructure.Persistence.Repositories;
+using Pharmacy.Infrastructure.Reminders;
 using Pharmacy.Infrastructure.Security;
 using Pharmacy.Infrastructure.Storage;
 using Pharmacy.Infrastructure.Time;
@@ -60,7 +61,16 @@ public static class DependencyInjection
         services.AddScoped<IReportRepository, ReportRepository>();
         services.AddScoped<IAuditRepository, AuditRepository>();
         services.AddScoped<IHerbRepository, HerbRepository>();
+        services.AddScoped<IMedicationPlanRepository, MedicationPlanRepository>();
         services.AddScoped<IUnitOfWork, UnitOfWork>();
+
+        services.Configure<WhatsAppBridgeSettings>(configuration.GetSection(WhatsAppBridgeSettings.SectionName));
+        services.AddHttpClient<IMedicationReminderSender, WhatsAppBridgeReminderSender>((provider, client) =>
+        {
+            var settings = provider.GetRequiredService<Microsoft.Extensions.Options.IOptions<WhatsAppBridgeSettings>>().Value;
+            client.BaseAddress = new Uri(settings.BaseUrl);
+            client.Timeout = TimeSpan.FromSeconds(20);
+        });
 
         services.Configure<FileStorageSettings>(configuration.GetSection(FileStorageSettings.SectionName));
         services.AddSingleton<IFileStorage, LocalFileStorage>();

@@ -146,6 +146,35 @@ the line index (`lines[0].sellPrice`). A price under the line's cost is allowed 
 offers are real — and the screen marks it as "أقل من التكلفة". Editing a line that is not the item's
 latest one is allowed but does not move the counter price; the screen says so after saving.
 
+## Medication plans and the WhatsApp bridge
+
+A plan says which medicine a patient takes, how much per dose, how often, and for how long. The dose times
+are computed from those fields (`MedicationSchedule`), never stored one by one, so a plan that says three
+doses a day from 08:00 produces 08:00, 16:00 and midnight each day of the course.
+
+| Method | Path | Roles | Notes |
+| --- | --- | --- | --- |
+| GET | `/api/medication-plans?customerId=` | Administrator, Pharmacist | the plans, newest first, with the patient and the item |
+| POST | `/api/medication-plans` | Administrator, Pharmacist | creates a plan, `400` when the patient has no phone |
+| POST | `/api/medication-plans/{id}/reminders` | Administrator, Pharmacist | hands every dose time to the bridge and reports how many it accepted |
+
+```json
+{ "customerId": 7, "itemId": 10, "startDate": "2026-12-14", "endDate": "2026-12-20",
+  "firstDoseTime": "08:00:00", "dosesPerDay": 3, "intervalHours": null,
+  "doseAmount": 1, "doseUnit": "Tablet", "notes": "بعد الأكل" }
+```
+
+The bridge receives only what a message needs — patient name, phone, medicine, dose and the moment — and
+one reminder per dose. `WhatsAppBridge:BaseUrl` and `WhatsAppBridge:ApiKey` point at it; the key travels in
+`X-Api-Key`. Sending a plan twice is safe: the bridge keys a reminder on its schedule and time, so the
+second call returns the reminders it already holds instead of messaging the patient again.
+
+A failure from the bridge does not fail the whole plan: the response lists what was sent and what was not,
+with the reason for each. A course is capped at 120 reminders so one plan cannot flood the bridge.
+
+The plan's times are the pharmacy's wall clock. The bridge converts them to UTC with its own timezone, so
+run both services in the pharmacy's timezone (Africa/Cairo) or the messages will arrive shifted.
+
 ## Backup and restore
 
 Backup is SQL Server's own, not an application feature: the pharmacy has no backup screen and no backup

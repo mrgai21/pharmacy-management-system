@@ -5,6 +5,7 @@ global using Pharmacy.Application.DTOs.Auth;
 global using Pharmacy.Application.DTOs.Customers;
 global using Pharmacy.Application.DTOs.Dashboard;
 global using Pharmacy.Application.DTOs.Herbs;
+global using Pharmacy.Application.DTOs.MedicationPlans;
 global using Pharmacy.Application.DTOs.Inventory;
 global using Pharmacy.Application.DTOs.Items;
 global using Pharmacy.Application.DTOs.Prescriptions;
