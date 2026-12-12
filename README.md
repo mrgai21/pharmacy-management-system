@@ -1,0 +1,154 @@
+# نظام إدارة الصيدلية ومتابعة المرضى — Pharmacy Management & Patient Follow-up System
+
+Graduation project (October 6 University, Faculty of Information Systems and Computer Science,
+academic year 2026–2027). This repository is the code foundation: the parts the team will keep
+building on, not the finished system.
+
+The requirements, user stories and diagrams live in the team's Drive folder. Nothing here changes
+them; where the code deliberately goes beyond the ERD, it is written down in
+[docs/erd-revision-notes.md](docs/erd-revision-notes.md).
+
+## What is in the repository
+
+```
+backend/            ASP.NET Core 11 API, Clean Architecture (Domain / Application / Infrastructure / Api)
+  src/Pharmacy.Domain         30 entities from the ERD, enums with Arabic labels, domain rules
+  src/Pharmacy.Application    use cases as vertical slices, Result/Error handling, interfaces
+  src/Pharmacy.Infrastructure EF Core (SQL Server), repositories, JWT, password hashing, file storage
+  src/Pharmacy.Api            controllers, JWT authentication, Swagger, problem-details errors
+  tests/Pharmacy.Tests        unit tests, including the prescription-only sale rule
+frontend/           React + Vite + TypeScript, Arabic RTL, follows the team's Figma mockups
+whatsapp-bridge/    separate ASP.NET Core service that receives reminders and sends them over WhatsApp
+docs/               architecture, domain model, API reference, ERD revision notes, design reference
+docker-compose.yml  SQL Server for local development
+```
+
+## Prerequisites
+
+- .NET SDK **11.0.101** or later (`global.json` pins it; the project targets `net11.0`)
+- Node.js 20+ and npm
+- SQL Server (LocalDB on Windows, or the provided Docker container)
+- Optional: Docker, for SQL Server on macOS/Linux
+
+## 1. Run the API
+
+```bash
+cd backend
+dotnet restore
+dotnet build
+```
+
+Secrets are never committed. The API needs a JWT signing key of at least 32 characters:
+
+```bash
+cd src/Pharmacy.Api
+dotnet user-secrets init
+dotnet user-secrets set "Jwt:SigningKey" "$(openssl rand -base64 48)"
+```
+
+Development settings (seed passwords, signing key, database provider) come from
+`appsettings.Development.json`, which is git-ignored. Create it from the sample:
+
+```bash
+cp src/Pharmacy.Api/appsettings.Development.sample.json src/Pharmacy.Api/appsettings.Development.json
+```
+
+### Database
+
+Default is SQL Server LocalDB on Windows:
+
+```bash
+cd src/Pharmacy.Api
+dotnet ef database update --project ../Pharmacy.Infrastructure
+dotnet run
+```
+
+On macOS/Linux use the container and point the connection string at it:
+
+```bash
+cp .env.example .env          # set SA_PASSWORD
+docker compose up -d
+export ConnectionStrings__Default="Server=localhost,1433;Database=PharmacyManagementDb;User Id=sa;Password=<same password>;TrustServerCertificate=True"
+dotnet run
+```
+
+Migrations are applied on startup, and development seed data is inserted when the tables are empty.
+
+- Swagger UI: <http://localhost:5199/swagger>
+- Health: <http://localhost:5199/health>
+
+Development users (from the seed, development only):
+
+| User | Password | Role |
+| --- | --- | --- |
+| admin | Admin@12345 | Administrator |
+| pharmacist | Pharmacist@123 | Pharmacist |
+| cashier | Cashier@123 | Cashier |
+| supervisor | Supervisor@123 | Supervisor |
+
+### Running without SQL Server
+
+The API can run on the EF Core in-memory provider, which is what the automated smoke test uses:
+
+```bash
+export Database__Provider=InMemory
+export Database__SeedOnStartup=true
+dotnet run
+```
+
+The in-memory provider is for tests and demos only; the SQL Server migration is the real schema.
+
+## 2. Run the frontend
+
+```bash
+cd frontend
+npm install
+cp .env.example .env.local     # VITE_API_URL, defaults to http://localhost:5199
+npm run dev                    # http://localhost:5173
+npm run build                  # type-check + production build
+```
+
+Screens in this pass: login, items list with search and paging, item create/edit, stock batches per
+item, and the inventory list. The design language comes from the team's Figma mockups (see
+[docs/design-reference.md](docs/design-reference.md)).
+
+## 3. Run the WhatsApp bridge
+
+```bash
+cd whatsapp-bridge/src/PharmacyBridge.Api
+cp appsettings.Development.sample.json appsettings.Development.json
+dotnet run                     # http://localhost:5299, Swagger at /swagger
+```
+
+Post a reminder the way the pharmacy system will:
+
+```bash
+curl -X POST http://localhost:5299/api/reminders \
+  -H 'Content-Type: application/json' \
+  -H 'X-Api-Key: dev-bridge-key-change-me-0123456789' \
+  -d '{"patientName":"فاطمة عبد الرحمن","phoneNumber":"+201122334455",
+       "medicineName":"جلوكوفاج 850 مجم","dose":"قرص واحد",
+       "nextReminderTime":"2026-12-12T15:40:00Z","sourceScheduleId":"plan-1"}'
+```
+
+With `WhatsApp:Provider` set to `Mock` (the default) the worker writes the message to the log. Set
+`WhatsApp:Provider` to `CloudApi` and provide `WhatsApp:PhoneNumberId`, `WhatsApp:AccessToken` and
+an approved template name to send for real. No credentials are in the repository.
+
+## Tests
+
+```bash
+cd backend
+dotnet test
+```
+
+## Status
+
+Built and verified in this pass: authentication with four roles, items and inventory end to end,
+the prescription record and the prescription-only sale rule, the reminder bridge, and the login /
+items / inventory screens.
+
+Not built yet: point of sale, sales returns, purchases, customers, shifts and cash drawer, reports,
+audit trail, backup/restore, the herbal search, and sending medication plans from the pharmacy to
+the bridge. Each one slots in as another vertical slice; see
+[docs/architecture.md](docs/architecture.md) for the pattern.
