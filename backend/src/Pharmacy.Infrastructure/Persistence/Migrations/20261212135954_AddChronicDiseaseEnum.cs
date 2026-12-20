@@ -18,7 +18,7 @@ public partial class _20261212135954_AddChronicDiseaseEnum : Migration
         // stored names move to the new values; anything the new list has no equivalent for is dropped
         // before the unique index is created.
         migrationBuilder.Sql("""
-            UPDATE "CustomerConditions" SET "ChronicCondition" = CASE "ChronicCondition"
+            UPDATE [CustomerConditions] SET [ChronicCondition] = CASE [ChronicCondition]
                 WHEN 'Diabetes' THEN 'Dm'
                 WHEN 'Hypertension' THEN 'Htn'
                 WHEN 'Asthma' THEN 'CopdAsthma'
@@ -26,19 +26,21 @@ public partial class _20261212135954_AddChronicDiseaseEnum : Migration
                 WHEN 'KidneyDisease' THEN 'Ckd'
                 WHEN 'LiverDisease' THEN 'Cld'
                 WHEN 'ThyroidDisorder' THEN 'HypoHyperThyroidism'
-                ELSE "ChronicCondition"
+                ELSE [ChronicCondition]
             END;
 
-            DELETE FROM "CustomerConditions"
-            WHERE "ChronicCondition" NOT IN (
+            DELETE FROM [CustomerConditions]
+            WHERE [ChronicCondition] NOT IN (
                 'Dm','Htn','Ihd','Chf','Af','Ckd','Cld','CopdAsthma','PostCovid',
                 'HypoHyperThyroidism','OldCvs');
 
-            DELETE FROM "CustomerConditions" a
-            USING "CustomerConditions" b
-            WHERE a."customerId" = b."customerId"
-              AND a."ChronicCondition" = b."ChronicCondition"
-              AND a."id" > b."id";
+            -- One row per patient and disease: keep the lowest id and drop the duplicates.
+            DELETE duplicate
+            FROM [CustomerConditions] AS duplicate
+            INNER JOIN [CustomerConditions] AS kept
+                ON duplicate.[customerId] = kept.[customerId]
+               AND duplicate.[ChronicCondition] = kept.[ChronicCondition]
+               AND duplicate.[CustomerConditionId] > kept.[CustomerConditionId];
             """);
 
         migrationBuilder.CreateIndex(
