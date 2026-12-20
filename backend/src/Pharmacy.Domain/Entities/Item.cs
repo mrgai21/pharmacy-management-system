@@ -81,8 +81,6 @@ public class Item
     /// True for scheduled / prescription-only medicines: they cannot be sold unless a prescription
     /// record is attached to the sale line. Added by the team after the ERD was drawn.
     /// </summary>
-    [Column("RequiresPrescription")]
-    public bool RequiresPrescription { get; set; }
 
     [Column("id_comp")]
     public int? CompanyId { get; set; }
@@ -93,10 +91,7 @@ public class Item
     public ICollection<InventoryStock> Stocks { get; set; } = new List<InventoryStock>();
     public ICollection<PurchaseInvoiceItem> PurchaseItems { get; set; } = new List<PurchaseInvoiceItem>();
     public ICollection<SalesInvoiceItem> SalesItems { get; set; } = new List<SalesInvoiceItem>();
-    public ICollection<ShortageItem> ShortageItems { get; set; } = new List<ShortageItem>();
     public ICollection<GeneralReturnItem> GeneralReturnItems { get; set; } = new List<GeneralReturnItem>();
-    public ICollection<MedicationPlan> MedicationPlans { get; set; } = new List<MedicationPlan>();
-    public ICollection<Prescription> Prescriptions { get; set; } = new List<Prescription>();
 
     /// <summary>
     /// How many base units one of <paramref name="unit"/> contains, or null when the unit is not one

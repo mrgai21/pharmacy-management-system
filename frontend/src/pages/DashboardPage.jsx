@@ -33,9 +33,6 @@ export function DashboardPage() {
           <Link to="/pos" className="btn btn--primary">
             بيع جديد
           </Link>
-          <Link to="/customers/new" className="btn btn--ghost">
-            تسجيل مريض
-          </Link>
         </div>
       </div>
 
@@ -63,7 +60,7 @@ export function DashboardPage() {
               <span className="muted">قيمة المخزون</span>
               <span className="kpi__value">{data.stockValue.toFixed(0)} ج.م</span>
               <span className="muted" style={{ fontSize: 12 }}>
-                {data.itemsCount} صنف — {data.customersCount} مريض
+                {data.itemsCount} صنف
               </span>
             </div>
           </div>
@@ -195,7 +192,6 @@ export function DashboardPage() {
                   <thead>
                     <tr>
                       <th>الفاتورة</th>
-                      <th>العميل</th>
                       <th>الدفع</th>
                       <th>الإجمالي</th>
                     </tr>
@@ -203,7 +199,6 @@ export function DashboardPage() {
                   <tbody>
                     {data.recentSales.map((sale) => (<tr key={sale.id}>
                         <td style={{ fontWeight: 600 }}>{sale.invoiceNo}</td>
-                        <td>{sale.customerName ?? 'زائر'}</td>
                         <td>
                           <span className="badge badge--neutral">{sale.paymentTypeLabel}</span>
                         </td>

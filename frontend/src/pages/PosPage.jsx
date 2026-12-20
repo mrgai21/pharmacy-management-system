@@ -6,8 +6,7 @@ const emptyPayment = { paymentType: 'Cash', paidAmount: '', invoiceDiscount: '0'
 const paymentMethods = [
     { value: 'Cash', label: 'كاش' },
     { value: 'Visa', label: 'فيزا' },
-    { value: 'HomeDelivery', label: 'توصيل' },
-    { value: 'Credit', label: 'آجل' }
+    { value: 'HomeDelivery', label: 'توصيل' }
 ];
 const money = (value) => `${value.toFixed(2)} ج.م`;
 export function PosPage() {
@@ -24,10 +23,6 @@ export function PosPage() {
     const [busy, setBusy] = useState(false);
     const [receipt, setReceipt] = useState(null);
     const [confirming, setConfirming] = useState(false);
-    const [customer, setCustomer] = useState(null);
-    const [customerSearch, setCustomerSearch] = useState('');
-    const [customerResults, setCustomerResults] = useState([]);
-    const [customerAccount, setCustomerAccount] = useState(null);
     const searchRef = useRef(null);
     useEffect(() => {
         if (!search.trim()) {
@@ -42,29 +37,12 @@ export function PosPage() {
         }, 250);
         return () => clearTimeout(timer);
     }, [search]);
-    // On a credit sale the till has to know whose account the rest of the invoice goes on.
-    useEffect(() => {
-        if (!customerSearch.trim()) {
-            setCustomerResults([]);
-            return;
-        }
-        const timer = setTimeout(() => {
-            api
-                .customers({ search: customerSearch, pageSize: 6 })
-                .then((page) => setCustomerResults(page.items))
-                .catch(() => setCustomerResults([]));
-        }, 250);
-        return () => clearTimeout(timer);
-    }, [customerSearch]);
-
     // A scan goes straight into the cart; typing by hand keeps the search list below.
     const { onScanChange, onScanKeyDown } = useBarcodeScanner(addItem);
     const gross = useMemo(() => lines.reduce((total, line) => total + line.quantity * line.unitPrice, 0), [lines]);
     const lineDiscounts = useMemo(() => lines.reduce((total, line) => total + line.discount, 0), [lines]);
     const invoiceDiscount = Number(payment.invoiceDiscount) || 0;
     const total = Math.max(0, gross - lineDiscounts - invoiceDiscount);
-    const paidNow = payment.paymentType === 'Credit' ? Number(payment.paidAmount) || 0 : 0;
-    const onAccount = payment.paymentType === 'Credit' ? Math.max(0, total - paidNow) : 0;
     async function addItem(item) {
         setError(null);
         try {
@@ -95,8 +73,6 @@ export function PosPage() {
                         quantity: 1,
                         unitPrice: preferred.unitPrice,
                         discount: 0,
-                        prescriptionId: null,
-                        requiresPrescription: price.requiresPrescription,
                         available: price.availableQuantity,
                         minUnitLabel: price.minUnitLabel
                     }
@@ -110,24 +86,6 @@ export function PosPage() {
             setError(exception instanceof ApiError ? exception.message : 'تعذر جلب سعر الصنف.');
         }
     }
-    async function chooseCustomer(picked) {
-        setCustomer(picked);
-        setCustomerSearch('');
-        setCustomerResults([]);
-        setCustomerAccount(null);
-        try {
-            setCustomerAccount(await api.customerAccount(picked.id, {}));
-        }
-        catch {
-            setCustomerAccount(null);
-        }
-    }
-
-    function clearCustomer() {
-        setCustomer(null);
-        setCustomerAccount(null);
-    }
-
     function updateLine(key, patch) {
         setLines((current) => current.map((line) => {
             if (line.key !== key)
@@ -152,28 +110,20 @@ export function PosPage() {
         setFieldErrors({});
         try {
             const sale = await api.createSale({
-                customerId: payment.paymentType === 'Credit' ? customer?.id ?? null : null,
                 paymentType: payment.paymentType,
                 invoiceDiscount,
-                paidAmount: payment.paymentType === 'Cash' || payment.paymentType === 'Credit'
-                    ? Number(payment.paidAmount) || 0
-                    : null,
+                paidAmount: payment.paymentType === 'Cash' ? Number(payment.paidAmount) || 0 : null,
                 lines: lines.map((line) => ({
                     itemId: line.itemId,
                     unit: line.unit,
                     quantity: line.quantity,
                     unitPrice: line.unitPrice,
-                    discount: line.discount,
-                    prescriptionId: line.prescriptionId
+                    discount: line.discount
                 }))
             });
             setReceipt(sale);
             setLines([]);
             setPayment(emptyPayment);
-            setCustomer(null);
-            setCustomerAccount(null);
-            setCustomerSearch('');
-            setCustomerResults([]);
         }
         catch (exception) {
             if (exception instanceof ApiError) {
@@ -346,18 +296,10 @@ export function PosPage() {
               <span>المطلوب</span>
               <span>{receipt.receipt.total.toFixed(2)}</span>
             </div>
-            {receipt.receipt.customerName && (<div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                <span className="muted">المريض</span>
-                <span>{receipt.receipt.customerName}</span>
-              </div>)}
             <div style={{ display: 'flex', justifyContent: 'space-between' }}>
               <span className="muted">{receipt.receipt.paymentTypeLabel}</span>
               <span>{receipt.receipt.paidAmount?.toFixed(2) ?? '—'}</span>
             </div>
-            {receipt.receipt.onAccount > 0 && (<div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                <span className="muted">على الحساب</span>
-                <span>{receipt.receipt.onAccount.toFixed(2)}</span>
-              </div>)}
             {receipt.receipt.change !== null && (<div style={{ display: 'flex', justifyContent: 'space-between' }}>
                 <span className="muted">الباقي</span>
                 <span>{receipt.receipt.change.toFixed(2)}</span>
@@ -402,10 +344,7 @@ export function PosPage() {
 
           {results.length > 0 && (<div style={{ marginTop: 14, display: 'grid', gap: 8 }}>
               {results.map((item) => (<button key={item.id} type="button" className="btn btn--ghost" style={{ justifyContent: 'space-between', width: '100%' }} onClick={() => void addItem(item)}>
-                  <span>
-                    {item.nameAr}
-                    {item.requiresPrescription && <span className="badge badge--warning" style={{ marginInlineStart: 8 }}>روشتة</span>}
-                  </span>
+                  <span>{item.nameAr}</span>
                   <span className="muted" style={{ fontSize: 12 }}>
                     {item.totalQuantity} {item.minUnitLabel}
                   </span>
@@ -433,20 +372,6 @@ export function PosPage() {
                   </tr>) : (lines.map((line) => (<tr key={line.key}>
                       <td>
                         <div style={{ fontWeight: 600 }}>{line.itemNameAr}</div>
-                        {line.requiresPrescription && (<div style={{ marginTop: 6, display: 'flex', gap: 6, alignItems: 'center' }}>
-                            <span className="badge badge--warning">روشتة</span>
-                            <input type="number" placeholder="رقم الروشتة" value={line.prescriptionId ?? ''} onChange={(event) => updateLine(line.key, {
-                    prescriptionId: event.target.value ? Number(event.target.value) : null
-                })} style={{
-                    width: 110,
-                    padding: '6px 10px',
-                    border: '1px solid var(--border)',
-                    borderRadius: 999
-                }}/>
-                          </div>)}
-                        {errorFor(`lines[${lines.indexOf(line)}].prescriptionId`) && (<div className="muted" style={{ fontSize: 11, color: 'var(--danger)' }}>
-                            {errorFor(`lines[${lines.indexOf(line)}].prescriptionId`)}
-                          </div>)}
                       </td>
                       <td>
                         <select value={line.unit} onChange={(event) => updateLine(line.key, { unit: event.target.value })} style={{ padding: '6px 8px', borderRadius: 10, border: '1px solid var(--border)' }}>
@@ -484,73 +409,21 @@ export function PosPage() {
               <label className="muted" style={{ fontSize: 13, display: 'block', marginBottom: 6 }}>
                 طريقة الدفع
               </label>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 6 }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 6 }}>
                 {paymentMethods.map((method) => (<button key={method.value} type="button" className={`btn ${payment.paymentType === method.value ? 'btn--primary' : 'btn--ghost'}`} style={{ padding: '9px 6px', fontSize: 13 }} onClick={() => setPayment({ ...payment, paymentType: method.value })}>
                     {method.label}
                   </button>))}
               </div>
             </div>
 
-            {payment.paymentType === 'Credit' && (<div>
-                <label className="muted" style={{ fontSize: 13, display: 'block', marginBottom: 6 }}>
-                  المريض صاحب الحساب
-                </label>
-
-                {customer ? (<div style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    gap: 8,
-                    border: '1px solid var(--border)',
-                    borderRadius: 12,
-                    padding: '10px 12px'
-                }}>
-                    <div>
-                      <div style={{ fontWeight: 700 }}>{customer.fullName}</div>
-                      <div className="muted" style={{ fontSize: 12 }}>
-                        {customer.code}
-                        {customer.phone ? ` — ${customer.phone}` : ''}
-                        {customerAccount ? ` — مستحق ${money(customerAccount.balance)}` : ''}
-                        {customerAccount && customerAccount.availableCredit !== null
-                        ? ` — متاح ${money(customerAccount.availableCredit)}`
-                        : ''}
-                      </div>
-                    </div>
-                    <button className="link-button" type="button" onClick={clearCustomer}>
-                      تغيير
-                    </button>
-                  </div>) : (<>
-                    <input value={customerSearch} onChange={(event) => setCustomerSearch(event.target.value)} placeholder="ابحث بالاسم أو الكود أو الموبايل" style={{ width: '100%', padding: '9px 12px', borderRadius: 10, border: '1px solid var(--border)' }}/>
-                    {customerResults.length > 0 && (<div style={{ display: 'grid', gap: 4, marginTop: 6 }}>
-                        {customerResults.map((option) => (<button key={option.id} type="button" className="btn btn--ghost" style={{ justifyContent: 'space-between', display: 'flex' }} onClick={() => void chooseCustomer(option)}>
-                            <span>{option.fullName}</span>
-                            <span className="muted" style={{ fontSize: 12 }}>
-                              {option.code}
-                              {option.balance > 0 ? ` — مستحق ${money(option.balance)}` : ''}
-                            </span>
-                          </button>))}
-                      </div>)}
-                    {customerSearch.trim() && customerResults.length === 0 && (<div className="muted" style={{ fontSize: 12, marginTop: 6 }}>
-                        لا يوجد مريض بهذا البحث — سجّله من صفحة المرضى أولاً.
-                      </div>)}
-                  </>)}
-                {fieldErrors.customerId && <span className="field__error">{fieldErrors.customerId[0]}</span>}
-              </div>)}
-
             <div className="field field--plain">
               <label htmlFor="invoiceDiscount">خصم على الفاتورة</label>
               <input id="invoiceDiscount" type="number" min={0} step="0.01" value={payment.invoiceDiscount} onChange={(event) => setPayment({ ...payment, invoiceDiscount: event.target.value })}/>
             </div>
 
-            {(payment.paymentType === 'Cash' || payment.paymentType === 'Credit') && (<div className="field field--plain">
-                <label htmlFor="paidAmount">
-                  {payment.paymentType === 'Credit' ? 'مدفوع الآن (اختياري)' : 'المبلغ المدفوع'}
-                </label>
+            {payment.paymentType === 'Cash' && (<div className="field field--plain">
+                <label htmlFor="paidAmount">المبلغ المدفوع</label>
                 <input id="paidAmount" type="number" min={0} step="0.01" value={payment.paidAmount} onChange={(event) => setPayment({ ...payment, paidAmount: event.target.value })}/>
-              </div>)}
-
-            {payment.paymentType === 'Credit' && onAccount > 0 && (<div className="muted" style={{ fontSize: 12 }}>
-                {money(onAccount)} تُضاف على حساب المريض.
               </div>)}
           </div>
 
@@ -582,13 +455,9 @@ export function PosPage() {
                 <span className="muted">الباقي</span>
                 <span>{money(Number(payment.paidAmount) - total)}</span>
               </div>)}
-            {payment.paymentType === 'Credit' && onAccount > 0 && (<div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                <span className="muted">على حساب المريض</span>
-                <span>{money(onAccount)}</span>
-              </div>)}
           </div>
 
-          <button className="btn btn--primary btn--block" style={{ marginTop: 16 }} type="button" disabled={busy || lines.length === 0 || (payment.paymentType === 'Credit' && !customer)} onClick={() => setConfirming(true)}>
+          <button className="btn btn--primary btn--block" style={{ marginTop: 16 }} type="button" disabled={busy || lines.length === 0} onClick={() => setConfirming(true)}>
             إتمام البيع
           </button>
         </div>
@@ -599,9 +468,6 @@ export function PosPage() {
             <h3 style={{ fontSize: 18, marginBottom: 8 }}>تأكيد البيع</h3>
             <p className="muted" style={{ marginTop: 0 }}>
               هل أنت متأكد من إتمام عملية البيع؟ المبلغ الإجمالي {money(total)}.
-              {payment.paymentType === 'Credit' && customer
-            ? ` — ${money(onAccount)} على حساب ${customer.fullName}.`
-            : ''}
             </p>
             <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-start', marginTop: 16 }}>
               <button className="btn btn--primary" type="button" disabled={busy} onClick={() => {

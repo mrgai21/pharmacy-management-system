@@ -16,10 +16,7 @@ export function ReportsPage() {
     const [to, setTo] = useState(presets[2].to);
     const [report, setReport] = useState(null);
     const [purchases, setPurchases] = useState(null);
-    const [share, setShare] = useState(null);
-    const [sharing, setSharing] = useState(false);
     const [stock, setStock] = useState(null);
-    const [debts, setDebts] = useState(null);
     const [error, setError] = useState(null);
     const [loading, setLoading] = useState(true);
     const load = useCallback(async () => {
@@ -32,11 +29,8 @@ export function ReportsPage() {
             else if (tab === 'purchases') {
                 setPurchases(await api.purchasesReport({ from, to }));
             }
-            else if (tab === 'stock') {
-                setStock(await api.stockReport());
-            }
             else {
-                setDebts(await api.debtReport());
+                setStock(await api.stockReport());
             }
         }
         catch (exception) {
@@ -50,25 +44,13 @@ export function ReportsPage() {
         const timer = setTimeout(load, 200);
         return () => clearTimeout(timer);
     }, [load]);
-    async function shareOnline() {
-        setSharing(true);
-        setShare(null);
-        try {
-            const result = await api.shareFinancialReport();
-            setShare({ ok: true, message: result.message, ownerUrl: result.ownerUrl, at: result.generatedAtUtc });
-        } catch (exception) {
-            setShare({ ok: false, message: exception instanceof ApiError ? exception.message : 'تعذر رفع التقارير أونلاين.' });
-        } finally {
-            setSharing(false);
-        }
-    }
     const peak = Math.max(1, ...(report?.byDay.map((day) => day.total) ?? [1]));
     const purchasesPeak = Math.max(1, ...(purchases?.byDay.map((day) => day.total) ?? [1]));
     return (<>
       <div className="card__header" style={{ marginBottom: 0 }}>
         <div>
           <h2 className="page-title">التقارير</h2>
-          <div className="page-subtitle">المبيعات والمرتجعات على فترة، وقيمة المخزون وتوزيعه، ومديونية المرضى</div>
+          <div className="page-subtitle">المبيعات والمرتجعات على فترة، وقيمة المخزون وتوزيعه</div>
         </div>
       </div>
 
@@ -82,9 +64,6 @@ export function ReportsPage() {
           </button>
           <button type="button" className={`btn ${tab === 'stock' ? 'btn--primary' : 'btn--ghost'}`} onClick={() => setTab('stock')}>
             تقرير المخزون
-          </button>
-          <button type="button" className={`btn ${tab === 'debts' ? 'btn--primary' : 'btn--ghost'}`} onClick={() => setTab('debts')}>
-            مديونية المرضى
           </button>
         </div>
 
@@ -113,24 +92,6 @@ export function ReportsPage() {
 
       {error && <div className="alert alert--error">{error}</div>}
 
-      <div className="card">
-        <div className="card__header">
-          <div>
-            <h3 style={{ fontSize: 16 }}>نسخة أونلاين لصاحب الصيدلية</h3>
-            <span className="muted" style={{ fontSize: 12 }}>
-              بترفع صورة من الأرقام دي على خدمة الواتساب، وصاحب الصيدلية يفتحها من الموبايل بعد تسجيل دخوله
-            </span>
-          </div>
-          <button type="button" className="btn btn--primary" disabled={sharing} onClick={() => void shareOnline()}>
-            {sharing ? 'جارٍ الرفع…' : 'رفع التقارير أونلاين'}
-          </button>
-        </div>
-        {share && (share.ok ? (<div className="alert alert--success" role="status">
-            {share.message}
-            {share.ownerUrl && (<> — <a href={share.ownerUrl} target="_blank" rel="noreferrer">افتح صفحة صاحب الصيدلية</a></>)}
-          </div>) : (<div className="alert alert--error" role="alert">{share.message}</div>))}
-      </div>
-
       {loading && !report && !stock && !purchases ? (<div className="card">
           <div className="empty">جارٍ التحميل…</div>
         </div>) : tab === 'sales' && report ? (<>
@@ -153,8 +114,7 @@ export function ReportsPage() {
               <span className="muted">الخصومات</span>
               <span className="kpi__value">{report.totals.discountTotal.toFixed(2)} ج.م</span>
               <span className="muted" style={{ fontSize: 12 }}>
-                كاش {report.totals.cashTotal.toFixed(0)} — فيزا {report.totals.cardTotal.toFixed(0)} — آجل{' '}
-                {report.totals.creditTotal.toFixed(0)}
+                كاش {report.totals.cashTotal.toFixed(0)} — فيزا {report.totals.cardTotal.toFixed(0)}
               </span>
             </div>
           </div>
@@ -394,69 +354,6 @@ export function ReportsPage() {
                 </tbody>
               </table>
             </div>
-          </div>
-        </>) : tab === 'debts' && debts ? (<>
-          <div className="kpi-grid">
-            <div className="kpi">
-              <span className="muted">إجمالي المديونية على المرضى</span>
-              <span className="kpi__value">{debts.totalReceivables.toFixed(2)} ج.م</span>
-              <span className="muted" style={{ fontSize: 12 }}>
-                {debts.customersWithDebt} مريض عليهم رصيد
-              </span>
-            </div>
-            <div className="kpi">
-              <span className="muted">تجاوزوا حد الائتمان</span>
-              <span className="kpi__value" style={{ color: debts.overLimitCount > 0 ? 'var(--danger)' : undefined }}>
-                {debts.overLimitCount}
-              </span>
-              <span className="muted" style={{ fontSize: 12 }}>
-                بإجمالي {debts.overLimitTotal.toFixed(2)} ج.م
-              </span>
-            </div>
-          </div>
-
-          <div className="card">
-            <div className="card__header">
-              <h3 style={{ fontSize: 16 }}>أرصدة المرضى</h3>
-              <span className="muted" style={{ fontSize: 12 }}>الأكبر مديونية أولاً</span>
-            </div>
-
-            {debts.customers.length === 0 ? (<div className="empty">
-                <strong>لا توجد مديونيات</strong>
-                <span className="muted">كل حسابات المرضى مسدّدة.</span>
-              </div>) : (<div className="table-wrap">
-                <table>
-                  <thead>
-                    <tr>
-                      <th>الكود</th>
-                      <th>المريض</th>
-                      <th>الموبايل</th>
-                      <th>المستحق</th>
-                      <th>حد الائتمان</th>
-                      <th>المتاح</th>
-                      <th>آخر حركة</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {debts.customers.map((customer) => (<tr key={customer.customerId}>
-                        <td className="muted">{customer.code}</td>
-                        <td style={{ fontWeight: 600 }}>{customer.fullName}</td>
-                        <td>{customer.phone ?? '—'}</td>
-                        <td style={{ fontWeight: 600, color: 'var(--danger)' }}>{customer.balance.toFixed(2)} ج.م</td>
-                        <td className="muted">{`${customer.creditLimit.toFixed(2)} ج.م`}</td>
-                        <td style={{ color: customer.overLimit ? 'var(--danger)' : undefined }}>
-                          {customer.availableCredit === null ? '—' : `${customer.availableCredit.toFixed(2)} ج.م`}
-                          {customer.overLimit ? ' (تجاوز)' : ''}
-                        </td>
-                        <td className="muted">
-                          {customer.lastEntryDate
-                    ? new Date(customer.lastEntryDate).toLocaleDateString('ar-EG')
-                    : '—'}
-                        </td>
-                      </tr>))}
-                  </tbody>
-                </table>
-              </div>)}
           </div>
         </>) : null}
     </>);

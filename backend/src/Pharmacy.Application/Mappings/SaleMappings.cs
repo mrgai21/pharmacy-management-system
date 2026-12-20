@@ -23,8 +23,7 @@ public static class SaleMappings
         this SalesInvoice invoice,
         decimal? paidAmount = null,
         decimal? change = null,
-        IReadOnlyDictionary<string, string?>? settings = null,
-        decimal? onAccount = null)
+        IReadOnlyDictionary<string, string?>? settings = null)
     {
         var lines = invoice.Items
             .OrderBy(item => item.Id)
@@ -40,7 +39,6 @@ public static class SaleMappings
                 item.UnitPrice,
                 item.Discount,
                 item.Subtotal,
-                item.PrescriptionId,
                 item.StockAllocations
                     .Select(allocation => new SaleLineAllocationDto(
                         allocation.InventoryStock.Batch,
@@ -59,8 +57,6 @@ public static class SaleMappings
             invoice.Id,
             invoice.InvoiceNo,
             invoice.InvoiceDate,
-            invoice.CustomerId,
-            invoice.Customer?.FullName,
             invoice.UserId,
             invoice.User?.Employee?.FullName ?? invoice.User?.UserName ?? string.Empty,
             invoice.BranchId,
@@ -74,9 +70,8 @@ public static class SaleMappings
             invoice.TotalAmount,
             paidAmount,
             change,
-            onAccount,
             lines,
-            BuildReceipt(invoice, lines, grossAmount, netAmount, paidAmount, change, settings, onAccount));
+            BuildReceipt(invoice, lines, grossAmount, netAmount, paidAmount, change, settings));
     }
 
     private static ReceiptDto BuildReceipt(
@@ -86,8 +81,7 @@ public static class SaleMappings
         decimal netAmount,
         decimal? paidAmount,
         decimal? change,
-        IReadOnlyDictionary<string, string?>? settings,
-        decimal? onAccount)
+        IReadOnlyDictionary<string, string?>? settings)
     {
         var receiptLines = lines
             .Select(line => new ReceiptLineDto(
@@ -106,7 +100,6 @@ public static class SaleMappings
             invoice.InvoiceDate,
             invoice.User?.Employee?.FullName ?? invoice.User?.UserName ?? string.Empty,
             invoice.Branch?.Name ?? string.Empty,
-            invoice.Customer?.FullName,
             receiptLines,
             netAmount,
             invoice.Discount,
@@ -115,7 +108,6 @@ public static class SaleMappings
             invoice.PaymentType.ToArabic(),
             paidAmount,
             change,
-            onAccount,
             settings?.GetValueOrDefault(SettingsPolicy.PharmacyPhone),
             settings?.GetValueOrDefault(SettingsPolicy.PharmacyAddress),
             settings?.GetValueOrDefault(SettingsPolicy.ReceiptFooter));

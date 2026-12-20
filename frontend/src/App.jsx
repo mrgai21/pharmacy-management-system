@@ -10,20 +10,12 @@ import { InventoryPage } from './pages/InventoryPage';
 import { PosPage } from './pages/PosPage';
 import { SalesHistoryPage } from './pages/SalesHistoryPage';
 import { DashboardPage } from './pages/DashboardPage';
-import { CustomersPage } from './pages/CustomersPage';
-import { CustomerAccountPage } from './pages/CustomerAccountPage';
-import { CustomerFormPage } from './pages/CustomerFormPage';
 import { PurchasesPage } from './pages/PurchasesPage';
-import { PrescriptionsPage } from './pages/PrescriptionsPage';
 import { UsersPage } from './pages/UsersPage';
 import { ReturnsPage } from './pages/ReturnsPage';
 import { SettingsPage } from './pages/SettingsPage';
 import { ShiftPage } from './pages/ShiftPage';
 import { ReportsPage } from './pages/ReportsPage';
-import { AuditPage } from './pages/AuditPage';
-import { HerbsPage } from './pages/HerbsPage';
-import { MedicationPlansPage } from './pages/MedicationPlansPage';
-import { TradeInsPage } from './pages/TradeInsPage';
 export function App() {
     return (<Routes>
       <Route path="/login" element={<LoginPage />}/>
@@ -38,21 +30,12 @@ export function App() {
           <Route path="/inventory" element={<InventoryPage />}/>
           <Route path="/pos" element={<PosPage />}/>
           <Route path="/sales" element={<SalesHistoryPage />}/>
-          <Route path="/prescriptions" element={<PrescriptionsPage />}/>
-          <Route path="/customers" element={<CustomersPage />}/>
-          <Route path="/customers/new" element={<CustomerFormPage />}/>
-          <Route path="/customers/:id" element={<CustomerFormPage />}/>
-          <Route path="/customers/:id/account" element={<CustomerAccountPage />}/>
           <Route path="/suppliers" element={<SuppliersPage />}/>
           <Route path="/purchases" element={<PurchasesPage />}/>
           <Route path="/returns" element={<ReturnsPage />}/>
           <Route path="/shift" element={<ShiftPage />}/>
           <Route path="/reports" element={<ReportsPage />}/>
-          <Route path="/audit" element={<AuditPage />}/>
           <Route path="/settings" element={<SettingsPage />}/>
-          <Route path="/herbs" element={<HerbsPage />}/>
-          <Route path="/plans" element={<MedicationPlansPage />}/>
-          <Route path="/trade-ins" element={<TradeInsPage />}/>
           {/* Developer-only. Deliberately not in the sidebar: reach it by URL. */}
           <Route path="/users" element={<UsersPage />}/>
         </Route>

@@ -37,14 +37,12 @@ public sealed class SalesRepository : ISalesRepository
     public Task<SalesInvoice?> GetByIdAsync(int id, CancellationToken cancellationToken) =>
         _db.SalesInvoices
             .AsNoTracking()
-            .Include(invoice => invoice.Customer)
             .Include(invoice => invoice.User)
                 .ThenInclude(user => user!.Employee)
             .Include(invoice => invoice.Branch)
             .Include(invoice => invoice.Items)
                 .ThenInclude(item => item.Item)
             .Include(invoice => invoice.Items)
-                .ThenInclude(item => item.Prescription)
             .Include(invoice => invoice.Items)
                 .ThenInclude(item => item.StockAllocations)
                     .ThenInclude(allocation => allocation.InventoryStock)
@@ -71,7 +69,6 @@ public sealed class SalesRepository : ISalesRepository
                 invoice.Id,
                 invoice.InvoiceNo,
                 invoice.InvoiceDate,
-                invoice.Customer != null ? invoice.Customer.FullName : null,
                 invoice.User!.Employee != null ? invoice.User.Employee.FullName : invoice.User.UserName,
                 invoice.PaymentType,
                 invoice.TotalAmount,
@@ -103,9 +100,6 @@ public sealed class SalesRepository : ISalesRepository
         return row is null ? new SalesSummaryTotals(0, 0m) : new SalesSummaryTotals(row.Count, row.Total);
     }
 
-    public Task<bool> IsPrescriptionUsedAsync(int prescriptionId, CancellationToken cancellationToken) =>
-        _db.SalesInvoiceItems.AnyAsync(item => item.PrescriptionId == prescriptionId, cancellationToken);
-
     public void Add(SalesInvoice invoice) => _db.SalesInvoices.Add(invoice);
 
     private IQueryable<SalesInvoice> BuildFilteredQuery(
@@ -116,7 +110,6 @@ public sealed class SalesRepository : ISalesRepository
     {
         var query = _db.SalesInvoices
             .AsNoTracking()
-            .Include(invoice => invoice.Customer)
             .Include(invoice => invoice.User)
                 .ThenInclude(user => user!.Employee)
             .AsQueryable();
@@ -143,7 +136,7 @@ public sealed class SalesRepository : ISalesRepository
             var term = search.Trim();
             query = query.Where(invoice =>
                 invoice.InvoiceNo.Contains(term) ||
-                (invoice.Customer != null && invoice.Customer.FullName.Contains(term)));
+                invoice.InvoiceNo.Contains(term));
         }
 
         return query;

@@ -39,7 +39,4 @@ public class AppUser
     public ICollection<PurchaseInvoice> PurchaseInvoices { get; set; } = new List<PurchaseInvoice>();
     public ICollection<SalesReturn> SalesReturns { get; set; } = new List<SalesReturn>();
     public ICollection<GeneralReturn> GeneralReturns { get; set; } = new List<GeneralReturn>();
-    public ICollection<ShortageItem> ShortageItems { get; set; } = new List<ShortageItem>();
-    public ICollection<MedicationPlan> MedicationPlans { get; set; } = new List<MedicationPlan>();
-    public ICollection<Prescription> DispensedPrescriptions { get; set; } = new List<Prescription>();
 }

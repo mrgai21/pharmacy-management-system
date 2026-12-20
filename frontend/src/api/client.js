@@ -126,41 +126,6 @@ export const api = {
         return request(`/api/sales/summary?${query}`);
     },
     dashboard: () => request('/api/dashboard'),
-    customers: (params) => {
-        const query = new URLSearchParams();
-        if (params.search)
-            query.set('search', params.search);
-        query.set('page', String(params.page ?? 1));
-        query.set('pageSize', String(params.pageSize ?? 20));
-        return request(`/api/customers?${query}`);
-    },
-    customer: (id) => request(`/api/customers/${id}`),
-    registerCustomer: (input) => request('/api/customers', {
-        method: 'POST',
-        body: JSON.stringify(input)
-    }),
-    updateCustomer: (id, input) => request(`/api/customers/${id}`, {
-        method: 'PUT',
-        body: JSON.stringify(input)
-    }),
-    customerAccount: (id, params = {}) => {
-        const query = new URLSearchParams();
-        if (params.from)
-            query.set('from', params.from);
-        if (params.to)
-            query.set('to', params.to);
-        const suffix = query.toString();
-        return request(`/api/customers/${id}/account${suffix ? `?${suffix}` : ''}`);
-    },
-    recordCustomerPayment: (id, input) => request(`/api/customers/${id}/payments`, {
-        method: 'POST',
-        body: JSON.stringify(input)
-    }),
-    adjustCustomerAccount: (id, input) => request(`/api/customers/${id}/adjustments`, {
-        method: 'POST',
-        body: JSON.stringify(input)
-    }),
-    debtReport: () => request('/api/reports/debts'),
     settings: () => request('/api/settings'),
     updateSettings: (input) => request('/api/settings', {
         method: 'PUT',
@@ -197,14 +162,6 @@ export const api = {
     }),
     postPurchase: (id) => request(`/api/purchases/${id}/post`, { method: 'POST' }),
     deletePurchaseDraft: (id) => request(`/api/purchases/${id}`, { method: 'DELETE' }),
-    prescriptions: (params) => {
-        const query = new URLSearchParams();
-        if (params.search)
-            query.set('search', params.search);
-        query.set('page', String(params.page ?? 1));
-        query.set('pageSize', String(params.pageSize ?? 20));
-        return request(`/api/prescriptions?${query}`);
-    },
     users: () => request('/api/users'),
     itemBarcode: async (id) => {
         const token = tokenStore.get();
@@ -284,35 +241,4 @@ export const api = {
         return request(`/api/reports/purchases?${query}`);
     },
     stockReport: () => request('/api/reports/stock'),
-    setOwnerAccount: (userName, password) => request('/api/reports/owner-account', {
-        method: 'POST',
-        body: JSON.stringify({ userName, password })
-    }),
-    shareFinancialReport: (days) => request(`/api/reports/share${days ? `?days=${days}` : ''}`, { method: 'POST' }),
-    audit: (params) => {
-        const query = new URLSearchParams();
-        if (params.from)
-            query.set('from', params.from);
-        if (params.to)
-            query.set('to', params.to);
-        if (params.search)
-            query.set('search', params.search);
-        query.set('page', String(params.page ?? 1));
-        query.set('pageSize', String(params.pageSize ?? 25));
-        return request(`/api/audit?${query}`);
-    },
-    // Developer tools only: a JSON copy of the database, and importing one back.
-    medicationPlans: (customerId) => request(customerId ? `/api/medication-plans?customerId=${customerId}` : '/api/medication-plans'),
-    createMedicationPlan: (input) => request('/api/medication-plans', {
-        method: 'POST',
-        body: JSON.stringify(input)
-    }),
-    sendPlanReminders: (id) => request(`/api/medication-plans/${id}/reminders`, { method: 'POST' }),
-    createTradeIn: (input) => request('/api/trade-ins', {
-        method: 'POST',
-        body: JSON.stringify(input)
-    }),
-    tradeIn: (id) => request(`/api/trade-ins/${id}`),
-    herbs: (term) => request(term ? `/api/herbs?q=${encodeURIComponent(term)}` : '/api/herbs'),
-    herb: (id) => request(`/api/herbs/${id}`),
 };

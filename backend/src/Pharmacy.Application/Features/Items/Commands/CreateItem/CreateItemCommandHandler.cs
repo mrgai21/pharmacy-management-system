@@ -57,7 +57,6 @@ public sealed class CreateItemCommandHandler : ICommandHandler<CreateItemCommand
             MidToMinAmount = input.MidToMinAmount,
             IsSellingSuspended = input.IsSellingSuspended,
             IsPurchasingSuspended = input.IsPurchasingSuspended,
-            RequiresPrescription = input.RequiresPrescription,
             MinStockLevel = input.MinStockLevel,
             CompanyId = input.CompanyId,
             ActiveIngredients = input.ActiveIngredientIds

@@ -124,7 +124,6 @@ export function ItemsPage() {
                         </>)}
                     </td>
                     <td>
-                      {item.requiresPrescription && <span className="badge badge--warning">روشتة</span>}{' '}
                       {item.isSellingSuspended ? (<span className="badge badge--danger">البيع موقوف</span>) : (<span className="badge badge--success">متاح</span>)}
                     </td>
                     <td>

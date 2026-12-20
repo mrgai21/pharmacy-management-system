@@ -16,7 +16,6 @@ public sealed record SaleLineDto(
     decimal UnitPrice,
     decimal Discount,
     decimal Subtotal,
-    int? PrescriptionId,
     IReadOnlyList<SaleLineAllocationDto> Allocations,
     decimal ReturnedQuantity,
     decimal RemainingQuantity);
@@ -28,7 +27,6 @@ public sealed record ReceiptDto(
     DateTime IssuedAt,
     string CashierName,
     string BranchName,
-    string? CustomerName,
     IReadOnlyList<ReceiptLineDto> Lines,
     decimal Subtotal,
     decimal Discount,
@@ -37,7 +35,6 @@ public sealed record ReceiptDto(
     string PaymentTypeLabel,
     decimal? PaidAmount,
     decimal? Change,
-    decimal? OnAccount,
     string? PharmacyPhone,
     string? PharmacyAddress,
     string? Footer);
@@ -55,8 +52,6 @@ public sealed record SaleDto(
     int Id,
     string InvoiceNo,
     DateTime InvoiceDate,
-    int? CustomerId,
-    string? CustomerName,
     int UserId,
     string CashierName,
     int BranchId,
@@ -70,7 +65,6 @@ public sealed record SaleDto(
     decimal TotalAmount,
     decimal? PaidAmount,
     decimal? Change,
-    decimal? OnAccount,
     IReadOnlyList<SaleLineDto> Lines,
     ReceiptDto Receipt);
 
@@ -79,7 +73,6 @@ public sealed record SaleSummaryDto(
     int Id,
     string InvoiceNo,
     DateTime InvoiceDate,
-    string? CustomerName,
     string CashierName,
     PaymentType PaymentType,
     string PaymentTypeLabel,
@@ -99,7 +92,6 @@ public sealed record SalePriceDto(
     ItemUnit MinUnit,
     string MinUnitLabel,
     decimal AvailableQuantity,
-    bool RequiresPrescription,
     IReadOnlyList<UnitPriceDto> Prices);
 
 /// <summary>The three cards above the sales table.</summary>

@@ -21,7 +21,6 @@ public static class ItemMappings
         item.MinUnit.ToArabic(),
         item.IsSellingSuspended,
         item.IsPurchasingSuspended,
-        item.RequiresPrescription,
         item.MinStockLevel,
         totalQuantity <= item.MinStockLevel,
         totalQuantity);
@@ -50,7 +49,6 @@ public static class ItemMappings
         item.MidToMinAmount,
         item.IsSellingSuspended,
         item.IsPurchasingSuspended,
-        item.RequiresPrescription,
         item.MinStockLevel,
         item.CompanyId,
         item.Company?.Name,

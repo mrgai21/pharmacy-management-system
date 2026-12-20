@@ -7,10 +7,6 @@ export function SettingsPage() {
     const [fieldErrors, setFieldErrors] = useState({});
     const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);
-    const [owner, setOwner] = useState({ userName: '', password: '' });
-    const [ownerError, setOwnerError] = useState(null);
-    const [ownerNotice, setOwnerNotice] = useState(null);
-    const [ownerBusy, setOwnerBusy] = useState(false);
     useEffect(() => {
         let alive = true;
         api
@@ -68,25 +64,6 @@ export function SettingsPage() {
       </div>);
     }
     if (!form) {
-        async function createOwnerAccount(event) {
-        event.preventDefault();
-        setOwnerBusy(true);
-        setOwnerError(null);
-        setOwnerNotice(null);
-        try {
-            const result = await api.setOwnerAccount(owner.userName.trim(), owner.password);
-            setOwnerNotice(result.message ?? 'تم إنشاء الحساب.');
-            setOwner({ userName: owner.userName.trim(), password: '' });
-        }
-        catch (exception) {
-            setOwnerError(Object.values(exception.fieldErrors ?? {}).flat()[0]
-                ?? (exception instanceof ApiError ? exception.message : 'تعذر إنشاء حساب صاحب الصيدلية.'));
-        }
-        finally {
-            setOwnerBusy(false);
-        }
-    }
-
     return (<>
         {error && <div className="alert alert--error">{error}</div>}
         <div className="card">
@@ -174,33 +151,5 @@ export function SettingsPage() {
         </div>
       </form>
 
-      <form className="card" onSubmit={createOwnerAccount}>
-        <div className="card__header">
-          <div>
-            <h3 style={{ fontSize: 16 }}>حساب صاحب الصيدلية أونلاين</h3>
-            <span className="muted" style={{ fontSize: 12 }}>
-              حساب واحد لصاحب الصيدلية، بيتعمل مرة واحدة وقت التجهيز، وبيشوف بيه التقارير والعمليات والمخزون من الموبايل — عرض بس، من غير أي تعديل
-            </span>
-          </div>
-        </div>
-        {ownerNotice && <div className="alert alert--success" role="status">{ownerNotice}</div>}
-        {ownerError && <div className="alert alert--error" role="alert">{ownerError}</div>}
-        <div className="form-grid">
-          <div className="field field--plain">
-            <label htmlFor="owner-user">اسم المستخدم</label>
-            <input id="owner-user" value={owner.userName} autoComplete="off" onChange={(event) => setOwner({ ...owner, userName: event.target.value })}/>
-          </div>
-          <div className="field field--plain">
-            <label htmlFor="owner-password">كلمة المرور</label>
-            <input id="owner-password" type="password" autoComplete="new-password" value={owner.password} onChange={(event) => setOwner({ ...owner, password: event.target.value })}/>
-            <span className="muted" style={{ fontSize: 12 }}>10 حروف على الأقل. الحساب ده مش حساب موظف ومش بيتسجل من صفحة عامة.</span>
-          </div>
-        </div>
-        <div className="form-actions">
-          <button type="submit" className="btn btn--primary" disabled={ownerBusy}>
-            {ownerBusy ? 'جارٍ الإنشاء…' : 'إنشاء أو تغيير حساب صاحب الصيدلية'}
-          </button>
-        </div>
-      </form>
     </>);
 }

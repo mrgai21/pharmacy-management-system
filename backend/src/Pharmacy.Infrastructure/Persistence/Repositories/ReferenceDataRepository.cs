@@ -22,9 +22,6 @@ public sealed class ReferenceDataRepository : IReferenceDataRepository
     public Task<bool> BranchExistsAsync(int branchId, CancellationToken cancellationToken) =>
         _db.Branches.AnyAsync(b => b.Id == branchId, cancellationToken);
 
-    public Task<bool> CustomerExistsAsync(int customerId, CancellationToken cancellationToken) =>
-        _db.Customers.AnyAsync(c => c.Id == customerId, cancellationToken);
-
     public async Task<int?> GetDefaultBranchIdAsync(CancellationToken cancellationToken) =>
         await _db.Branches
             .Where(branch => branch.IsActive)

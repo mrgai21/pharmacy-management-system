@@ -8,7 +8,6 @@ public sealed record SalesReturnListRow(
     int Id,
     string InvoiceNo,
     DateTime Date,
-    string? CustomerName,
     string UserName,
     decimal RefundAmount,
     int LineCount);

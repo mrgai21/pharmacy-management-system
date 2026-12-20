@@ -27,7 +27,6 @@ public sealed class GetItemReferenceDataQueryHandler
             PurchaseInvoiceStatusExtensions.Options(),
             SalesInvoiceStatusExtensions.Options(),
             DoseUnitExtensions.Options(),
-            ChronicDiseaseExtensions.Options(),
             CashDrawerTransactionTypeExtensions.Options(),
             await _referenceData.GetBranchesAsync(cancellationToken));
 

@@ -32,7 +32,6 @@ public sealed class DashboardRepository : IDashboardRepository
         var monthTotal = await monthInvoices.SumAsync(invoice => (decimal?)invoice.TotalAmount, cancellationToken) ?? 0m;
 
         var itemsCount = await _db.Items.CountAsync(cancellationToken);
-        var customersCount = await _db.Customers.CountAsync(cancellationToken);
 
         var onHand = _db.InventoryStocks.Where(stock => stock.Quantity > 0);
 
@@ -64,7 +63,6 @@ public sealed class DashboardRepository : IDashboardRepository
             monthCount,
             monthTotal,
             itemsCount,
-            customersCount,
             lowStock,
             expiringSoon,
             expired,
@@ -168,7 +166,6 @@ public sealed class DashboardRepository : IDashboardRepository
                 invoice.Id,
                 invoice.InvoiceNo,
                 invoice.InvoiceDate,
-                invoice.Customer != null ? invoice.Customer.FullName : null,
                 invoice.TotalAmount,
                 invoice.PaymentType))
             .ToListAsync(cancellationToken);

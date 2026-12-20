@@ -12,7 +12,6 @@ public interface IReferenceDataRepository
 
     Task<bool> BranchExistsAsync(int branchId, CancellationToken cancellationToken);
 
-    Task<bool> CustomerExistsAsync(int customerId, CancellationToken cancellationToken);
 
     /// <summary>The branch a sale falls back to when the user is not attached to one.</summary>
     Task<int?> GetDefaultBranchIdAsync(CancellationToken cancellationToken);

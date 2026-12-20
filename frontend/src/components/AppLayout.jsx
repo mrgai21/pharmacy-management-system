@@ -45,28 +45,6 @@ export function AppLayout() {
             <BoxIcon />
             سجل المبيعات
           </NavLink>
-          <NavLink to="/prescriptions" className={({ isActive }) => `sidebar__link${isActive ? ' sidebar__link--active' : ''}`}>
-            <BoxIcon />
-            الروشتات
-          </NavLink>
-          <NavLink to="/plans" className={({ isActive }) => `sidebar__link${isActive ? ' sidebar__link--active' : ''}`}>
-            <BoxIcon />
-            خطط الدواء
-          </NavLink>
-          <NavLink to="/trade-ins" className={({ isActive }) => `sidebar__link${isActive ? ' sidebar__link--active' : ''}`}>
-            <BoxIcon />
-            استبدال أدوية
-          </NavLink>
-          <span className="sidebar__group">المرضى</span>
-          <NavLink to="/customers" className={({ isActive }) => `sidebar__link${isActive ? ' sidebar__link--active' : ''}`}>
-            <BoxIcon />
-            المرضى
-          </NavLink>
-          <span className="sidebar__group">المرجع الدوائي</span>
-          <NavLink to="/herbs" className={({ isActive }) => `sidebar__link${isActive ? ' sidebar__link--active' : ''}`}>
-            <BoxIcon />
-            الأعشاب الطبية
-          </NavLink>
           <span className="sidebar__group">المشتريات</span>
           {can('purchases.create') && (<NavLink to="/purchases" className={({ isActive }) => `sidebar__link${isActive ? ' sidebar__link--active' : ''}`}>
             <BoxIcon />
@@ -94,10 +72,6 @@ export function AppLayout() {
             <BoxIcon />
             التقارير
           </NavLink>)}
-          {can('audit.view') && (<NavLink to="/audit" className={({ isActive }) => `sidebar__link${isActive ? ' sidebar__link--active' : ''}`}>
-            <BoxIcon />
-            سجل النشاط
-          </NavLink>)}
           {can('settings.manage') && (<NavLink to="/settings" className={({ isActive }) => `sidebar__link${isActive ? ' sidebar__link--active' : ''}`}>
             <BoxIcon />
             إعدادات الصيدلية
@@ -105,8 +79,8 @@ export function AppLayout() {
         </nav>
 
         <div className="sidebar__footer">
-          <span>النسخة 0.3 — الأصناف والمخزون والبيع والمرضى</span>
-          <span>المرتجعات والتقارير وسجل النشاط والمرجع الدوائي</span>
+          <span>النسخة 0.4 — بيع وشراء ومخزون</span>
+          <span>نقطة البيع والوردية والمرتجعات والتقارير</span>
         </div>
       </aside>
 

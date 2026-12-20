@@ -19,7 +19,6 @@ public sealed record ItemInput(
     int MidToMinAmount,
     bool IsSellingSuspended,
     bool IsPurchasingSuspended,
-    bool RequiresPrescription,
     int MinStockLevel,
     int? CompanyId,
     IReadOnlyCollection<int> ActiveIngredientIds);

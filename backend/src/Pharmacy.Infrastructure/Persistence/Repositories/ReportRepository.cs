@@ -27,10 +27,6 @@ public sealed class ReportRepository : IReportRepository
             .Where(invoice => invoice.PaymentType == PaymentType.Cash)
             .SumAsync(invoice => (decimal?)invoice.TotalAmount, cancellationToken) ?? 0m;
 
-        var creditTotal = await invoices
-            .Where(invoice => invoice.PaymentType == PaymentType.Credit)
-            .SumAsync(invoice => (decimal?)invoice.TotalAmount, cancellationToken) ?? 0m;
-
         var returns = _db.SalesReturns.Where(salesReturn => salesReturn.Date >= from && salesReturn.Date < to);
         var returnsCount = await returns.CountAsync(cancellationToken);
         var returnsTotal = await returns.SumAsync(salesReturn => (decimal?)salesReturn.RefundAmount, cancellationToken) ?? 0m;
@@ -42,8 +38,7 @@ public sealed class ReportRepository : IReportRepository
             returnsCount,
             returnsTotal,
             cashTotal,
-            salesTotal - cashTotal - creditTotal,
-            creditTotal);
+            salesTotal - cashTotal);
     }
 
     public async Task<IReadOnlyList<ReportDayRow>> GetDailyAsync(
@@ -279,151 +274,4 @@ public sealed class ReportRepository : IReportRepository
         return rows.Select(row => new ItemPurchaseLine(row.Name, row.Quantity, row.TotalCost)).ToList();
     }
 
-    public async Task<IReadOnlyList<ReportOperationRow>> GetOperationsAsync(
-        DateTime from,
-        DateTime to,
-        int take,
-        CancellationToken cancellationToken)
-    {
-        // Each kind of movement is read on its own, then merged into one timeline the owner can read.
-        var sales = await _db.SalesInvoices
-            .Where(invoice => invoice.InvoiceDate >= from && invoice.InvoiceDate < to)
-            .Select(invoice => new
-            {
-                invoice.Id,
-                invoice.InvoiceDate,
-                invoice.TotalAmount,
-                invoice.PaymentType,
-                Customer = invoice.Customer != null ? invoice.Customer.FullName : null
-            })
-            .ToListAsync(cancellationToken);
-
-        var purchases = await _db.PurchaseInvoices
-            .Where(invoice =>
-                invoice.Status == PurchaseInvoiceStatus.Completed &&
-                invoice.InvoiceDate >= from &&
-                invoice.InvoiceDate < to)
-            .Select(invoice => new
-            {
-                invoice.Id,
-                invoice.InvoiceDate,
-                invoice.TotalCost,
-                invoice.SupplierInvoiceNo,
-                Supplier = invoice.Supplier.Name
-            })
-            .ToListAsync(cancellationToken);
-
-        var returns = await _db.SalesReturns
-            .Where(salesReturn => salesReturn.Date >= from && salesReturn.Date < to)
-            .Select(salesReturn => new { salesReturn.Id, salesReturn.Date, salesReturn.RefundAmount })
-            .ToListAsync(cancellationToken);
-
-        var shifts = await _db.Shifts
-            .Where(shift => shift.OpenedAt >= from && shift.OpenedAt < to)
-            .Select(shift => new
-            {
-                shift.Id,
-                shift.OpenedAt,
-                shift.ClosedAt,
-                shift.OpeningCash,
-                shift.ExpectedCash,
-                shift.CountedCash,
-                shift.Difference
-            })
-            .ToListAsync(cancellationToken);
-
-        var operations = new List<ReportOperationRow>(sales.Count + purchases.Count + returns.Count + shifts.Count);
-
-        foreach (var sale in sales)
-        {
-            var who = string.IsNullOrWhiteSpace(sale.Customer) ? "عميل نقدي" : sale.Customer!;
-            operations.Add(new ReportOperationRow(
-                "sale",
-                "S-" + sale.Id,
-                sale.InvoiceDate,
-                $"بيع — {who} ({sale.PaymentType.ToArabic()})",
-                sale.TotalAmount,
-                null));
-        }
-
-        foreach (var purchase in purchases)
-        {
-            operations.Add(new ReportOperationRow(
-                "purchase",
-                string.IsNullOrWhiteSpace(purchase.SupplierInvoiceNo) ? "P-" + purchase.Id : purchase.SupplierInvoiceNo!,
-                purchase.InvoiceDate,
-                "شراء — " + purchase.Supplier,
-                purchase.TotalCost,
-                null));
-        }
-
-        foreach (var salesReturn in returns)
-        {
-            operations.Add(new ReportOperationRow(
-                "return",
-                "R-" + salesReturn.Id,
-                salesReturn.Date,
-                "مرتجع بيع",
-                salesReturn.RefundAmount,
-                null));
-        }
-
-        foreach (var shift in shifts)
-        {
-            var closed = shift.ClosedAt is not null;
-            var amount = shift.ExpectedCash ?? shift.OpeningCash;
-
-            operations.Add(new ReportOperationRow(
-                "shift",
-                "W-" + shift.Id,
-                shift.OpenedAt,
-                closed
-                    ? $"وردية مقفولة — معدود {shift.CountedCash ?? 0m:N2}، فرق {shift.Difference ?? 0m:N2}"
-                    : "وردية مفتوحة",
-                amount,
-                closed ? "closed" : "open"));
-        }
-
-        return operations
-            .OrderByDescending(operation => operation.At)
-            .Take(Math.Clamp(take, 1, 500))
-            .ToList();
-    }
-
-    public async Task<IReadOnlyList<ReportStockLineRow>> GetStockLinesAsync(int take, CancellationToken cancellationToken)
-    {
-        var rows = await _db.InventoryStocks
-            .Where(stock => stock.Quantity > 0)
-            .GroupBy(stock => stock.ItemId)
-            .Select(group => new
-            {
-                ItemId = group.Key,
-                Quantity = group.Sum(stock => stock.Quantity),
-                NearestExpiry = group.Min(stock => stock.ExpDate)
-            })
-            .ToListAsync(cancellationToken);
-
-        var items = await _db.Items
-            .Select(item => new { item.Id, item.Code, item.NameAr, item.MinStockLevel })
-            .ToListAsync(cancellationToken);
-
-        var quantities = rows.ToDictionary(row => row.ItemId, row => row);
-
-        return items
-            .Where(item => quantities.ContainsKey(item.Id))
-            .Select(item =>
-            {
-                var stock = quantities[item.Id];
-
-                return new ReportStockLineRow(
-                    item.Code,
-                    item.NameAr,
-                    stock.Quantity,
-                    stock.NearestExpiry,
-                    item.MinStockLevel);
-            })
-            .OrderBy(line => line.ItemNameAr)
-            .Take(Math.Clamp(take, 1, 500))
-            .ToList();
-    }
 }

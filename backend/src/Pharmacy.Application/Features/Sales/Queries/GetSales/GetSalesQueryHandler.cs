@@ -33,7 +33,6 @@ public sealed class GetSalesQueryHandler : IQueryHandler<GetSalesQuery, PagedRes
                 row.Id,
                 row.InvoiceNo,
                 row.InvoiceDate,
-                row.CustomerName,
                 row.CashierName,
                 row.PaymentType,
                 row.PaymentType.ToArabic(),

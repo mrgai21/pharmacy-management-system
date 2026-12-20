@@ -87,11 +87,9 @@ public static class DatabaseSeeder
             ("sales.create", "إتمام عملية بيع"),
             ("sales.return", "مرتجع بيع"),
             ("purchases.create", "إنشاء فاتورة مشتريات"),
-            ("customers.manage", "إدارة العملاء"),
             ("reports.view", "عرض التقارير"),
             ("users.manage", "إدارة المستخدمين"),
-            ("settings.manage", "إدارة الإعدادات"),
-            ("audit.view", "عرض سجل النشاط")
+            ("settings.manage", "إدارة الإعدادات")
         };
 
         var permissionEntities = permissions.Select(p => new Permission { Key = p.Key, Name = p.Name }).ToList();
@@ -110,10 +108,10 @@ public static class DatabaseSeeder
         var users = new[]
         {
             NewUser("admin", hasher.Hash(configuration["Seed:AdminPassword"] ?? "Admin@12345"), UserRole.Administrator, employees[0], 100m, permissionEntities),
-            NewUser("pharmacist", hasher.Hash(configuration["Seed:PharmacistPassword"] ?? "Pharmacist@123"), UserRole.Pharmacist, employees[1], 10m, permissionEntities.Where(p => p.Key is "items.read" or "items.create" or "items.update" or "inventory.read" or "inventory.adjust" or "purchases.create" or "sales.create" or "sales.return" or "customers.manage" or "reports.view")),
-            NewUser("cashier", hasher.Hash(configuration["Seed:CashierPassword"] ?? "Cashier@123"), UserRole.Cashier, employees[2], 5m, permissionEntities.Where(p => p.Key is "items.read" or "sales.create" or "sales.return" or "customers.manage")),
-            NewUser("supervisor", hasher.Hash(configuration["Seed:SupervisorPassword"] ?? "Supervisor@123"), UserRole.Supervisor, employees[3], 25m, permissionEntities.Where(p => p.Key is "items.read" or "inventory.read" or "inventory.adjust" or "reports.view" or "audit.view")),
-            NewUser("pharmacist2", hasher.Hash(configuration["Seed:PharmacistPassword"] ?? "Pharmacist@123"), UserRole.Pharmacist, employees[4], 10m, permissionEntities.Where(p => p.Key is "items.read" or "inventory.read" or "sales.create" or "customers.manage"))
+            NewUser("pharmacist", hasher.Hash(configuration["Seed:PharmacistPassword"] ?? "Pharmacist@123"), UserRole.Pharmacist, employees[1], 10m, permissionEntities.Where(p => p.Key is "items.read" or "items.create" or "items.update" or "inventory.read" or "inventory.adjust" or "purchases.create" or "sales.create" or "sales.return" or "reports.view")),
+            NewUser("cashier", hasher.Hash(configuration["Seed:CashierPassword"] ?? "Cashier@123"), UserRole.Cashier, employees[2], 5m, permissionEntities.Where(p => p.Key is "items.read" or "sales.create" or "sales.return")),
+            NewUser("supervisor", hasher.Hash(configuration["Seed:SupervisorPassword"] ?? "Supervisor@123"), UserRole.Supervisor, employees[3], 25m, permissionEntities.Where(p => p.Key is "items.read" or "inventory.read" or "inventory.adjust" or "reports.view")),
+            NewUser("pharmacist2", hasher.Hash(configuration["Seed:PharmacistPassword"] ?? "Pharmacist@123"), UserRole.Pharmacist, employees[4], 10m, permissionEntities.Where(p => p.Key is "items.read" or "inventory.read" or "sales.create"))
         };
         db.AppUsers.AddRange(users);
 
@@ -129,37 +127,37 @@ public static class DatabaseSeeder
 
         var itemSeeds = new[]
         {
-            new ItemSeed("ITM-000001", "باراسيتامول 500 مجم أقراص", "Paracetamol 500mg Tablets", "6221001001001", ItemCategory.MedicinesSolidForms, ItemSubCategory.Tablets, UsageMethod.Oral, ItemOrigin.Local, ItemUnit.Carton, ItemUnit.Box, ItemUnit.Tablet, 20, 10, 0, 0, false, 20, 1.25m, 1.75m),
-            new ItemSeed("ITM-000002", "بروفين 400 مجم أقراص", "Brufen 400mg Tablets", "6221001001002", ItemCategory.MedicinesSolidForms, ItemSubCategory.Tablets, UsageMethod.Oral, ItemOrigin.Imported, ItemUnit.Carton, ItemUnit.Box, ItemUnit.Tablet, 12, 10, 1, 1, false, 30, 2.10m, 3.00m),
-            new ItemSeed("ITM-000003", "أموكسيل 500 مجم كبسول", "Amoxil 500mg Capsules", "6221001001003", ItemCategory.MedicinesSolidForms, ItemSubCategory.Capsules, UsageMethod.Oral, ItemOrigin.Imported, ItemUnit.Carton, ItemUnit.Box, ItemUnit.Capsule, 24, 12, 1, 2, true, 30, 3.40m, 5.50m),
-            new ItemSeed("ITM-000004", "جلوكوفاج 850 مجم أقراص", "Glucophage 850mg Tablets", "6221001001004", ItemCategory.MedicinesSolidForms, ItemSubCategory.Tablets, UsageMethod.Oral, ItemOrigin.Imported, ItemUnit.Carton, ItemUnit.Box, ItemUnit.Tablet, 20, 15, 1, 3, true, 25, 1.90m, 3.00m),
-            new ItemSeed("ITM-000005", "لوزيك 20 مجم كبسول", "Losec 20mg Capsules", "6221001001005", ItemCategory.MedicinesSolidForms, ItemSubCategory.Capsules, UsageMethod.Oral, ItemOrigin.Imported, ItemUnit.Carton, ItemUnit.Box, ItemUnit.Capsule, 20, 14, 1, 4, true, 20, 4.75m, 7.50m),
-            new ItemSeed("ITM-000006", "فيتامين سي 500 مجم أقراص فوارة", "Vitamin C 500mg Effervescent", "6221001001006", ItemCategory.FoodSupplementsAndNutrition, ItemSubCategory.EffervescentTablets, UsageMethod.Oral, ItemOrigin.Local, ItemUnit.Carton, ItemUnit.Tube, ItemUnit.Tablet, 12, 20, 0, 5, false, 15, 2.60m, 4.00m),
-            new ItemSeed("ITM-000007", "كريم مرطب للبشرة الجافة", "Moisturising Cream Dry Skin", "6221001001007", ItemCategory.SkinAndBodyCare, ItemSubCategory.Cream, UsageMethod.Topical, ItemOrigin.Local, ItemUnit.Carton, ItemUnit.Box, ItemUnit.Tube, 24, 1, 2, null, false, 6, 18.00m, 28.00m),
-            new ItemSeed("ITM-000008", "جهاز قياس ضغط الدم الرقمي", "Digital Blood Pressure Monitor", "6221001001008", ItemCategory.MedicalDevicesAndMeasuringTools, ItemSubCategory.BloodPressureMonitor, UsageMethod.Other, ItemOrigin.Imported, ItemUnit.Carton, ItemUnit.Box, ItemUnit.Unit, 6, 1, 3, null, false, 3, 320.00m, 450.00m),
-            new ItemSeed("ITM-000009", "كونكور 5 مجم أقراص", "Concor 5mg Tablets", "6221001001009", ItemCategory.MedicinesSolidForms, ItemSubCategory.Tablets, UsageMethod.Oral, ItemOrigin.Imported, ItemUnit.Carton, ItemUnit.Box, ItemUnit.Tablet, 20, 15, 1, 6, true, 20, 2.40m, 3.75m),
-            new ItemSeed("ITM-000010", "أتورفاستاتين 20 مجم أقراص", "Atorvastatin 20mg Tablets", "6221001001010", ItemCategory.MedicinesSolidForms, ItemSubCategory.Tablets, UsageMethod.Oral, ItemOrigin.Imported, ItemUnit.Carton, ItemUnit.Box, ItemUnit.Tablet, 20, 14, 1, 7, true, 15, 3.10m, 4.80m),
-            new ItemSeed("ITM-000011", "فنتولين بخاخ 100 ميكروجرام", "Ventolin Inhaler 100mcg", "6221001001011", ItemCategory.MedicinesLiquidForms, ItemSubCategory.Spray, UsageMethod.OralInhalation, ItemOrigin.Imported, ItemUnit.Carton, ItemUnit.Box, ItemUnit.Unit, 12, 1, 1, 8, true, 10, 22.00m, 32.00m),
-            new ItemSeed("ITM-000012", "لانتوس سولوستار 100 وحدة/مل", "Lantus SoloStar 100IU/ml", "6221001001012", ItemCategory.MedicinesInjectables, ItemSubCategory.Injections, UsageMethod.Subcutaneous, ItemOrigin.Imported, ItemUnit.Carton, ItemUnit.Box, ItemUnit.Syringe, 5, 5, 1, 9, true, 8, 145.00m, 185.00m),
-            new ItemSeed("ITM-000013", "شراب تاسيتين 100 مل", "Tussin Syrup 100ml", "6221001001013", ItemCategory.MedicinesLiquidForms, ItemSubCategory.SyrupOrSuspension, UsageMethod.Oral, ItemOrigin.Local, ItemUnit.Carton, ItemUnit.Box, ItemUnit.Bottle, 12, 1, 4, null, false, 12, 9.50m, 14.00m),
-            new ItemSeed("ITM-000014", "قطرة عين توبيكس 5 مل", "Tobex Eye Drops 5ml", "6221001001014", ItemCategory.MedicinesLiquidForms, ItemSubCategory.Drops, UsageMethod.Ophthalmic, ItemOrigin.Local, ItemUnit.Carton, ItemUnit.Box, ItemUnit.Bottle, 24, 1, 5, null, true, 10, 7.20m, 11.00m),
-            new ItemSeed("ITM-000015", "جل مضاد للبكتيريا 30 جم", "Antibacterial Gel 30g", "6221001001015", ItemCategory.SkinAndBodyCare, ItemSubCategory.Gel, UsageMethod.Topical, ItemOrigin.Local, ItemUnit.Carton, ItemUnit.Box, ItemUnit.Tube, 24, 1, 2, null, false, 8, 11.00m, 17.50m),
-            new ItemSeed("ITM-000016", "شامبو ضد القشرة 400 مل", "Anti-Dandruff Shampoo 400ml", "6221001001016", ItemCategory.HairCare, ItemSubCategory.Shampoo, UsageMethod.Topical, ItemOrigin.Local, ItemUnit.Carton, ItemUnit.Box, ItemUnit.Bottle, 12, 1, 5, null, false, 6, 26.00m, 39.00m),
-            new ItemSeed("ITM-000017", "معجون أسنان بالفلورايد 100 مل", "Fluoride Toothpaste 100ml", "6221001001017", ItemCategory.OralAndDentalCare, ItemSubCategory.Soap, UsageMethod.Topical, ItemOrigin.Local, ItemUnit.Carton, ItemUnit.Box, ItemUnit.Tube, 24, 1, 5, null, false, 10, 14.00m, 22.00m),
-            new ItemSeed("ITM-000018", "كمامات طبية معقمة (50 قطعة)", "Sterile Medical Masks (50)", "6221001001018", ItemCategory.MedicalAndSurgicalSupplies, ItemSubCategory.SterileDevices, UsageMethod.Other, ItemOrigin.Local, ItemUnit.Carton, ItemUnit.Box, ItemUnit.Pack, 20, 1, 2, null, false, 12, 32.00m, 48.00m),
-            new ItemSeed("ITM-000019", "شاش طبي 10 سم × 10 سم", "Sterile Gauze 10x10cm", "6221001001019", ItemCategory.MedicalAndSurgicalSupplies, ItemSubCategory.GauzeAndBandages, UsageMethod.Other, ItemOrigin.Local, ItemUnit.Carton, ItemUnit.Box, ItemUnit.Pack, 24, 1, 3, null, false, 10, 8.00m, 13.00m),
-            new ItemSeed("ITM-000020", "حفاضات أطفال مقاس 3", "Baby Diapers Size 3", "6221001001020", ItemCategory.BabyAndMaternity, ItemSubCategory.BabyDiapers, UsageMethod.Other, ItemOrigin.Local, ItemUnit.Carton, ItemUnit.Pack, ItemUnit.Unit, 6, 30, 5, null, false, 40, 95.00m, 135.00m),
-            new ItemSeed("ITM-000021", "حليب أطفال 400 جم", "Infant Formula 400g", "6221001001021", ItemCategory.BabyAndMaternity, ItemSubCategory.BabyFood, UsageMethod.Oral, ItemOrigin.Imported, ItemUnit.Carton, ItemUnit.Box, ItemUnit.Pack, 12, 1, 3, null, false, 8, 78.00m, 105.00m),
-            new ItemSeed("ITM-000022", "أقراص جلوكوز لقياس السكر (50)", "Glucose Test Strips (50)", "6221001001022", ItemCategory.MedicalDevicesAndMeasuringTools, ItemSubCategory.GlucoseTestStrips, UsageMethod.Other, ItemOrigin.Imported, ItemUnit.Carton, ItemUnit.Box, ItemUnit.Pack, 10, 1, 1, null, false, 6, 120.00m, 165.00m),
-            new ItemSeed("ITM-000023", "بابونج مجفف 100 جم", "Dried Chamomile 100g", "6221001001023", ItemCategory.Herbs, ItemSubCategory.DriedHerbs, UsageMethod.Oral, ItemOrigin.Local, ItemUnit.Carton, ItemUnit.Box, ItemUnit.Pack, 20, 1, 4, null, false, 6, 12.00m, 19.00m),
-            new ItemSeed("ITM-000024", "مضاد التهاب أموكسيكلاف 625 مجم", "Amoxiclav 625mg Tablets", "6221001001024", ItemCategory.MedicinesSolidForms, ItemSubCategory.Tablets, UsageMethod.Oral, ItemOrigin.Imported, ItemUnit.Carton, ItemUnit.Box, ItemUnit.Tablet, 14, 14, 2, 2, true, 20, 4.20m, 6.50m),
-            new ItemSeed("ITM-000025", "نعناع مجفف 100 جم", "Dried Peppermint 100g", "6221001001025", ItemCategory.Herbs, ItemSubCategory.DriedHerbs, UsageMethod.Oral, ItemOrigin.Local, ItemUnit.Carton, ItemUnit.Box, ItemUnit.Pack, 20, 1, 5, null, false, 6, 11.00m, 18.00m),
-            new ItemSeed("ITM-000026", "يانسون مجفف 100 جم", "Dried Anise 100g", "6221001001026", ItemCategory.Herbs, ItemSubCategory.DriedHerbs, UsageMethod.Oral, ItemOrigin.Local, ItemUnit.Carton, ItemUnit.Box, ItemUnit.Pack, 20, 1, 5, null, false, 6, 10.00m, 16.00m),
-            new ItemSeed("ITM-000027", "زنجبيل مجفف 100 جم", "Dried Ginger 100g", "6221001001027", ItemCategory.Herbs, ItemSubCategory.DriedHerbs, UsageMethod.Oral, ItemOrigin.Local, ItemUnit.Carton, ItemUnit.Box, ItemUnit.Pack, 20, 1, 5, null, false, 6, 14.00m, 22.00m),
-            new ItemSeed("ITM-000028", "سنامكي (سنا) 100 جم", "Senna Leaves 100g", "6221001001028", ItemCategory.Herbs, ItemSubCategory.DriedHerbs, UsageMethod.Oral, ItemOrigin.Local, ItemUnit.Carton, ItemUnit.Box, ItemUnit.Pack, 20, 1, 5, null, false, 6, 9.00m, 15.00m),
-            new ItemSeed("ITM-000029", "عرقسوس مجفف 100 جم", "Dried Liquorice 100g", "6221001001029", ItemCategory.Herbs, ItemSubCategory.DriedHerbs, UsageMethod.Oral, ItemOrigin.Local, ItemUnit.Carton, ItemUnit.Box, ItemUnit.Pack, 20, 1, 5, null, false, 6, 12.00m, 19.00m),
-            new ItemSeed("ITM-000030", "زعتر مجفف 100 جم", "Dried Thyme 100g", "6221001001030", ItemCategory.Herbs, ItemSubCategory.DriedHerbs, UsageMethod.Oral, ItemOrigin.Local, ItemUnit.Carton, ItemUnit.Box, ItemUnit.Pack, 20, 1, 5, null, false, 6, 11.00m, 18.00m),
-            new ItemSeed("ITM-000031", "كراوية مجففة 100 جم", "Dried Caraway 100g", "6221001001031", ItemCategory.Herbs, ItemSubCategory.DriedHerbs, UsageMethod.Oral, ItemOrigin.Local, ItemUnit.Carton, ItemUnit.Box, ItemUnit.Pack, 20, 1, 5, null, false, 6, 10.00m, 16.00m)
+            new ItemSeed("ITM-000001", "باراسيتامول 500 مجم أقراص", "Paracetamol 500mg Tablets", "6221001001001", ItemCategory.MedicinesSolidForms, ItemSubCategory.Tablets, UsageMethod.Oral, ItemOrigin.Local, ItemUnit.Carton, ItemUnit.Box, ItemUnit.Tablet, 20, 10, 0, 0, 20, 1.25m, 1.75m),
+            new ItemSeed("ITM-000002", "بروفين 400 مجم أقراص", "Brufen 400mg Tablets", "6221001001002", ItemCategory.MedicinesSolidForms, ItemSubCategory.Tablets, UsageMethod.Oral, ItemOrigin.Imported, ItemUnit.Carton, ItemUnit.Box, ItemUnit.Tablet, 12, 10, 1, 1, 30, 2.10m, 3.00m),
+            new ItemSeed("ITM-000003", "أموكسيل 500 مجم كبسول", "Amoxil 500mg Capsules", "6221001001003", ItemCategory.MedicinesSolidForms, ItemSubCategory.Capsules, UsageMethod.Oral, ItemOrigin.Imported, ItemUnit.Carton, ItemUnit.Box, ItemUnit.Capsule, 24, 12, 1, 2, 30, 3.40m, 5.50m),
+            new ItemSeed("ITM-000004", "جلوكوفاج 850 مجم أقراص", "Glucophage 850mg Tablets", "6221001001004", ItemCategory.MedicinesSolidForms, ItemSubCategory.Tablets, UsageMethod.Oral, ItemOrigin.Imported, ItemUnit.Carton, ItemUnit.Box, ItemUnit.Tablet, 20, 15, 1, 3, 25, 1.90m, 3.00m),
+            new ItemSeed("ITM-000005", "لوزيك 20 مجم كبسول", "Losec 20mg Capsules", "6221001001005", ItemCategory.MedicinesSolidForms, ItemSubCategory.Capsules, UsageMethod.Oral, ItemOrigin.Imported, ItemUnit.Carton, ItemUnit.Box, ItemUnit.Capsule, 20, 14, 1, 4, 20, 4.75m, 7.50m),
+            new ItemSeed("ITM-000006", "فيتامين سي 500 مجم أقراص فوارة", "Vitamin C 500mg Effervescent", "6221001001006", ItemCategory.FoodSupplementsAndNutrition, ItemSubCategory.EffervescentTablets, UsageMethod.Oral, ItemOrigin.Local, ItemUnit.Carton, ItemUnit.Tube, ItemUnit.Tablet, 12, 20, 0, 5, 15, 2.60m, 4.00m),
+            new ItemSeed("ITM-000007", "كريم مرطب للبشرة الجافة", "Moisturising Cream Dry Skin", "6221001001007", ItemCategory.SkinAndBodyCare, ItemSubCategory.Cream, UsageMethod.Topical, ItemOrigin.Local, ItemUnit.Carton, ItemUnit.Box, ItemUnit.Tube, 24, 1, 2, null, 6, 18.00m, 28.00m),
+            new ItemSeed("ITM-000008", "جهاز قياس ضغط الدم الرقمي", "Digital Blood Pressure Monitor", "6221001001008", ItemCategory.MedicalDevicesAndMeasuringTools, ItemSubCategory.BloodPressureMonitor, UsageMethod.Other, ItemOrigin.Imported, ItemUnit.Carton, ItemUnit.Box, ItemUnit.Unit, 6, 1, 3, null, 3, 320.00m, 450.00m),
+            new ItemSeed("ITM-000009", "كونكور 5 مجم أقراص", "Concor 5mg Tablets", "6221001001009", ItemCategory.MedicinesSolidForms, ItemSubCategory.Tablets, UsageMethod.Oral, ItemOrigin.Imported, ItemUnit.Carton, ItemUnit.Box, ItemUnit.Tablet, 20, 15, 1, 6, 20, 2.40m, 3.75m),
+            new ItemSeed("ITM-000010", "أتورفاستاتين 20 مجم أقراص", "Atorvastatin 20mg Tablets", "6221001001010", ItemCategory.MedicinesSolidForms, ItemSubCategory.Tablets, UsageMethod.Oral, ItemOrigin.Imported, ItemUnit.Carton, ItemUnit.Box, ItemUnit.Tablet, 20, 14, 1, 7, 15, 3.10m, 4.80m),
+            new ItemSeed("ITM-000011", "فنتولين بخاخ 100 ميكروجرام", "Ventolin Inhaler 100mcg", "6221001001011", ItemCategory.MedicinesLiquidForms, ItemSubCategory.Spray, UsageMethod.OralInhalation, ItemOrigin.Imported, ItemUnit.Carton, ItemUnit.Box, ItemUnit.Unit, 12, 1, 1, 8, 10, 22.00m, 32.00m),
+            new ItemSeed("ITM-000012", "لانتوس سولوستار 100 وحدة/مل", "Lantus SoloStar 100IU/ml", "6221001001012", ItemCategory.MedicinesInjectables, ItemSubCategory.Injections, UsageMethod.Subcutaneous, ItemOrigin.Imported, ItemUnit.Carton, ItemUnit.Box, ItemUnit.Syringe, 5, 5, 1, 9, 8, 145.00m, 185.00m),
+            new ItemSeed("ITM-000013", "شراب تاسيتين 100 مل", "Tussin Syrup 100ml", "6221001001013", ItemCategory.MedicinesLiquidForms, ItemSubCategory.SyrupOrSuspension, UsageMethod.Oral, ItemOrigin.Local, ItemUnit.Carton, ItemUnit.Box, ItemUnit.Bottle, 12, 1, 4, null, 12, 9.50m, 14.00m),
+            new ItemSeed("ITM-000014", "قطرة عين توبيكس 5 مل", "Tobex Eye Drops 5ml", "6221001001014", ItemCategory.MedicinesLiquidForms, ItemSubCategory.Drops, UsageMethod.Ophthalmic, ItemOrigin.Local, ItemUnit.Carton, ItemUnit.Box, ItemUnit.Bottle, 24, 1, 5, null, 10, 7.20m, 11.00m),
+            new ItemSeed("ITM-000015", "جل مضاد للبكتيريا 30 جم", "Antibacterial Gel 30g", "6221001001015", ItemCategory.SkinAndBodyCare, ItemSubCategory.Gel, UsageMethod.Topical, ItemOrigin.Local, ItemUnit.Carton, ItemUnit.Box, ItemUnit.Tube, 24, 1, 2, null, 8, 11.00m, 17.50m),
+            new ItemSeed("ITM-000016", "شامبو ضد القشرة 400 مل", "Anti-Dandruff Shampoo 400ml", "6221001001016", ItemCategory.HairCare, ItemSubCategory.Shampoo, UsageMethod.Topical, ItemOrigin.Local, ItemUnit.Carton, ItemUnit.Box, ItemUnit.Bottle, 12, 1, 5, null, 6, 26.00m, 39.00m),
+            new ItemSeed("ITM-000017", "معجون أسنان بالفلورايد 100 مل", "Fluoride Toothpaste 100ml", "6221001001017", ItemCategory.OralAndDentalCare, ItemSubCategory.Soap, UsageMethod.Topical, ItemOrigin.Local, ItemUnit.Carton, ItemUnit.Box, ItemUnit.Tube, 24, 1, 5, null, 10, 14.00m, 22.00m),
+            new ItemSeed("ITM-000018", "كمامات طبية معقمة (50 قطعة)", "Sterile Medical Masks (50)", "6221001001018", ItemCategory.MedicalAndSurgicalSupplies, ItemSubCategory.SterileDevices, UsageMethod.Other, ItemOrigin.Local, ItemUnit.Carton, ItemUnit.Box, ItemUnit.Pack, 20, 1, 2, null, 12, 32.00m, 48.00m),
+            new ItemSeed("ITM-000019", "شاش طبي 10 سم × 10 سم", "Sterile Gauze 10x10cm", "6221001001019", ItemCategory.MedicalAndSurgicalSupplies, ItemSubCategory.GauzeAndBandages, UsageMethod.Other, ItemOrigin.Local, ItemUnit.Carton, ItemUnit.Box, ItemUnit.Pack, 24, 1, 3, null, 10, 8.00m, 13.00m),
+            new ItemSeed("ITM-000020", "حفاضات أطفال مقاس 3", "Baby Diapers Size 3", "6221001001020", ItemCategory.BabyAndMaternity, ItemSubCategory.BabyDiapers, UsageMethod.Other, ItemOrigin.Local, ItemUnit.Carton, ItemUnit.Pack, ItemUnit.Unit, 6, 30, 5, null, 40, 95.00m, 135.00m),
+            new ItemSeed("ITM-000021", "حليب أطفال 400 جم", "Infant Formula 400g", "6221001001021", ItemCategory.BabyAndMaternity, ItemSubCategory.BabyFood, UsageMethod.Oral, ItemOrigin.Imported, ItemUnit.Carton, ItemUnit.Box, ItemUnit.Pack, 12, 1, 3, null, 8, 78.00m, 105.00m),
+            new ItemSeed("ITM-000022", "أقراص جلوكوز لقياس السكر (50)", "Glucose Test Strips (50)", "6221001001022", ItemCategory.MedicalDevicesAndMeasuringTools, ItemSubCategory.GlucoseTestStrips, UsageMethod.Other, ItemOrigin.Imported, ItemUnit.Carton, ItemUnit.Box, ItemUnit.Pack, 10, 1, 1, null, 6, 120.00m, 165.00m),
+            new ItemSeed("ITM-000023", "بابونج مجفف 100 جم", "Dried Chamomile 100g", "6221001001023", ItemCategory.Herbs, ItemSubCategory.DriedHerbs, UsageMethod.Oral, ItemOrigin.Local, ItemUnit.Carton, ItemUnit.Box, ItemUnit.Pack, 20, 1, 4, null, 6, 12.00m, 19.00m),
+            new ItemSeed("ITM-000024", "مضاد التهاب أموكسيكلاف 625 مجم", "Amoxiclav 625mg Tablets", "6221001001024", ItemCategory.MedicinesSolidForms, ItemSubCategory.Tablets, UsageMethod.Oral, ItemOrigin.Imported, ItemUnit.Carton, ItemUnit.Box, ItemUnit.Tablet, 14, 14, 2, 2, 20, 4.20m, 6.50m),
+            new ItemSeed("ITM-000025", "نعناع مجفف 100 جم", "Dried Peppermint 100g", "6221001001025", ItemCategory.Herbs, ItemSubCategory.DriedHerbs, UsageMethod.Oral, ItemOrigin.Local, ItemUnit.Carton, ItemUnit.Box, ItemUnit.Pack, 20, 1, 5, null, 6, 11.00m, 18.00m),
+            new ItemSeed("ITM-000026", "يانسون مجفف 100 جم", "Dried Anise 100g", "6221001001026", ItemCategory.Herbs, ItemSubCategory.DriedHerbs, UsageMethod.Oral, ItemOrigin.Local, ItemUnit.Carton, ItemUnit.Box, ItemUnit.Pack, 20, 1, 5, null, 6, 10.00m, 16.00m),
+            new ItemSeed("ITM-000027", "زنجبيل مجفف 100 جم", "Dried Ginger 100g", "6221001001027", ItemCategory.Herbs, ItemSubCategory.DriedHerbs, UsageMethod.Oral, ItemOrigin.Local, ItemUnit.Carton, ItemUnit.Box, ItemUnit.Pack, 20, 1, 5, null, 6, 14.00m, 22.00m),
+            new ItemSeed("ITM-000028", "سنامكي (سنا) 100 جم", "Senna Leaves 100g", "6221001001028", ItemCategory.Herbs, ItemSubCategory.DriedHerbs, UsageMethod.Oral, ItemOrigin.Local, ItemUnit.Carton, ItemUnit.Box, ItemUnit.Pack, 20, 1, 5, null, 6, 9.00m, 15.00m),
+            new ItemSeed("ITM-000029", "عرقسوس مجفف 100 جم", "Dried Liquorice 100g", "6221001001029", ItemCategory.Herbs, ItemSubCategory.DriedHerbs, UsageMethod.Oral, ItemOrigin.Local, ItemUnit.Carton, ItemUnit.Box, ItemUnit.Pack, 20, 1, 5, null, 6, 12.00m, 19.00m),
+            new ItemSeed("ITM-000030", "زعتر مجفف 100 جم", "Dried Thyme 100g", "6221001001030", ItemCategory.Herbs, ItemSubCategory.DriedHerbs, UsageMethod.Oral, ItemOrigin.Local, ItemUnit.Carton, ItemUnit.Box, ItemUnit.Pack, 20, 1, 5, null, 6, 11.00m, 18.00m),
+            new ItemSeed("ITM-000031", "كراوية مجففة 100 جم", "Dried Caraway 100g", "6221001001031", ItemCategory.Herbs, ItemSubCategory.DriedHerbs, UsageMethod.Oral, ItemOrigin.Local, ItemUnit.Carton, ItemUnit.Box, ItemUnit.Pack, 20, 1, 5, null, 6, 10.00m, 16.00m)
         };
 
         var items = itemSeeds.Select(seed => seed.ToEntity(companies, ingredients)).ToArray();
@@ -290,64 +288,6 @@ public static class DatabaseSeeder
         db.SupplierPayments.AddRange(payments);
         await db.SaveChangesAsync(cancellationToken);
 
-        // ---------------------------------------------------------------- patients
-
-        var customerSeeds = new (string Name, string Phone, string Address, ChronicDisease[] Diseases)[]
-        {
-            ("فاطمة عبد الرحمن", "01122334455", "فيصل، الجيزة", [ChronicDisease.Dm]),
-            ("سيد إبراهيم محمد", "01122334456", "العمرانية، الجيزة", [ChronicDisease.Htn, ChronicDisease.Ihd]),
-            ("نجاة السيد", "01122334457", "الدقي، الجيزة", [ChronicDisease.Dm, ChronicDisease.Htn]),
-            ("مصطفى كامل", "01122334458", "الهرم، الجيزة", [ChronicDisease.CopdAsthma]),
-            ("هدى فتحي", "01122334459", "المهندسين، الجيزة", [ChronicDisease.HypoHyperThyroidism]),
-            ("عبد الله الشريف", "01122334460", "إمبابة، الجيزة", [ChronicDisease.Ckd, ChronicDisease.Htn]),
-            ("أمينة حسن", "01122334461", "فيصل، الجيزة", [ChronicDisease.Chf, ChronicDisease.Af]),
-            ("طارق زكي", "01122334462", "6 أكتوبر، الجيزة", [ChronicDisease.Dm]),
-            ("سعاد محمود", "01122334463", "بولاق الدكرور، الجيزة", [ChronicDisease.OldCvs]),
-            ("إبراهيم عادل", "01122334464", "المعادي، القاهرة", [ChronicDisease.Cld]),
-            ("ليلى مرسي", "01122334465", "زهراء المعادي، القاهرة", [ChronicDisease.PostCovid, ChronicDisease.HypoHyperThyroidism]),
-            ("حسن عليوة", "01122334466", "دار السلام، القاهرة", []),
-            ("منال صابر", "01122334467", "الوراق، الجيزة", [ChronicDisease.Htn]),
-            ("يوسف حمدي", "01122334468", "أوسيم، الجيزة", [ChronicDisease.Af, ChronicDisease.Ckd, ChronicDisease.Dm])
-        };
-
-        var customers = new List<Customer>();
-
-        for (var i = 0; i < customerSeeds.Length; i++)
-        {
-            var seed = customerSeeds[i];
-
-            var customer = new Customer
-            {
-                Code = $"CUS-{i + 1:D4}",
-                FullName = seed.Name,
-                Phone = seed.Phone,
-                Address = seed.Address,
-                IsActive = true
-            };
-
-            foreach (var disease in seed.Diseases)
-            {
-                customer.Conditions.Add(new CustomerCondition
-                {
-                    ChronicDisease = disease,
-                    DiagnosedDate = today.AddYears(-1 - random.Next(0, 6)),
-                    Notes = disease switch
-                    {
-                        ChronicDisease.Dm => "متابعة السكر التراكمي كل ثلاثة أشهر",
-                        ChronicDisease.Htn => "قياس الضغط أسبوعياً",
-                        ChronicDisease.CopdAsthma => "بخاخ عند اللزوم",
-                        _ => null
-                    },
-                    IsActive = true
-                });
-            }
-
-            customers.Add(customer);
-        }
-
-        db.Customers.AddRange(customers);
-        await db.SaveChangesAsync(cancellationToken);
-
         // ---------------------------------------------------------------- shifts
 
         var cashier = users[2];
@@ -389,7 +329,6 @@ public static class DatabaseSeeder
 
         var invoices = new List<SalesInvoice>();
         var drawerMovements = new List<CashDrawerTransaction>();
-        var prescriptions = new List<Prescription>();
 
         foreach (var shift in shifts)
         {
@@ -412,7 +351,7 @@ public static class DatabaseSeeder
                     {
                         <= 5 => PaymentType.Cash,
                         <= 8 => PaymentType.Visa,
-                        _ => PaymentType.Credit
+                        _ => PaymentType.Visa
                     },
                     Status = SalesInvoiceStatus.Completed,
                     ShiftId = shift.Id,
@@ -479,22 +418,6 @@ public static class DatabaseSeeder
                         continue;
                     }
 
-                    if (item.RequiresPrescription)
-                    {
-                        var prescription = new Prescription
-                        {
-                            ItemId = item.Id,
-                            CustomerId = customers[random.Next(0, customers.Count)].Id,
-                            PrescriptionImagePath = $"seed/prescriptions/rx-{item.Id:D4}-{sequence:D4}.jpg",
-                            DispensedByUserId = pharmacist.Id,
-                            DispensedAt = saleTime,
-                            Notes = "روشتة مصورة عند التسليم"
-                        };
-
-                        prescriptions.Add(prescription);
-                        line.Prescription = prescription;
-                    }
-
                     var lineGross = quantity * itemSeed.Sell;
                     var lineDiscount = random.Next(0, 6) == 0 ? Math.Round(lineGross * 0.05m, 2) : 0m;
                     line.Discount = lineDiscount;
@@ -511,15 +434,6 @@ public static class DatabaseSeeder
                 }
 
                 invoice.TotalAmount = gross - discount;
-
-                if (invoice.PaymentType == PaymentType.Credit)
-                {
-                    invoice.CustomerId = customers[random.Next(0, customers.Count)].Id;
-                }
-                else if (random.Next(0, 2) == 0)
-                {
-                    invoice.CustomerId = customers[random.Next(0, customers.Count)].Id;
-                }
 
                 invoices.Add(invoice);
 
@@ -539,64 +453,8 @@ public static class DatabaseSeeder
         drawerMovements.Add(new CashDrawerTransaction { ShiftId = shifts[^1].Id, Type = CashDrawerTransactionType.Expense, Amount = 45m });
         drawerMovements.Add(new CashDrawerTransaction { ShiftId = shifts[^2].Id, Type = CashDrawerTransactionType.Expense, Amount = 60m });
 
-        // Patient accounts (آجل): a credit invoice charges the patient's account, and every account that
-        // owes something paid part of it back at the counter today, so the statements have both sides.
-        var creditEntries = new List<CustomerCreditEntry>();
-        var receiptSequence = 0;
-
-        foreach (var invoice in invoices.Where(invoice => invoice.PaymentType == PaymentType.Credit && invoice.CustomerId is not null))
-        {
-            creditEntries.Add(new CustomerCreditEntry
-            {
-                CustomerId = invoice.CustomerId!.Value,
-                EntryDate = invoice.InvoiceDate,
-                Type = CustomerCreditEntryType.Invoice,
-                Amount = invoice.TotalAmount,
-                Reference = invoice.InvoiceNo,
-                SalesInvoice = invoice,
-                ShiftId = invoice.ShiftId,
-                UserId = invoice.UserId,
-                CreatedAt = invoice.InvoiceDate
-            });
-        }
-
-        foreach (var account in creditEntries.GroupBy(entry => entry.CustomerId).ToList())
-        {
-            var paid = Math.Round(account.Sum(entry => entry.Amount) * 0.4m, 2);
-
-            if (paid <= 0)
-            {
-                continue;
-            }
-
-            receiptSequence++;
-            var paidAt = today.AddHours(11).AddMinutes(receiptSequence);
-
-            creditEntries.Add(new CustomerCreditEntry
-            {
-                CustomerId = account.Key,
-                EntryDate = paidAt,
-                Type = CustomerCreditEntryType.Payment,
-                Amount = -paid,
-                Reference = $"RCP-{paidAt:yyyyMMdd}-{receiptSequence:D4}",
-                ShiftId = shifts[^1].Id,
-                UserId = cashier.Id,
-                Note = "دفعة على الحساب",
-                CreatedAt = paidAt
-            });
-
-            drawerMovements.Add(new CashDrawerTransaction
-            {
-                ShiftId = shifts[^1].Id,
-                Type = CashDrawerTransactionType.Receipt,
-                Amount = paid
-            });
-        }
-
         db.SalesInvoices.AddRange(invoices);
         db.CashDrawerTransactions.AddRange(drawerMovements);
-        db.Prescriptions.AddRange(prescriptions);
-        db.CustomerCreditEntries.AddRange(creditEntries);
         await db.SaveChangesAsync(cancellationToken);
 
         // Close every shift except today's: expected cash is opening cash plus cash sales minus expenses.
@@ -648,7 +506,6 @@ public static class DatabaseSeeder
                 UserId = cashier.Id,
                 ShiftId = invoice.ShiftId,
                 RefundAmount = refund,
-                DebtReduction = 0m,
                 CashRefund = refund,
                 Items =
                 {
@@ -698,289 +555,7 @@ public static class DatabaseSeeder
             Amount = 34.00m
         });
 
-        // ---------------------------------------------------------------- herbal reference (FR-9)
-
-        var diseaseSeeds = new (string NameEn, string NameAr)[]
-        {
-            ("Insomnia", "الأرق"),
-            ("Indigestion", "عسر الهضم"),
-            ("Bloating", "انتفاخ البطن"),
-            ("Headache", "الصداع"),
-            ("Cough", "السعال"),
-            ("Sore throat", "التهاب الحلق"),
-            ("Constipation", "الإمساك"),
-            ("Nausea", "الغثيان"),
-            ("Motion sickness", "دوار الحركة"),
-            ("Arthritis", "التهاب المفاصل"),
-            ("Kidney stones", "حصوات الكلى"),
-            ("Skin inflammation", "التهاب الجلد"),
-            ("Mild hyperglycaemia", "ارتفاع سكر الدم البسيط")
-        };
-
-        var diseases = diseaseSeeds
-            .Select(seed => new Disease { NameEn = seed.NameEn, NameAr = seed.NameAr })
-            .ToList();
-
-        db.Diseases.AddRange(diseases);
-
-        // The monographs are reference material for the pharmacist, written in the same plain style as
-        // the team's follow-up sheet: what the herb is used for, and the cautions that matter at the counter.
-        var monographSeeds = new[]
-        {
-            new MonographSeed(
-                "بابونج", "Chamomile", "Matricaria chamomilla",
-                "زيوت طيارة (ألفا-بيسابولول)، فلافونويدات، مواد هلامية",
-                "حساسية من نباتات العائلة المركبة (حب العزيز)",
-                "يُستخدم تحت إشراف الصيدلي؛ قد يسبب نعاساً",
-                "قد يزيد تأثير مضادات التخثر ومهدئات الجهاز العصبي",
-                "يُستخدم بحذر في الحمل؛ يُفضّل استشارة الطبيب",
-                "قد يقلل التركيز — يُنصح بالحذر عند القيادة",
-                "نادراً: حساسية جلدية أو اضطراب بالمعدة",
-                "الجرعات الكبيرة قد تسبب غثياناً ودواراً",
-                [("الأرق", "كوب قبل النوم", "منقوع: ملعقة صغيرة في كوب ماء مغلي 10 دقائق"), ("عسر الهضم", "كوب بعد الأكل", "منقوع"), ("التهاب الجلد", "غسول موضعي", "كمادات من المنقوع المبرد")]),
-            new MonographSeed(
-                "نعناع", "Peppermint", "Mentha piperita",
-                "منثول، منتون، فلافونويدات",
-                "ارتجاع المريء، حصوات المرارة، حساسية المنثول",
-                "زيت النعناع النقي لا يُعطى للأطفال تحت 8 سنوات",
-                "قد يزيد حرقة المعدة مع مثبطات مضخة البروتون",
-                "الاستخدام الموضعي للزيت يُتجنب في الحمل",
-                "آمن بالجرعات المعتادة",
-                "حرقة معدة عند الحساسين",
-                "زيت النعناع بجرعات عالية يسبب اضطراباً معوياً",
-                [("عسر الهضم", "كوب بعد الأكل", "منقوع"), ("انتفاخ البطن", "كوب مرتين يومياً", "منقوع"), ("الصداع", "دهان على الصدغين", "زيت مخفف")]),
-            new MonographSeed(
-                "يانسون", "Anise", "Pimpinella anisum",
-                "أنيثول، زيوت طيارة، فلافونويدات",
-                "حساسية من العائلة الخيمية",
-                "لا يُستخدم الزيت النقي للأطفال",
-                "قد يزيد تأثير مضادات التخثر",
-                "يُستخدم بحذر في الحمل والرضاعة",
-                "آمن بالجرعات المعتادة",
-                "نادراً: حساسية جلدية",
-                "الزيوت بجرعات عالية قد تسبب تشنجات",
-                [("انتفاخ البطن", "كوب بعد الأكل", "منقوع"), ("السعال", "كوب دافئ مرتين يومياً", "منقوع")]),
-            new MonographSeed(
-                "زنجبيل", "Ginger", "Zingiber officinale",
-                "جينجيرول، شوجول، زيوت طيارة",
-                "حصوات المرارة، اضطرابات النزيف",
-                "الجرعات العالية قد تسبب حرقة معدة",
-                "قد يزيد تأثير مضادات التخثر ومضادات الصفائح",
-                "آمن بكميات الطعام؛ الجرعات العلاجية تُستشار في الحمل",
-                "آمن بالجرعات المعتادة",
-                "حرقة معدة وإسهال بجرعات عالية",
-                "قد يسبب اضطراباً معوياً",
-                [("الغثيان", "نصف ملعقة قبل الأكل", "منقوع أو مسحوق"), ("دوار الحركة", "قبل السفر بنصف ساعة", "منقوع"), ("التهاب المفاصل", "كوب مرتين يومياً", "منقوع")]),
-            new MonographSeed(
-                "كراوية", "Caraway", "Carum carvi",
-                "كارفون، ليمونين، زيوت طيارة",
-                "حساسية من العائلة الخيمية",
-                "الزيت النقي لا يُستخدم للأطفال",
-                "لا تداخلات مهمة بالجرعات المعتادة",
-                "يُستخدم بحذر في الحمل",
-                "آمن بالجرعات المعتادة",
-                "نادراً: حساسية جلدية",
-                "الزيوت بجرعات عالية قد تسبب تشنجات",
-                [("انتفاخ البطن", "كوب بعد الأكل", "منقوع"), ("عسر الهضم", "كوب بعد الأكل", "منقوع")]),
-            new MonographSeed(
-                "سنا", "Senna", "Senna alexandrina",
-                "سينوزيدات أ وب، أنثراكينونات",
-                "انسداد الأمعاء، التهاب القولون التقرحي، البواسير الحادة",
-                "لا يُستخدم أكثر من أسبوع دون إشراف؛ يسبب مغصاً",
-                "قد يقلل امتصاص الأدوية مع الاستخدام المتزامن",
-                "يُمنع في الحمل والرضاعة",
-                "آمن بالجرعات المعتادة",
-                "مغص وإسهال، وقد يسبب اضطراباً في الأملاح",
-                "الإسهال الشديد وفقد السوائل",
-                [("الإمساك", "كوب قبل النوم", "منقوع: ملعقة صغيرة في كوب ماء دافئ")]),
-            new MonographSeed(
-                "عرقسوس", "Liquorice", "Glycyrrhiza glabra",
-                "جليسيريزين، فلافونويدات، سكريات",
-                "ارتفاع ضغط الدم، قصور القلب، قصور الكلى، نقص البوتاسيوم",
-                "الاستخدام الطويل يرفع الضغط ويسبب احتباس سوائل",
-                "يقلل تأثير مدرات البول ويطيل عمر الكورتيزون",
-                "يُمنع في الحمل",
-                "قد يسبب احتباس سوائل",
-                "احتباس سوائل، ارتفاع ضغط، نقص بوتاسيوم",
-                "اضطراب شديد في ضغط الدم والأملاح",
-                [("التهاب الحلق", "غرغرة 3 مرات يومياً", "منقوع مخفف")]),
-            new MonographSeed(
-                "زعتر", "Thyme", "Thymus vulgaris",
-                "ثيمول، كارفاكرول، فلافونويدات",
-                "حساسية من العائلة الشفوية",
-                "الزيت النقي لا يُستخدم للأطفال",
-                "لا تداخلات مهمة بالجرعات المعتادة",
-                "يُستخدم بحذر في الحمل",
-                "آمن بالجرعات المعتادة",
-                "نادراً: حساسية جلدية",
-                "الزيوت بجرعات عالية قد تسبب اضطراباً معوياً",
-                [("السعال", "كوب 3 مرات يومياً", "منقوع"), ("التهاب الحلق", "غرغرة", "منقوع")]),
-            new MonographSeed(
-                "حلفا بر", "Halfa bar", "Cymbopogon proximus",
-                "زيوت طيارة، مركبات فينولية",
-                "التهاب الكلى الحاد، الحمل",
-                "مدر بولي قوي؛ يُشرب بكثرة الماء معه",
-                "قد يقلل تأثير الأدوية التي تعتمد على إفراز كلوي",
-                "يُمنع في الحمل",
-                "آمن بالجرعات المعتادة",
-                "جفاف إذا لم يُشرب ماء كافٍ",
-                "الجفاف واضطراب الأملاح",
-                [("حصوات الكلى", "كوب 3 مرات يومياً مع ماء وفير", "منقوع")]),
-            new MonographSeed(
-                "قرفة", "Cinnamon", "Cinnamomum verum",
-                "سينامالدهيد، بوليفينولات، ألياف",
-                "حساسية، التهاب الكبد النشط (الأنواع الرخيصة بكميات كبيرة)",
-                "الأنواع الرديئة تحتوي كومارين؛ لا تُستخدم بكثرة",
-                "قد تقلل تأثير مضادات السكر — يُراقب السكر",
-                "الكميات الغذائية آمنة؛ الجرعات الكبيرة تُستشار في الحمل",
-                "آمن بالجرعات المعتادة",
-                "تهيج معدي بجرعات عالية",
-                "كميات كبيرة من الكومارين تضر الكبد",
-                [("ارتفاع سكر الدم البسيط", "نصف ملعقة مع الأكل", "مسحوق"), ("انتفاخ البطن", "كوب بعد الأكل", "منقوع")])
-        };
-
-        foreach (var seed in monographSeeds)
-        {
-            var monograph = new Monograph
-            {
-                NameAr = seed.NameAr,
-                NameEn = seed.NameEn,
-                ScientificName = seed.ScientificName,
-                ChemicalConstituents = seed.Constituents,
-                Contraindications = seed.Contraindications,
-                Warnings = seed.Warnings,
-                Interactions = seed.Interactions,
-                FertilityPregnancyLactation = seed.Pregnancy,
-                DrivingMachines = seed.Driving,
-                UndesirableEffects = seed.SideEffects,
-                Overdose = seed.Overdose
-            };
-
-            foreach (var use in seed.Uses)
-            {
-                var disease = diseases.First(candidate => candidate.NameAr == use.Disease);
-
-                monograph.Diseases.Add(new DiseaseMonograph
-                {
-                    Disease = disease,
-                    Dose = use.Dose,
-                    MethodOfUse = use.Method
-                });
-            }
-
-            db.Monographs.Add(monograph);
-        }
-
-        // ---------------------------------------------------------------- activity log
-
-        // The seeded sales, shifts and returns were not made through the API, so their log lines are
-        // written here; from then on the audit decorator records every command on its own.
-        var auditEntries = new List<AuditEntry>();
-
-        foreach (var invoice in invoices.OrderByDescending(invoice => invoice.InvoiceDate).Take(12))
-        {
-            auditEntries.Add(new AuditEntry
-            {
-                OccurredAt = invoice.InvoiceDate,
-                UserId = invoice.UserId,
-                UserName = "أحمد سمير",
-                Action = "CreateSaleCommand",
-                EntityType = "SalesInvoice",
-                EntityId = invoice.Id.ToString(),
-                Summary = "إتمام عملية بيع"
-            });
-        }
-
-        foreach (var shift in shifts)
-        {
-            auditEntries.Add(new AuditEntry
-            {
-                OccurredAt = shift.OpenedAt,
-                UserId = shift.OpenedBy,
-                UserName = "أحمد سمير",
-                Action = "OpenShiftCommand",
-                EntityType = "Shift",
-                EntityId = shift.Id.ToString(),
-                Summary = "فتح وردية"
-            });
-
-            if (shift.ClosedAt is { } closedAt)
-            {
-                auditEntries.Add(new AuditEntry
-                {
-                    OccurredAt = closedAt,
-                    UserId = shift.OpenedBy,
-                    UserName = "أحمد سمير",
-                    Action = shift.HandedOverTo is null ? "CloseShiftCommand" : "HandoverShiftCommand",
-                    EntityType = "Shift",
-                    EntityId = shift.Id.ToString(),
-                    Summary = shift.HandedOverTo is null ? "إغلاق وردية" : "تسليم الدرج لموظف آخر"
-                });
-            }
-        }
-
-        foreach (var salesReturn in salesReturns)
-        {
-            auditEntries.Add(new AuditEntry
-            {
-                OccurredAt = salesReturn.Date,
-                UserId = salesReturn.UserId,
-                UserName = "أحمد سمير",
-                Action = "CreateSalesReturnCommand",
-                EntityType = "SalesReturn",
-                EntityId = salesReturn.Id.ToString(),
-                Summary = "تسجيل مرتجع بيع"
-            });
-        }
-
-        auditEntries.Add(new AuditEntry
-        {
-            OccurredAt = generalReturn.Date,
-            UserId = generalReturn.UserId,
-            UserName = "سارة أحمد",
-            Action = "CreateGeneralReturnCommand",
-            EntityType = "GeneralReturn",
-            EntityId = generalReturn.Id.ToString(),
-            Summary = "تسجيل مرتجع بدون فاتورة"
-        });
-
-        db.AuditEntries.AddRange(auditEntries);
-
-        // ---------------------------------------------------------------- medication plans and settings
-
-        db.MedicationPlans.AddRange(
-            new MedicationPlan
-            {
-                CustomerId = customers[0].Id,
-                ItemId = items[3].Id,
-                UserId = pharmacist.Id,
-                Date = today,
-                StartDate = today,
-                EndDate = today.AddMonths(3),
-                FirstDoseTime = new TimeSpan(9, 0, 0),
-                DosesPerDay = 2,
-                IntervalHours = 12,
-                DoseAmount = 1,
-                DoseUnit = DoseUnit.Tablet,
-                Notes = "بعد الأكل",
-                IsActive = true
-            },
-            new MedicationPlan
-            {
-                CustomerId = customers[1].Id,
-                ItemId = items[8].Id,
-                UserId = pharmacist.Id,
-                Date = today.AddDays(-10),
-                StartDate = today.AddDays(-10),
-                EndDate = today.AddMonths(2),
-                FirstDoseTime = new TimeSpan(8, 0, 0),
-                DosesPerDay = 1,
-                IntervalHours = 24,
-                DoseAmount = 1,
-                DoseUnit = DoseUnit.Tablet,
-                Notes = "قبل الفطار",
-                IsActive = true
-            });
+        // ---------------------------------------------------------------- settings
 
         db.Settings.AddRange(
             new Setting { Key = "pharmacy.name", Value = "صيدلية النور" },
@@ -995,8 +570,8 @@ public static class DatabaseSeeder
         await db.SaveChangesAsync(cancellationToken);
 
         logger.LogInformation(
-            "Seed complete: {Users} users, {Items} items, {Stocks} stock batches, {Customers} patients, {Shifts} shifts, {Invoices} sales.",
-            users.Length, items.Length, stocks.Count, customers.Count, shifts.Count, invoices.Count);
+            "Seed complete: {Users} users, {Items} items, {Stocks} stock batches, {Shifts} shifts, {Invoices} sales.",
+            users.Length, items.Length, stocks.Count, shifts.Count, invoices.Count);
     }
 
     private sealed record MonographSeed(
@@ -1029,7 +604,6 @@ public static class DatabaseSeeder
         int MidToMin,
         int? CompanyIndex,
         int? IngredientIndex,
-        bool RequiresPrescription,
         int MinStockLevel,
         decimal Cost,
         decimal Sell)
@@ -1052,7 +626,6 @@ public static class DatabaseSeeder
                 MaxToMidAmount = MaxToMid,
                 MidToMinAmount = MidToMin,
                 Company = CompanyIndex is { } company ? companies[company] : null,
-                RequiresPrescription = RequiresPrescription,
                 MinStockLevel = MinStockLevel
             };
 

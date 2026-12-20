@@ -47,7 +47,7 @@ export function LoginPage() {
           <div>
             <div className="login-visual__tagline">صحتك تهمنا</div>
             <p style={{ color: '#b9cbe2', marginTop: 12, fontSize: 15, lineHeight: 1.9 }}>
-              نظام واحد لإدارة المخزون والمبيعات ومتابعة المرضى، مصمم ليقف بجانب الصيدلي لا أن يحل محله.
+              نظام واحد للبيع والشراء ومعرفة المخزون، مصمم ليقف بجانب الصيدلي لا أن يحل محله.
             </p>
           </div>
           <div className="login-visual__shelves" aria-hidden="true">

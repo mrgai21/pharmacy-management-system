@@ -26,7 +26,6 @@ public sealed record SalesListRow(
     int Id,
     string InvoiceNo,
     DateTime InvoiceDate,
-    string? CustomerName,
     string CashierName,
     PaymentType PaymentType,
     decimal TotalAmount,
@@ -51,9 +50,6 @@ public interface ISalesRepository
         PaymentType? paymentType,
         string? search,
         CancellationToken cancellationToken);
-
-    /// <summary>True when a prescription is already attached to a sale line.</summary>
-    Task<bool> IsPrescriptionUsedAsync(int prescriptionId, CancellationToken cancellationToken);
 
     void Add(SalesInvoice invoice);
 }

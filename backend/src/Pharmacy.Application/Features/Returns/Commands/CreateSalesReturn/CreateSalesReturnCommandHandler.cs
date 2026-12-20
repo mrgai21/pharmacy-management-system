@@ -11,7 +11,6 @@ public sealed class CreateSalesReturnCommandHandler
     : ICommandHandler<CreateSalesReturnCommand, SalesReturnDto>
 {
     private readonly IReturnRepository _returns;
-    private readonly ICustomerCreditRepository _credit;
     private readonly IShiftRepository _shifts;
     private readonly IReferenceDataRepository _referenceData;
     private readonly ICurrentUser _currentUser;
@@ -20,7 +19,6 @@ public sealed class CreateSalesReturnCommandHandler
 
     public CreateSalesReturnCommandHandler(
         IReturnRepository returns,
-        ICustomerCreditRepository credit,
         IShiftRepository shifts,
         IReferenceDataRepository referenceData,
         ICurrentUser currentUser,
@@ -28,7 +26,6 @@ public sealed class CreateSalesReturnCommandHandler
         IDateTimeProvider clock)
     {
         _returns = returns;
-        _credit = credit;
         _shifts = shifts;
         _referenceData = referenceData;
         _currentUser = currentUser;
@@ -191,22 +188,11 @@ public sealed class CreateSalesReturnCommandHandler
         }
 
         var total = salesReturn.Items.Sum(item => item.RefundAmount);
+
+        // Every remaining sale is paid at the counter, so a return is refunded at the counter.
         var cashRefund = invoice.PaymentType == PaymentType.Cash ? total : 0m;
-        var debtReduction = 0m;
-
-        if (invoice.PaymentType == PaymentType.Credit)
-        {
-            if (invoice.CustomerId is not { } customerId)
-            {
-                return Error.Conflict("الفاتورة الآجلة غير مرتبطة بحساب عميل. راجع مسؤول النظام.");
-            }
-
-            var balance = await _credit.GetBalanceAsync(customerId, cancellationToken);
-            (debtReduction, cashRefund) = ReturnPolicy.SettleCreditReturn(total, balance);
-        }
 
         salesReturn.RefundAmount = total;
-        salesReturn.DebtReduction = debtReduction;
         salesReturn.CashRefund = cashRefund;
 
         _returns.Add(salesReturn);
@@ -218,24 +204,6 @@ public sealed class CreateSalesReturnCommandHandler
                 ShiftId = shift.Id,
                 Type = CashDrawerTransactionType.Refund,
                 Amount = cashRefund
-            });
-        }
-
-        if (debtReduction > 0 && invoice.CustomerId is { } creditCustomerId)
-        {
-            _credit.Add(new CustomerCreditEntry
-            {
-                CustomerId = creditCustomerId,
-                EntryDate = now,
-                Type = CustomerCreditEntryType.Return,
-                Amount = -debtReduction,
-                Reference = invoice.InvoiceNo,
-                SalesInvoiceId = invoice.Id,
-                SalesReturn = salesReturn,
-                ShiftId = shift.Id,
-                UserId = userId,
-                Note = $"مرتجع من الفاتورة {invoice.InvoiceNo}",
-                CreatedAt = now
             });
         }
 

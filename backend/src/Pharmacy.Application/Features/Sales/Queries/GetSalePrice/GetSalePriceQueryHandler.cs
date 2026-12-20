@@ -47,7 +47,6 @@ public sealed class GetSalePriceQueryHandler : IQueryHandler<GetSalePriceQuery, 
             item.MinUnit,
             item.MinUnit.ToArabic(),
             available,
-            item.RequiresPrescription,
             prices);
     }
 }

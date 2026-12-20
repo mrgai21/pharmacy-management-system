@@ -12,10 +12,6 @@ public class SalesInvoice
     [Column("sales_invoice_id")]
     public int Id { get; set; }
 
-    /// <summary>Null for a walk-in customer.</summary>
-    [Column("customer_id")]
-    public int? CustomerId { get; set; }
-
     [Column("InvoiceNo")]
     [MaxLength(40)]
     public string InvoiceNo { get; set; } = string.Empty;
@@ -44,7 +40,6 @@ public class SalesInvoice
     [Column("branch_id")]
     public int BranchId { get; set; }
 
-    public Customer? Customer { get; set; }
     public Shift Shift { get; set; } = null!;
     public AppUser User { get; set; } = null!;
     public Branch Branch { get; set; } = null!;

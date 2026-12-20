@@ -12,12 +12,10 @@ public static class ReturnMappings
             salesReturn.OriginalInvoiceId,
             salesReturn.OriginalInvoice?.InvoiceNo ?? string.Empty,
             salesReturn.Date,
-            salesReturn.OriginalInvoice?.Customer?.FullName,
             salesReturn.User?.Employee?.FullName ?? salesReturn.User?.UserName ?? string.Empty,
             salesReturn.RefundAmount,
             salesReturn.OriginalInvoice?.PaymentType ?? PaymentType.Cash,
             (salesReturn.OriginalInvoice?.PaymentType ?? PaymentType.Cash).ToArabic(),
-            salesReturn.DebtReduction,
             salesReturn.CashRefund,
             salesReturn.Items
                 .OrderBy(item => item.Id)

@@ -107,12 +107,11 @@ export function SalesHistoryPage() {
               <option value="Cash">كاش</option>
               <option value="Visa">فيزا</option>
               <option value="HomeDelivery">توصيل منازل</option>
-              <option value="Credit">آجل</option>
             </select>
           </div>
           <div className="field field--plain">
             <label htmlFor="search">بحث</label>
-            <input id="search" value={search} onChange={(event) => { setPage(1); setSearch(event.target.value); }} placeholder="رقم الفاتورة أو اسم العميل"/>
+            <input id="search" value={search} onChange={(event) => { setPage(1); setSearch(event.target.value); }} placeholder="رقم الفاتورة"/>
           </div>
         </div>
       </div>
@@ -129,7 +128,6 @@ export function SalesHistoryPage() {
                 <tr>
                   <th>رقم الفاتورة</th>
                   <th>التاريخ</th>
-                  <th>العميل</th>
                   <th>الكاشير</th>
                   <th>الأصناف</th>
                   <th>الدفع</th>
@@ -141,7 +139,6 @@ export function SalesHistoryPage() {
                 {result?.items.map((sale) => (<tr key={sale.id} style={{ cursor: 'pointer' }} onClick={() => void openSale(sale.id)}>
                     <td style={{ fontWeight: 600 }}>{sale.invoiceNo}</td>
                     <td>{new Date(sale.invoiceDate).toLocaleString('ar-EG')}</td>
-                    <td>{sale.customerName ?? 'زائر'}</td>
                     <td className="muted">{sale.cashierName}</td>
                     <td>{sale.itemCount}</td>
                     <td>
@@ -198,12 +195,7 @@ export function SalesHistoryPage() {
               </thead>
               <tbody>
                 {selected.lines.map((line) => (<tr key={line.salesInvoiceItemId}>
-                    <td>
-                      <div style={{ fontWeight: 600 }}>{line.itemNameAr}</div>
-                      {line.prescriptionId && (<span className="badge badge--warning" style={{ marginTop: 4 }}>
-                          روشتة #{line.prescriptionId}
-                        </span>)}
-                    </td>
+                    <td style={{ fontWeight: 600 }}>{line.itemNameAr}</td>
                     <td>{line.selectedUnitLabel}</td>
                     <td>{line.quantity}</td>
                     <td>{line.unitPrice.toFixed(2)}</td>

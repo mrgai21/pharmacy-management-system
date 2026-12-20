@@ -9,16 +9,13 @@ public sealed record SaleLineInput(
     ItemUnit Unit,
     decimal Quantity,
     decimal UnitPrice,
-    decimal Discount,
-    int? PrescriptionId);
+    decimal Discount);
 
 /// <summary>
 /// Records a sale against the cashier's open shift. Stock is taken first-expiry-first-out and the
-/// invoice is refused as a whole if any line cannot be covered, needs a prescription it does not
-/// have, or gives more discount than the cashier may give.
+/// invoice is refused as a whole if any line cannot be covered, or gives more discount than the cashier may give.
 /// </summary>
 public sealed record CreateSaleCommand(
-    int? CustomerId,
     PaymentType PaymentType,
     decimal InvoiceDiscount,
     decimal? PaidAmount,

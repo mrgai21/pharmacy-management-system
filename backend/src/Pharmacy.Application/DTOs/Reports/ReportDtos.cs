@@ -9,8 +9,7 @@ public sealed record ReportTotalsDto(
     decimal ReturnsTotal,
     decimal NetTotal,
     decimal CashTotal,
-    decimal CardTotal,
-    decimal CreditTotal);
+    decimal CardTotal);
 
 public sealed record ReportDayDto(string Date, string DayLabel, int Count, decimal Total);
 

@@ -17,7 +17,6 @@ public sealed record ItemSummaryDto(
     string MinUnitLabel,
     bool IsSellingSuspended,
     bool IsPurchasingSuspended,
-    bool RequiresPrescription,
     int MinStockLevel,
     bool IsBelowMinStock,
     decimal TotalQuantity);
@@ -47,7 +46,6 @@ public sealed record ItemDetailDto(
     int MidToMinAmount,
     bool IsSellingSuspended,
     bool IsPurchasingSuspended,
-    bool RequiresPrescription,
     int MinStockLevel,
     int? CompanyId,
     string? CompanyName,

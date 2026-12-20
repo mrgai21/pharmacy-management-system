@@ -16,10 +16,7 @@ public sealed class CreateSaleCommandHandler : ICommandHandler<CreateSaleCommand
     private readonly IShiftRepository _shifts;
     private readonly IItemRepository _items;
     private readonly IInventoryStockRepository _stock;
-    private readonly IPrescriptionRepository _prescriptions;
     private readonly IUserRepository _users;
-    private readonly ICustomerRepository _customers;
-    private readonly ICustomerCreditRepository _credit;
     private readonly IReferenceDataRepository _referenceData;
     private readonly ISettingsRepository _settings;
     private readonly IUnitOfWork _unitOfWork;
@@ -31,10 +28,7 @@ public sealed class CreateSaleCommandHandler : ICommandHandler<CreateSaleCommand
         IShiftRepository shifts,
         IItemRepository items,
         IInventoryStockRepository stock,
-        IPrescriptionRepository prescriptions,
         IUserRepository users,
-        ICustomerRepository customers,
-        ICustomerCreditRepository credit,
         IReferenceDataRepository referenceData,
         ISettingsRepository settings,
         IUnitOfWork unitOfWork,
@@ -45,10 +39,7 @@ public sealed class CreateSaleCommandHandler : ICommandHandler<CreateSaleCommand
         _shifts = shifts;
         _items = items;
         _stock = stock;
-        _prescriptions = prescriptions;
         _users = users;
-        _customers = customers;
-        _credit = credit;
         _referenceData = referenceData;
         _settings = settings;
         _unitOfWork = unitOfWork;
@@ -99,12 +90,6 @@ public sealed class CreateSaleCommandHandler : ICommandHandler<CreateSaleCommand
             return Error.Validation("branch", "لا يوجد فرع مسجل لإتمام البيع.");
         }
 
-        if (command.CustomerId is { } customerId &&
-            !await _referenceData.CustomerExistsAsync(customerId, cancellationToken))
-        {
-            errors["customerId"] = ["العميل غير موجود."];
-        }
-
         // Batches are loaded once per item and decremented in memory as lines consume them, so two
         // lines for the same item cannot both claim the same stock.
         var batchesByItem = new Dictionary<int, List<InventoryStock>>();
@@ -153,40 +138,6 @@ public sealed class CreateSaleCommandHandler : ICommandHandler<CreateSaleCommand
                 continue;
             }
 
-            Prescription? prescription = null;
-
-            if (item.RequiresPrescription)
-            {
-                if (line.PrescriptionId is not { } prescriptionId)
-                {
-                    var missing = PrescriptionPolicy.ValidateLine(item, null, index);
-                    errors[$"{field}.prescriptionId"] = FirstMessage(missing);
-                    continue;
-                }
-
-                prescription = await _prescriptions.GetByIdAsync(prescriptionId, cancellationToken);
-
-                if (prescription is null)
-                {
-                    errors[$"{field}.prescriptionId"] = ["الروشتة غير موجودة."];
-                    continue;
-                }
-
-                var policyError = PrescriptionPolicy.ValidateLine(item, prescription, index);
-
-                if (policyError is not null)
-                {
-                    errors[$"{field}.prescriptionId"] = FirstMessage(policyError);
-                    continue;
-                }
-
-                if (await _sales.IsPrescriptionUsedAsync(prescription.Id, cancellationToken))
-                {
-                    errors[$"{field}.prescriptionId"] = ["هذه الروشتة مرتبطة بعملية بيع أخرى."];
-                    continue;
-                }
-            }
-
             if (!batchesByItem.TryGetValue(item.Id, out var batches))
             {
                 batches = (await _stock.GetSellableBatchesAsync(item.Id, branchId, now, cancellationToken)).ToList();
@@ -215,7 +166,7 @@ public sealed class CreateSaleCommandHandler : ICommandHandler<CreateSaleCommand
             grossTotal += gross;
             discountTotal += line.Discount;
 
-            prepared.Add(new PreparedLine(item, line, factor.Value, baseQuantity, gross, net, prescription, allocation));
+            prepared.Add(new PreparedLine(item, line, factor.Value, baseQuantity, gross, net, allocation));
         }
 
         if (errors.Count > 0)
@@ -230,16 +181,9 @@ public sealed class CreateSaleCommandHandler : ICommandHandler<CreateSaleCommand
             return discountError;
         }
 
-        if (command.PaymentType == PaymentType.Credit && command.CustomerId is null)
-        {
-            return Error.Validation("customerId", "البيع الآجل يتطلب تحديد العميل.");
-        }
-
         var total = grossTotal - discountTotal;
         decimal? paidAmount = null;
         decimal? change = null;
-        decimal? onAccount = null;
-        Customer? creditCustomer = null;
 
         if (command.PaymentType == PaymentType.Cash)
         {
@@ -251,44 +195,16 @@ public sealed class CreateSaleCommandHandler : ICommandHandler<CreateSaleCommand
             paidAmount = paid;
             change = paid - total;
         }
-        else if (command.PaymentType == PaymentType.Credit)
+        else
         {
-            // The account sale: what the patient does not pay now is charged to their account, and the
-            // agreed limit decides whether that is allowed at all.
-            creditCustomer = await _customers.GetWithConditionsAsync(command.CustomerId!.Value, cancellationToken);
-
-            if (creditCustomer is null)
-            {
-                return Error.Validation("customerId", "العميل غير موجود.");
-            }
-
-            if (!creditCustomer.IsActive)
-            {
-                return Error.Validation("customerId", $"حساب {creditCustomer.FullName} غير نشط، لا يمكن البيع عليه آجل.");
-            }
-
-            var split = CustomerCreditPolicy.SplitPayment(total, command.PaidAmount);
-            var balance = await _credit.GetBalanceAsync(creditCustomer.Id, cancellationToken);
-
-            if (CustomerCreditPolicy.ValidateCharge(balance, creditCustomer.CreditLimit, split.OnAccount, creditCustomer.FullName) is { } limitError)
-            {
-                return Error.Validation("customerId", limitError);
-            }
-
-            paidAmount = split.Paid;
-            onAccount = split.OnAccount;
-
-            if (command.PaidAmount is { } handed && handed > total)
-            {
-                change = decimal.Round(handed - total, 2);
-            }
+            paidAmount = total;
+            change = 0m;
         }
 
         var invoice = new SalesInvoice
         {
             InvoiceNo = await _sales.NextInvoiceNumberAsync(now, cancellationToken),
             InvoiceDate = now,
-            CustomerId = command.CustomerId,
             TotalAmount = total,
             Discount = discountTotal,
             PaymentType = command.PaymentType,
@@ -307,8 +223,7 @@ public sealed class CreateSaleCommandHandler : ICommandHandler<CreateSaleCommand
                 Quantity = line.Input.Quantity,
                 UnitPrice = line.Input.UnitPrice,
                 Discount = line.Input.Discount,
-                Subtotal = line.Net,
-                PrescriptionId = line.Prescription?.Id
+                Subtotal = line.Net
             };
 
             foreach (var allocation in line.Allocation.Allocations)
@@ -325,7 +240,8 @@ public sealed class CreateSaleCommandHandler : ICommandHandler<CreateSaleCommand
 
         _sales.Add(invoice);
 
-        if (command.PaymentType == PaymentType.Cash)
+        // Only cash lands in the drawer; a card sale settles through the bank, not the till.
+        if (command.PaymentType == PaymentType.Cash && paidAmount is { } cashTaken)
         {
             _shifts.AddCashDrawerTransaction(new CashDrawerTransaction
             {
@@ -334,46 +250,14 @@ public sealed class CreateSaleCommandHandler : ICommandHandler<CreateSaleCommand
                 Amount = total
             });
         }
-        else if (command.PaymentType == PaymentType.Credit)
-        {
-            // A part payment taken at the counter is money in the drawer even though the sale is on account.
-            if (paidAmount is > 0)
-            {
-                _shifts.AddCashDrawerTransaction(new CashDrawerTransaction
-                {
-                    ShiftId = shift.Id,
-                    Type = CashDrawerTransactionType.Sale,
-                    Amount = paidAmount.Value
-                });
-            }
-
-            if (onAccount is > 0)
-            {
-                _credit.Add(new CustomerCreditEntry
-                {
-                    CustomerId = creditCustomer!.Id,
-                    EntryDate = now,
-                    Type = CustomerCreditEntryType.Invoice,
-                    Amount = onAccount.Value,
-                    Reference = invoice.InvoiceNo,
-                    SalesInvoice = invoice,
-                    ShiftId = shift.Id,
-                    UserId = userId,
-                    CreatedAt = now
-                });
-            }
-        }
 
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         var saved = await _sales.GetByIdAsync(invoice.Id, cancellationToken);
         var details = await _settings.GetAllAsync(cancellationToken);
 
-        return saved!.ToDto(paidAmount, change, details, onAccount);
+        return saved!.ToDto(paidAmount, change, details);
     }
-
-    private static string[] FirstMessage(Common.Errors.Error? error) =>
-        error?.ValidationErrors?.Values.FirstOrDefault() ?? [error?.Message ?? "الروشتة غير صالحة."];
 
     private sealed record PreparedLine(
         Item Item,
@@ -382,6 +266,5 @@ public sealed class CreateSaleCommandHandler : ICommandHandler<CreateSaleCommand
         decimal BaseQuantity,
         decimal Gross,
         decimal Net,
-        Prescription? Prescription,
         AllocationOutcome Allocation);
 }

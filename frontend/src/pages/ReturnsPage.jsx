@@ -112,9 +112,7 @@ export function ReturnsPage() {
             }))
                 .filter((line) => line.quantity > 0);
             const created = await api.createSalesReturn({ invoiceId: invoice.id, lines });
-            const settlement = invoice.paymentType === 'Credit'
-                ? `خُصم من الدين ${created.debtReduction.toFixed(2)} ج.م، ورُد نقداً ${created.cashRefund.toFixed(2)} ج.م`
-                : `المبلغ المردود ${created.refundAmount.toFixed(2)} ج.م (${created.refundMethodLabel})`;
+            const settlement = `المبلغ المردود ${created.refundAmount.toFixed(2)} ج.م (${created.refundMethodLabel})`;
             setNotice(`تم تسجيل المرتجع رقم ${created.id} على الفاتورة ${created.invoiceNo} (${settlement})`);
             setInvoice(null);
             setDrafts({});
@@ -181,8 +179,8 @@ export function ReturnsPage() {
                 settled
             });
             setNotice(created.netBalance >= 0
-                ? `تم تسجيل المرتجع العام رقم ${created.id} — المستحق للمريض ${created.netBalance.toFixed(2)} ج.م`
-                : `تم تسجيل المرتجع العام رقم ${created.id} — المستحق على المريض ${Math.abs(created.netBalance).toFixed(2)} ج.م`);
+                ? `تم تسجيل المرتجع العام رقم ${created.id} — المستحق لنا ${created.netBalance.toFixed(2)} ج.م`
+                : `تم تسجيل المرتجع العام رقم ${created.id} — المستحق علينا ${Math.abs(created.netBalance).toFixed(2)} ج.م`);
             setGeneralLines([emptyGeneralLine(1)]);
             await loadHistory();
         }
@@ -230,7 +228,7 @@ export function ReturnsPage() {
           <div className="card">
             <div className="toolbar">
               <div className="field field--plain">
-                <label htmlFor="invoiceSearch">رقم الفاتورة أو اسم العميل</label>
+                <label htmlFor="invoiceSearch">رقم الفاتورة</label>
                 <input id="invoiceSearch" value={invoiceSearch} onChange={(event) => setInvoiceSearch(event.target.value)} placeholder="INV-20261212-0001"/>
               </div>
             </div>
@@ -241,7 +239,6 @@ export function ReturnsPage() {
                     <tr>
                       <th>الفاتورة</th>
                       <th>التاريخ</th>
-                      <th>العميل</th>
                       <th>الإجمالي</th>
                       <th />
                     </tr>
@@ -250,7 +247,6 @@ export function ReturnsPage() {
                     {matches.items.map((sale) => (<tr key={sale.id}>
                         <td style={{ fontWeight: 600 }}>{sale.invoiceNo}</td>
                         <td>{new Date(sale.invoiceDate).toLocaleString('ar-EG')}</td>
-                        <td>{sale.customerName ?? 'زائر'}</td>
                         <td>{sale.totalAmount.toFixed(2)} ج.م</td>
                         <td style={{ textAlign: 'left' }}>
                           <button type="button" className="link-button" onClick={() => void openInvoice(sale.id)}>
@@ -268,14 +264,12 @@ export function ReturnsPage() {
                 <div>
                   <h3 style={{ fontSize: 16 }}>فاتورة {invoice.invoiceNo}</h3>
                   <div className="muted" style={{ fontSize: 12 }}>
-                    {new Date(invoice.invoiceDate).toLocaleString('ar-EG')} — {invoice.customerName ?? 'زائر'} —{' '}
-                    {invoice.paymentTypeLabel}
+                    {new Date(invoice.invoiceDate).toLocaleString('ar-EG')} — {invoice.paymentTypeLabel}
                   </div>
                 </div>
                 <div className="muted">قيمة المرتجع {refundTotal.toFixed(2)} ج.م</div>
               </div>
 
-              {invoice.paymentType === 'Credit' && <p className="muted">تُخصم قيمة المرتجع من الدين أولاً، ثم يُرد الباقي نقداً.</p>}
               <div className="table-wrap">
                 <table>
                   <thead>
@@ -432,7 +426,6 @@ export function ReturnsPage() {
                     <tr>
                       <th>#</th>
                       <th>الفاتورة</th>
-                      <th>العميل</th>
                       <th>المبلغ</th>
                       <th>التاريخ</th>
                     </tr>
@@ -441,7 +434,6 @@ export function ReturnsPage() {
                     {salesHistory?.items.map((row) => (<tr key={row.id}>
                         <td className="muted">{row.id}</td>
                         <td style={{ fontWeight: 600 }}>{row.invoiceNo}</td>
-                        <td>{row.customerName ?? 'زائر'}</td>
                         <td>{row.refundAmount.toFixed(2)} ج.م</td>
                         <td className="muted">{new Date(row.date).toLocaleDateString('ar-EG')}</td>
                       </tr>))}

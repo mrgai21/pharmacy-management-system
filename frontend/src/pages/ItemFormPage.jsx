@@ -16,7 +16,6 @@ const emptyInput = {
     midToMinAmount: 10,
     isSellingSuspended: false,
     isPurchasingSuspended: false,
-    requiresPrescription: false,
     minStockLevel: 10,
     companyId: null,
     activeIngredientIds: []
@@ -53,7 +52,6 @@ export function ItemFormPage() {
             midToMinAmount: item.midToMinAmount,
             isSellingSuspended: item.isSellingSuspended,
             isPurchasingSuspended: item.isPurchasingSuspended,
-            requiresPrescription: item.requiresPrescription,
             minStockLevel: item.minStockLevel,
             companyId: item.companyId,
             activeIngredientIds: item.activeIngredients.map((ingredient) => ingredient.id)
@@ -197,10 +195,6 @@ export function ItemFormPage() {
 
         <h3 style={{ margin: '22px 0 12px', fontSize: 15 }}>القيود</h3>
         <div style={{ display: 'grid', gap: 12 }}>
-          <label style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
-            <input type="checkbox" checked={input.requiresPrescription} onChange={(event) => update('requiresPrescription', event.target.checked)}/>
-            صنف يُصرف بروشتة فقط (لا يمكن بيعه بدون روشتة)
-          </label>
           <label style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
             <input type="checkbox" checked={input.isSellingSuspended} onChange={(event) => update('isSellingSuspended', event.target.checked)}/>
             إيقاف البيع

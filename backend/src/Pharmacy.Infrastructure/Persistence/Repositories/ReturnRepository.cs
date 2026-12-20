@@ -13,7 +13,6 @@ public sealed class ReturnRepository : IReturnRepository
 
     public Task<SalesInvoice?> GetInvoiceForReturnAsync(int invoiceId, CancellationToken cancellationToken) =>
         _db.SalesInvoices
-            .Include(invoice => invoice.Customer)
             .Include(invoice => invoice.Items)
                 .ThenInclude(item => item.Item)
             .Include(invoice => invoice.Items)
@@ -46,8 +45,7 @@ public sealed class ReturnRepository : IReturnRepository
         {
             query = query.Where(salesReturn =>
                 salesReturn.OriginalInvoice.InvoiceNo.Contains(search) ||
-                (salesReturn.OriginalInvoice.Customer != null &&
-                 salesReturn.OriginalInvoice.Customer.FullName.Contains(search)));
+                salesReturn.OriginalInvoice.InvoiceNo.Contains(search));
         }
 
         var total = await query.CountAsync(cancellationToken);
@@ -60,7 +58,6 @@ public sealed class ReturnRepository : IReturnRepository
                 salesReturn.Id,
                 salesReturn.OriginalInvoice.InvoiceNo,
                 salesReturn.Date,
-                salesReturn.OriginalInvoice.Customer != null ? salesReturn.OriginalInvoice.Customer.FullName : null,
                 salesReturn.User.Employee != null ? salesReturn.User.Employee.FullName : salesReturn.User.UserName,
                 salesReturn.RefundAmount,
                 salesReturn.Items.Count))
@@ -73,7 +70,6 @@ public sealed class ReturnRepository : IReturnRepository
         _db.SalesReturns
             .AsNoTracking()
             .Include(salesReturn => salesReturn.OriginalInvoice)
-                .ThenInclude(invoice => invoice.Customer)
             .Include(salesReturn => salesReturn.User)
                 .ThenInclude(user => user.Employee)
             .Include(salesReturn => salesReturn.Items)

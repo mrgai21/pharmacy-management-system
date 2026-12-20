@@ -1,12 +1,11 @@
 namespace Pharmacy.Domain.Enums;
 
-/// <summary>How a sales invoice is paid (ERD: PaymentType enum). Credit is the "آجل" account sale.</summary>
+/// <summary>How a sales invoice is paid.</summary>
 public enum PaymentType
 {
     Cash = 1,
     Visa = 2,
-    HomeDelivery = 3,
-    Credit = 4
+    HomeDelivery = 3
 }
 
 public static class PaymentTypeExtensions
@@ -16,7 +15,6 @@ public static class PaymentTypeExtensions
         PaymentType.Cash => "كاش",
         PaymentType.Visa => "فيزا",
         PaymentType.HomeDelivery => "توصيل منازل",
-        PaymentType.Credit => "آجل",
         _ => value.ToString()
     };
 

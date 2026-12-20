@@ -19,12 +19,10 @@ public sealed record SalesReturnDto(
     int OriginalInvoiceId,
     string InvoiceNo,
     DateTime Date,
-    string? CustomerName,
     string UserName,
     decimal RefundAmount,
     PaymentType RefundMethod,
     string RefundMethodLabel,
-    decimal? DebtReduction,
     decimal? CashRefund,
     IReadOnlyList<SalesReturnLineDto> Lines);
 
@@ -32,7 +30,6 @@ public sealed record SalesReturnSummaryDto(
     int Id,
     string InvoiceNo,
     DateTime Date,
-    string? CustomerName,
     string UserName,
     decimal RefundAmount,
     int LineCount);

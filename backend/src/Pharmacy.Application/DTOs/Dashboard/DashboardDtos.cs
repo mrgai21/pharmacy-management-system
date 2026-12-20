@@ -15,7 +15,6 @@ public sealed record DashboardRecentSaleDto(
     int Id,
     string InvoiceNo,
     DateTime At,
-    string? CustomerName,
     decimal Total,
     string PaymentTypeLabel);
 
@@ -28,7 +27,6 @@ public sealed record DashboardDto(
     decimal MonthTotal,
     decimal MonthAverage,
     int ItemsCount,
-    int CustomersCount,
     int LowStockCount,
     int ExpiringSoonCount,
     int ExpiryAlertDays,

@@ -10,7 +10,6 @@ public sealed record DashboardCounters(
     int MonthSalesCount,
     decimal MonthTotal,
     int ItemsCount,
-    int CustomersCount,
     int LowStockCount,
     int ExpiringSoonCount,
     int ExpiredCount,
@@ -29,7 +28,6 @@ public sealed record DashboardRecentSale(
     int Id,
     string InvoiceNo,
     DateTime At,
-    string? CustomerName,
     decimal Total,
     PaymentType PaymentType);
 

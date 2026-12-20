@@ -29,7 +29,6 @@ public sealed class GetSalesReturnsQueryHandler
                 row.Id,
                 row.InvoiceNo,
                 row.Date,
-                row.CustomerName,
                 row.UserName,
                 row.RefundAmount,
                 row.LineCount)).ToList(),

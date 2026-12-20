@@ -84,19 +84,3 @@ public sealed class GeneralReturnItemConfiguration : IEntityTypeConfiguration<Ge
             .OnDelete(DeleteBehavior.Restrict);
     }
 }
-
-public sealed class ShortageItemConfiguration : IEntityTypeConfiguration<ShortageItem>
-{
-    public void Configure(EntityTypeBuilder<ShortageItem> builder)
-    {
-        builder.HasOne(x => x.Item)
-            .WithMany(x => x.ShortageItems)
-            .HasForeignKey(x => x.ItemId)
-            .OnDelete(DeleteBehavior.Restrict);
-
-        builder.HasOne(x => x.User)
-            .WithMany(x => x.ShortageItems)
-            .HasForeignKey(x => x.UserId)
-            .OnDelete(DeleteBehavior.Restrict);
-    }
-}
