@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Pharmacy.Application.Common.Messaging;
 using Pharmacy.Application.Features.Reports.Queries.GetDebtReport;
+using Pharmacy.Application.Features.Reports.Commands.ShareFinancialReport;
 using Pharmacy.Application.Features.Reports.Queries.GetPurchasesReport;
 using Pharmacy.Application.Features.Reports.Queries.GetSalesReport;
 using Pharmacy.Application.Features.Reports.Queries.GetStockReport;
@@ -41,6 +42,13 @@ public sealed class ReportsController : ApiControllerBase
     [ProducesResponseType<DebtReportDto>(StatusCodes.Status200OK)]
     public async Task<IActionResult> Debts(CancellationToken cancellationToken = default) =>
         FromResult(await _sender.SendAsync(new GetDebtReportQuery(), cancellationToken));
+
+    /// <summary>Puts a fresh copy of these numbers online, where the owner can open them from a phone.</summary>
+    [HttpPost("share")]
+    [ProducesResponseType<FinancialShareDto>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> Share([FromQuery] int? days, CancellationToken cancellationToken = default) =>
+        FromResult(await _sender.SendAsync(new ShareFinancialReportCommand(days), cancellationToken));
 
     [HttpGet("stock")]
     [ProducesResponseType<StockReportDto>(StatusCodes.Status200OK)]

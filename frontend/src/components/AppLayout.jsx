@@ -1,13 +1,22 @@
-import { NavLink, Outlet } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext';
 import { BoxIcon, PillIcon } from './Icons';
 import { ShiftIndicator } from './ShiftIndicator';
 export function AppLayout() {
     const { user, signOut } = useAuth();
+    const location = useLocation();
+    const [menuOpen, setMenuOpen] = useState(false);
+
+    // A phone drawer left open would sit over the next screen, so it closes on every move.
+    useEffect(() => {
+        setMenuOpen(false);
+    }, [location.pathname]);
     // A screen the account has no right to is not offered in the menu; the API refuses it as well.
     const can = (key) => user?.role === 'Administrator' || (user?.permissions ?? []).includes(key);
     return (<div className="shell">
-      <aside className="sidebar">
+      {menuOpen && (<button type="button" className="sidebar-backdrop" aria-label="إغلاق القائمة" onClick={() => setMenuOpen(false)}/>)}
+      <aside className={menuOpen ? 'sidebar sidebar--open' : 'sidebar'}>
         <div className="sidebar__brand">
           <PillIcon size={24}/>
           <span>إدارة الصيدلية</span>
@@ -103,6 +112,9 @@ export function AppLayout() {
 
       <div className="main">
         <header className="topbar">
+          <button type="button" className="topbar__menu" aria-label="القائمة" aria-expanded={menuOpen} onClick={() => setMenuOpen((open) => !open)}>
+            ☰
+          </button>
           <div>
             <div style={{ fontWeight: 700 }}>صيدلية النور</div>
             <div className="muted" style={{ fontSize: 12 }}>

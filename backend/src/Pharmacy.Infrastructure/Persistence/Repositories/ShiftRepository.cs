@@ -107,4 +107,10 @@ public sealed class ShiftRepository : IShiftRepository
 
     public void AddCashDrawerTransaction(CashDrawerTransaction transaction) =>
         _db.CashDrawerTransactions.Add(transaction);
+
+    public async Task<IReadOnlyList<Shift>> GetClosedAsync(DateTime from, DateTime to, CancellationToken cancellationToken) =>
+        await _db.Shifts
+            .AsNoTracking()
+            .Where(shift => shift.ClosedAt != null && shift.ClosedAt >= from && shift.ClosedAt < to)
+            .ToListAsync(cancellationToken);
 }

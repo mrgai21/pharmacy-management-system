@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.OpenApi;
 using PharmacyBridge.Data;
+using PharmacyBridge.Models;
 using PharmacyBridge.Security;
 using PharmacyBridge.Services;
 
@@ -35,6 +36,8 @@ else
     builder.Services.AddSingleton<IWhatsAppSender, MockWhatsAppSender>();
 }
 
+builder.Services.AddScoped<OwnerSessionService>();
+
 builder.Services.AddHostedService<ReminderDispatchWorker>();
 
 var app = builder.Build();
@@ -42,7 +45,27 @@ var app = builder.Build();
 using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<BridgeDbContext>();
-    await db.Database.EnsureCreatedAsync();
+    await BridgeSchema.EnsureAsync(db);
+
+    // The owner login can be created from configuration on first start, so a fresh server has a way in
+    // before the pharmacy system has uploaded anything.
+    var ownerUserName = app.Configuration["Bridge:Owner:UserName"];
+    var ownerPassword = app.Configuration["Bridge:Owner:Password"];
+
+    if (!string.IsNullOrWhiteSpace(ownerUserName) &&
+        !string.IsNullOrWhiteSpace(ownerPassword) &&
+        !db.OwnerAccounts.Any())
+    {
+        db.OwnerAccounts.Add(new OwnerAccount
+        {
+            UserName = ownerUserName.Trim(),
+            PasswordHash = OwnerCredentials.Hash(ownerPassword)
+        });
+
+        await db.SaveChangesAsync();
+
+        app.Logger.LogInformation("Created the owner login {UserName} from configuration.", ownerUserName);
+    }
 }
 
 app.UseMiddleware<ApiKeyMiddleware>();

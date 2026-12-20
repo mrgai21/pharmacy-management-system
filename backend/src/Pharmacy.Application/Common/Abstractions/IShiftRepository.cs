@@ -35,6 +35,9 @@ public interface IShiftRepository
 
     Task<ShiftTotals> GetTotalsAsync(int shiftId, CancellationToken cancellationToken);
 
+    /// <summary>Shifts that were closed between two moments, for the drawer figures in a report.</summary>
+    Task<IReadOnlyList<Shift>> GetClosedAsync(DateTime from, DateTime to, CancellationToken cancellationToken);
+
     Task<PagedResult<ShiftListRow>> SearchAsync(int page, int pageSize, CancellationToken cancellationToken);
 
     void Add(Shift shift);

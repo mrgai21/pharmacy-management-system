@@ -69,6 +69,13 @@ public static class DependencyInjection
         services.AddScoped<IUnitOfWork, UnitOfWork>();
 
         services.Configure<WhatsAppBridgeSettings>(configuration.GetSection(WhatsAppBridgeSettings.SectionName));
+        services.AddHttpClient<IFinancialReportSharer, WhatsAppBridgeReportSharer>((provider, client) =>
+        {
+            var settings = provider.GetRequiredService<Microsoft.Extensions.Options.IOptions<WhatsAppBridgeSettings>>().Value;
+            client.BaseAddress = new Uri(settings.BaseUrl);
+            client.Timeout = TimeSpan.FromSeconds(30);
+        });
+
         services.AddHttpClient<IMedicationReminderSender, WhatsAppBridgeReminderSender>((provider, client) =>
         {
             var settings = provider.GetRequiredService<Microsoft.Extensions.Options.IOptions<WhatsAppBridgeSettings>>().Value;

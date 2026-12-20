@@ -17,6 +17,7 @@ public static class AuditLabels
         ["PostPurchaseCommand"] = ("ترحيل مسودة فاتورة مشتريات إلى المخزون", "PurchaseInvoice"),
         ["DeletePurchaseDraftCommand"] = ("حذف مسودة فاتورة مشتريات", "PurchaseInvoice"),
         ["RecordSupplierPaymentCommand"] = ("تسجيل دفعة لمورد", "SupplierPayment"),
+        ["ShareFinancialReportCommand"] = ("رفع نسخة من التقارير المالية أونلاين", "Report"),
         ["CreateMedicationPlanCommand"] = ("إضافة خطة دواء لمريض", "MedicationPlan"),
         ["CreateTradeInCommand"] = ("استبدال أدوية مع عميل", "TradeIn"),
         ["SendMedicationPlanRemindersCommand"] = ("إرسال تذكيرات دواء إلى الواتساب", "MedicationPlan"),

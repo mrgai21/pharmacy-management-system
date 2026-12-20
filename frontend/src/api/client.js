@@ -284,6 +284,7 @@ export const api = {
         return request(`/api/reports/purchases?${query}`);
     },
     stockReport: () => request('/api/reports/stock'),
+    shareFinancialReport: (days) => request(`/api/reports/share${days ? `?days=${days}` : ''}`, { method: 'POST' }),
     audit: (params) => {
         const query = new URLSearchParams();
         if (params.from)

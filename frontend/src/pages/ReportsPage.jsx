@@ -16,6 +16,8 @@ export function ReportsPage() {
     const [to, setTo] = useState(presets[2].to);
     const [report, setReport] = useState(null);
     const [purchases, setPurchases] = useState(null);
+    const [share, setShare] = useState(null);
+    const [sharing, setSharing] = useState(false);
     const [stock, setStock] = useState(null);
     const [debts, setDebts] = useState(null);
     const [error, setError] = useState(null);
@@ -48,6 +50,18 @@ export function ReportsPage() {
         const timer = setTimeout(load, 200);
         return () => clearTimeout(timer);
     }, [load]);
+    async function shareOnline() {
+        setSharing(true);
+        setShare(null);
+        try {
+            const result = await api.shareFinancialReport();
+            setShare({ ok: true, message: result.message, ownerUrl: result.ownerUrl, at: result.generatedAtUtc });
+        } catch (exception) {
+            setShare({ ok: false, message: exception instanceof ApiError ? exception.message : 'تعذر رفع التقارير أونلاين.' });
+        } finally {
+            setSharing(false);
+        }
+    }
     const peak = Math.max(1, ...(report?.byDay.map((day) => day.total) ?? [1]));
     const purchasesPeak = Math.max(1, ...(purchases?.byDay.map((day) => day.total) ?? [1]));
     return (<>
@@ -98,6 +112,24 @@ export function ReportsPage() {
       </div>
 
       {error && <div className="alert alert--error">{error}</div>}
+
+      <div className="card">
+        <div className="card__header">
+          <div>
+            <h3 style={{ fontSize: 16 }}>نسخة أونلاين لصاحب الصيدلية</h3>
+            <span className="muted" style={{ fontSize: 12 }}>
+              بترفع صورة من الأرقام دي على خدمة الواتساب، وصاحب الصيدلية يفتحها من الموبايل بعد تسجيل دخوله
+            </span>
+          </div>
+          <button type="button" className="btn btn--primary" disabled={sharing} onClick={() => void shareOnline()}>
+            {sharing ? 'جارٍ الرفع…' : 'رفع التقارير أونلاين'}
+          </button>
+        </div>
+        {share && (share.ok ? (<div className="alert alert--success" role="status">
+            {share.message}
+            {share.ownerUrl && (<> — <a href={share.ownerUrl} target="_blank" rel="noreferrer">افتح صفحة صاحب الصيدلية</a></>)}
+          </div>) : (<div className="alert alert--error" role="alert">{share.message}</div>))}
+      </div>
 
       {loading && !report && !stock && !purchases ? (<div className="card">
           <div className="empty">جارٍ التحميل…</div>
