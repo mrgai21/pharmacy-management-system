@@ -16,9 +16,7 @@ public sealed record SaleLineDto(
     decimal UnitPrice,
     decimal Discount,
     decimal Subtotal,
-    IReadOnlyList<SaleLineAllocationDto> Allocations,
-    decimal ReturnedQuantity,
-    decimal RemainingQuantity);
+    IReadOnlyList<SaleLineAllocationDto> Allocations);
 
 /// <summary>Everything the receipt shows, so the till can print it without a second request.</summary>
 public sealed record ReceiptDto(
@@ -56,10 +54,8 @@ public sealed record SaleDto(
     string CashierName,
     int BranchId,
     string BranchName,
-    int ShiftId,
     PaymentType PaymentType,
     string PaymentTypeLabel,
-    SalesInvoiceStatus? Status,
     decimal Subtotal,
     decimal Discount,
     decimal TotalAmount,
@@ -78,9 +74,7 @@ public sealed record SaleSummaryDto(
     string PaymentTypeLabel,
     decimal TotalAmount,
     decimal Discount,
-    int ItemCount,
-    SalesInvoiceStatus? Status,
-    string? StatusLabel);
+    int ItemCount);
 
 /// <summary>What the till needs to price one item: the price for each unit it can be sold in.</summary>
 public sealed record UnitPriceDto(ItemUnit Unit, string UnitLabel, int Factor, decimal UnitPrice);

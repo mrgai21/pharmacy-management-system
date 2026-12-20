@@ -71,31 +71,3 @@ public sealed class UserPermissionConfiguration : IEntityTypeConfiguration<UserP
     }
 }
 
-public sealed class ShiftConfiguration : IEntityTypeConfiguration<Shift>
-{
-    public void Configure(EntityTypeBuilder<Shift> builder)
-    {
-        builder.HasOne(x => x.OpenedByUser)
-            .WithMany()
-            .HasForeignKey(x => x.OpenedBy)
-            .OnDelete(DeleteBehavior.Restrict);
-
-        builder.HasOne(x => x.HandedOverToUser)
-            .WithMany()
-            .HasForeignKey(x => x.HandedOverTo)
-            .OnDelete(DeleteBehavior.Restrict);
-    }
-}
-
-public sealed class CashDrawerTransactionConfiguration : IEntityTypeConfiguration<CashDrawerTransaction>
-{
-    public void Configure(EntityTypeBuilder<CashDrawerTransaction> builder)
-    {
-        builder.Property(x => x.Type).HasConversion<string>().HasMaxLength(40);
-
-        builder.HasOne(x => x.Shift)
-            .WithMany(x => x.Transactions)
-            .HasForeignKey(x => x.ShiftId)
-            .OnDelete(DeleteBehavior.Cascade);
-    }
-}

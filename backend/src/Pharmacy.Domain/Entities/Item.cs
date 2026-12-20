@@ -91,7 +91,6 @@ public class Item
     public ICollection<InventoryStock> Stocks { get; set; } = new List<InventoryStock>();
     public ICollection<PurchaseInvoiceItem> PurchaseItems { get; set; } = new List<PurchaseInvoiceItem>();
     public ICollection<SalesInvoiceItem> SalesItems { get; set; } = new List<SalesInvoiceItem>();
-    public ICollection<GeneralReturnItem> GeneralReturnItems { get; set; } = new List<GeneralReturnItem>();
 
     /// <summary>
     /// How many base units one of <paramref name="unit"/> contains, or null when the unit is not one

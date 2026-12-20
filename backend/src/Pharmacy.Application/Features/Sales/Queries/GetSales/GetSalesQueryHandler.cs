@@ -38,9 +38,7 @@ public sealed class GetSalesQueryHandler : IQueryHandler<GetSalesQuery, PagedRes
                 row.PaymentType.ToArabic(),
                 row.TotalAmount,
                 row.Discount,
-                row.ItemCount,
-                row.Status,
-                row.Status?.ToArabic())).ToList(),
+                row.ItemCount)).ToList(),
             page.Page,
             page.PageSize,
             page.TotalCount);

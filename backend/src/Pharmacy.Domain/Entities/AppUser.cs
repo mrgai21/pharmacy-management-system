@@ -37,6 +37,4 @@ public class AppUser
     public ICollection<UserPermission> Permissions { get; set; } = new List<UserPermission>();
     public ICollection<SalesInvoice> SalesInvoices { get; set; } = new List<SalesInvoice>();
     public ICollection<PurchaseInvoice> PurchaseInvoices { get; set; } = new List<PurchaseInvoice>();
-    public ICollection<SalesReturn> SalesReturns { get; set; } = new List<SalesReturn>();
-    public ICollection<GeneralReturn> GeneralReturns { get; set; } = new List<GeneralReturn>();
 }

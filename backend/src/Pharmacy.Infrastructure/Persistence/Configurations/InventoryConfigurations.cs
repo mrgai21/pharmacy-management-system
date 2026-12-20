@@ -8,7 +8,6 @@ public sealed class PurchaseInvoiceConfiguration : IEntityTypeConfiguration<Purc
 {
     public void Configure(EntityTypeBuilder<PurchaseInvoice> builder)
     {
-        builder.Property(x => x.Status).HasConversion<string>().HasMaxLength(40);
         builder.HasIndex(x => x.InvoiceDate);
 
         builder.HasOne(x => x.Supplier)
@@ -68,11 +67,6 @@ public sealed class InventoryStockConfiguration : IEntityTypeConfiguration<Inven
             .WithMany(x => x.Stocks)
             .HasForeignKey(x => x.PurchaseInvoiceItemId)
             .OnDelete(DeleteBehavior.Restrict);
-
-        builder.HasOne(x => x.GeneralReturnItem)
-            .WithOne(x => x.Stock)
-            .HasForeignKey<InventoryStock>(x => x.GeneralReturnItemId)
-            .OnDelete(DeleteBehavior.Restrict);
     }
 }
 
@@ -82,19 +76,12 @@ public sealed class SalesInvoiceConfiguration : IEntityTypeConfiguration<SalesIn
     {
         builder.Property(x => x.InvoiceNo).IsRequired();
         builder.Property(x => x.PaymentType).HasConversion<string>().HasMaxLength(40);
-        builder.Property(x => x.Status).HasConversion<string>().HasMaxLength(40);
 
         builder.HasIndex(x => x.InvoiceNo).IsUnique();
         builder.HasIndex(x => x.InvoiceDate);
 
-        // The sales screen filters by branch and date and the shift report reads by shift.
+        // The sales screen filters by branch and date.
         builder.HasIndex(x => new { x.BranchId, x.InvoiceDate });
-        builder.HasIndex(x => x.ShiftId);
-
-        builder.HasOne(x => x.Shift)
-            .WithMany(x => x.SalesInvoices)
-            .HasForeignKey(x => x.ShiftId)
-            .OnDelete(DeleteBehavior.Restrict);
 
         builder.HasOne(x => x.User)
             .WithMany(x => x.SalesInvoices)

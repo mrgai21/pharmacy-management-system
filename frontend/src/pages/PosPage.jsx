@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { api, ApiError } from '../api/client';
 import { useBarcodeScanner } from '../hooks/useBarcodeScanner';
-import { useShift } from '../components/ShiftContext';
 const emptyPayment = { paymentType: 'Cash', paidAmount: '', invoiceDiscount: '0' };
 const paymentMethods = [
     { value: 'Cash', label: 'كاش' },
@@ -10,10 +9,6 @@ const paymentMethods = [
 ];
 const money = (value) => `${value.toFixed(2)} ج.م`;
 export function PosPage() {
-    const { shift, ready: shiftReady, openShift: openShiftShared, closeShift: closeShiftShared } = useShift();
-    const [openingCash, setOpeningCash] = useState('200');
-    const [closing, setClosing] = useState(null);
-    const [countedCash, setCountedCash] = useState('');
     const [search, setSearch] = useState('');
     const [results, setResults] = useState([]);
     const [lines, setLines] = useState([]);
@@ -138,101 +133,7 @@ export function PosPage() {
             setBusy(false);
         }
     }
-    async function openShift() {
-        setBusy(true);
-        setError(null);
-        try {
-            await openShiftShared(Number(openingCash) || 0);
-            setClosing(null);
-        }
-        catch (exception) {
-            setError(exception instanceof ApiError ? exception.message : 'تعذر فتح الوردية.');
-        }
-        finally {
-            setBusy(false);
-        }
-    }
-    async function closeShift() {
-        if (!shift)
-            return;
-        setBusy(true);
-        setError(null);
-        try {
-            setClosing(await closeShiftShared(Number(countedCash) || 0));
-            setCountedCash('');
-        }
-        catch (exception) {
-            setError(exception instanceof ApiError ? exception.message : 'تعذر إغلاق الوردية.');
-        }
-        finally {
-            setBusy(false);
-        }
-    }
     const errorFor = (key) => fieldErrors[key]?.[0];
-    if (!shiftReady) {
-        return <div className="card empty">جارٍ التحقق من الوردية…</div>;
-    }
-    if (!shift) {
-        return (<>
-        <div className="card__header" style={{ marginBottom: 0 }}>
-          <div>
-            <h2 className="page-title">نقطة البيع</h2>
-            <div className="page-subtitle">افتح وردية بالرصيد الموجود فعلياً في الدرج قبل أول عملية بيع</div>
-          </div>
-        </div>
-
-        {error && <div className="alert alert--error">{error}</div>}
-
-        {closing ? (<div className="card">
-            <h3 style={{ fontSize: 16, marginBottom: 14 }}>تقرير إغلاق الوردية</h3>
-            <div className="form-grid form-grid--three">
-              <div>
-                <div className="muted">النقدية الافتتاحية</div>
-                <div style={{ fontWeight: 700 }}>{closing.shift.openingCash.toFixed(2)}</div>
-              </div>
-              <div>
-                <div className="muted">المتوقع في الدرج</div>
-                <div style={{ fontWeight: 700 }}>{closing.expectedCash.toFixed(2)}</div>
-              </div>
-              <div>
-                <div className="muted">المعدود</div>
-                <div style={{ fontWeight: 700 }}>{closing.countedCash.toFixed(2)}</div>
-              </div>
-              <div>
-                <div className="muted">الفرق</div>
-                <div style={{ fontWeight: 700, color: closing.difference === 0 ? 'var(--success)' : 'var(--danger)' }}>
-                  {closing.difference.toFixed(2)}
-                </div>
-              </div>
-              <div>
-                <div className="muted">عدد الفواتير</div>
-                <div style={{ fontWeight: 700 }}>{closing.salesCount}</div>
-              </div>
-              <div>
-                <div className="muted">إجمالي المبيعات</div>
-                <div style={{ fontWeight: 700 }}>{closing.salesTotal.toFixed(2)}</div>
-              </div>
-            </div>
-          </div>) : null}
-
-        <form className="card" onSubmit={(event) => {
-                event.preventDefault();
-                void openShift();
-            }}>
-          <div className="form-grid">
-            <div className="field field--plain">
-              <label htmlFor="openingCash">النقدية الافتتاحية (الدرج)</label>
-              <input id="openingCash" type="number" min={0} step="0.01" value={openingCash} onChange={(event) => setOpeningCash(event.target.value)}/>
-            </div>
-          </div>
-          <div className="form-actions">
-            <button className="btn btn--primary" type="submit" disabled={busy}>
-              {busy ? 'جارٍ الفتح…' : 'فتح وردية'}
-            </button>
-          </div>
-        </form>
-      </>);
-    }
     if (receipt) {
         return (<>
         <div className="card__header" style={{ marginBottom: 0 }}>
@@ -314,12 +215,6 @@ export function PosPage() {
         <div>
           <h2 className="page-title">نقطة البيع</h2>
           <div className="page-subtitle">امسح الباركود أو ابحث بالاسم لإضافة صنف</div>
-        </div>
-        <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-          <input className="field--plain" style={{ padding: '10px 14px', border: '1px solid var(--border)', borderRadius: 999 }} placeholder="النقدية المعدودة" value={countedCash} onChange={(event) => setCountedCash(event.target.value)} type="number" min={0}/>
-          <button className="btn btn--ghost" type="button" onClick={() => void closeShift()} disabled={busy}>
-            إغلاق الوردية
-          </button>
         </div>
       </div>
 

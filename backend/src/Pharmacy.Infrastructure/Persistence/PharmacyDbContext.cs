@@ -21,25 +21,17 @@ public class PharmacyDbContext : DbContext
     public DbSet<PurchaseInvoice> PurchaseInvoices => Set<PurchaseInvoice>();
     public DbSet<SupplierPayment> SupplierPayments => Set<SupplierPayment>();
     public DbSet<PurchaseInvoiceItem> PurchaseInvoiceItems => Set<PurchaseInvoiceItem>();
-    public DbSet<InventoryAlert> InventoryAlerts => Set<InventoryAlert>();
-    public DbSet<InventoryAlertRead> InventoryAlertReads => Set<InventoryAlertRead>();
     public DbSet<StockAdjustment> StockAdjustments => Set<StockAdjustment>();
     public DbSet<InventoryStock> InventoryStocks => Set<InventoryStock>();
     public DbSet<SalesInvoiceItemStock> SalesInvoiceItemStocks => Set<SalesInvoiceItemStock>();
     public DbSet<SalesInvoiceItem> SalesInvoiceItems => Set<SalesInvoiceItem>();
     public DbSet<SalesInvoice> SalesInvoices => Set<SalesInvoice>();
-    public DbSet<SalesReturn> SalesReturns => Set<SalesReturn>();
-    public DbSet<SalesReturnItem> SalesReturnItems => Set<SalesReturnItem>();
-    public DbSet<GeneralReturn> GeneralReturns => Set<GeneralReturn>();
-    public DbSet<GeneralReturnItem> GeneralReturnItems => Set<GeneralReturnItem>();
-    public DbSet<CashDrawerTransaction> CashDrawerTransactions => Set<CashDrawerTransaction>();
     public DbSet<Branch> Branches => Set<Branch>();
     public DbSet<Employee> Employees => Set<Employee>();
     public DbSet<AppUser> AppUsers => Set<AppUser>();
     public DbSet<Permission> Permissions => Set<Permission>();
     public DbSet<UserPermission> UserPermissions => Set<UserPermission>();
     public DbSet<Setting> Settings => Set<Setting>();
-    public DbSet<Shift> Shifts => Set<Shift>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

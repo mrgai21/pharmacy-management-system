@@ -25,9 +25,7 @@ public sealed class GetItemReferenceDataQueryHandler
             UserRoleExtensions.Options(),
             PaymentTypeExtensions.Options(),
             PurchaseInvoiceStatusExtensions.Options(),
-            SalesInvoiceStatusExtensions.Options(),
             DoseUnitExtensions.Options(),
-            CashDrawerTransactionTypeExtensions.Options(),
             await _referenceData.GetBranchesAsync(cancellationToken));
 
         return dto;

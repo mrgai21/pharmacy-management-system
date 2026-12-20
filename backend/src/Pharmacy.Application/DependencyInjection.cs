@@ -1,14 +1,9 @@
 using Microsoft.Extensions.DependencyInjection;
 using Pharmacy.Application.Common.Abstractions;
-using Pharmacy.Application.DTOs.Reports;
-using Pharmacy.Application.DTOs.Settings;
-using Pharmacy.Application.Features.Settings.Commands.UpdateSettings;
-using Pharmacy.Application.Features.Settings.Queries.GetSettings;
 using Pharmacy.Application.Common.Messaging;
 using Pharmacy.Application.Common.Models;
 using Pharmacy.Application.Features.Auth.Commands.Login;
 using Pharmacy.Application.Features.Inventory;
-using Pharmacy.Application.Features.Inventory.Alerts;
 using Pharmacy.Application.Features.Inventory.Commands.AddStock;
 using Pharmacy.Application.Features.Inventory.Commands.ReconcileStock;
 using Pharmacy.Application.Features.Inventory.Queries.GetStockAdjustments;
@@ -20,26 +15,12 @@ using Pharmacy.Application.Features.Items.Queries.GetItemBarcode;
 using Pharmacy.Application.Features.Items.Queries.GetItemByBarcode;
 using Pharmacy.Application.Features.Items.Queries.GetItems;
 using Pharmacy.Application.Features.Items.Commands.UpdateItem;
-using Pharmacy.Application.Features.Dashboard.Queries.GetDashboard;
 using Pharmacy.Application.Features.Purchases.Commands.CreatePurchase;
 using Pharmacy.Application.Features.Purchases.Commands.UpdatePurchasePrices;
 using Pharmacy.Application.Features.Purchases.Commands.PostPurchase;
 using Pharmacy.Application.Features.Purchases.Commands.DeletePurchaseDraft;
 using Pharmacy.Application.Features.Purchases.Queries.GetPurchase;
 using Pharmacy.Application.Features.Purchases.Queries.GetPurchases;
-using Pharmacy.Application.Features.Reports.Queries.GetPurchasesReport;
-using Pharmacy.Application.Features.Reports.Queries.GetSalesReport;
-using Pharmacy.Application.Features.Reports.Queries.GetStockReport;
-using Pharmacy.Application.Features.Returns.Commands.CreateGeneralReturn;
-using Pharmacy.Application.Features.Shifts.Commands.HandoverShift;
-using Pharmacy.Application.Features.Shifts.Queries.GetShifts;
-using Pharmacy.Application.Features.Shifts.Queries.GetShiftTotals;
-using Pharmacy.Application.Features.Shifts.Queries.GetShiftReceivers;
-using Pharmacy.Application.Features.Returns.Commands.CreateSalesReturn;
-using Pharmacy.Application.Features.Returns.Queries.GetGeneralReturn;
-using Pharmacy.Application.Features.Returns.Queries.GetGeneralReturns;
-using Pharmacy.Application.Features.Returns.Queries.GetSalesReturn;
-using Pharmacy.Application.Features.Returns.Queries.GetSalesReturns;
 using Pharmacy.Application.Features.Suppliers.Queries.GetSuppliers;
 using Pharmacy.Application.Features.Suppliers.Queries.FindSuppliers;
 using Pharmacy.Application.Features.Suppliers.Commands.RecordSupplierPayment;
@@ -59,10 +40,6 @@ using Pharmacy.Application.Features.Sales.Queries.GetSale;
 using Pharmacy.Application.Features.Sales.Queries.GetSalePrice;
 using Pharmacy.Application.Features.Sales.Queries.GetSales;
 using Pharmacy.Application.Features.Sales.Queries.GetSalesSummary;
-using Pharmacy.Application.Features.Shifts;
-using Pharmacy.Application.Features.Shifts.Commands.CloseShift;
-using Pharmacy.Application.Features.Shifts.Queries.GetCurrentShift;
-using Pharmacy.Application.Features.Shifts.Commands.OpenShift;
 
 namespace Pharmacy.Application;
 
@@ -91,18 +68,12 @@ public static class DependencyInjection
 
         // Inventory
         services.AddScoped<IQueryHandler<GetStockQuery, PagedResult<StockBatchDto>>, GetStockQueryHandler>();
-        services.AddScoped<IQueryHandler<GetInventoryAlertsQuery, PagedResult<InventoryAlertDto>>, GetInventoryAlertsQueryHandler>();
-        services.AddScoped<IQueryHandler<GetReorderSuggestionsQuery, IReadOnlyList<ReorderSuggestionDto>>, GetReorderSuggestionsQueryHandler>();
-        services.AddScoped<ICommandHandler<MarkInventoryAlertReadCommand, InventoryAlertReadResult>, MarkInventoryAlertReadCommandHandler>();
         services.AddScoped<ICommandHandler<AddStockCommand, StockBatchDto>, AddStockCommandHandler>();
         services.AddScoped<ICommandHandler<ReconcileStockCommand, StockAdjustmentDto>, ReconcileStockCommandHandler>();
         services.AddScoped<IQueryHandler<GetStockAdjustmentsQuery, PagedResult<StockAdjustmentDto>>, GetStockAdjustmentsQueryHandler>();
 
 
         // Shifts
-        services.AddScoped<ICommandHandler<OpenShiftCommand, ShiftDto>, OpenShiftCommandHandler>();
-        services.AddScoped<ICommandHandler<CloseShiftCommand, ShiftSummaryDto>, CloseShiftCommandHandler>();
-        services.AddScoped<IQueryHandler<GetCurrentShiftQuery, ShiftDto?>, GetCurrentShiftQueryHandler>();
 
         // Sales
         services.AddScoped<ICommandHandler<CreateSaleCommand, SaleDto>, CreateSaleCommandHandler>();
@@ -113,7 +84,6 @@ public static class DependencyInjection
 
 
 
-        services.AddScoped<IQueryHandler<GetDashboardQuery, DashboardDto>, GetDashboardQueryHandler>();
         services.AddScoped<IQueryHandler<GetPurchasesQuery, PagedResult<PurchaseSummaryDto>>, GetPurchasesQueryHandler>();
         services.AddScoped<IQueryHandler<GetPurchaseQuery, PurchaseDto>, GetPurchaseQueryHandler>();
         services.AddScoped<ICommandHandler<CreatePurchaseCommand, PurchaseDto>, CreatePurchaseCommandHandler>();
@@ -134,25 +104,9 @@ public static class DependencyInjection
 
 
 
-        services.AddScoped<IQueryHandler<GetSalesReportQuery, SalesReportDto>, GetSalesReportQueryHandler>();
-        services.AddScoped<IQueryHandler<GetPurchasesReportQuery, PurchasesReportDto>, GetPurchasesReportQueryHandler>();
-        services.AddScoped<IQueryHandler<GetStockReportQuery, StockReportDto>, GetStockReportQueryHandler>();
 
-        // System configuration (FR-CFG)
-        services.AddScoped<IQueryHandler<GetSettingsQuery, SettingsDto>, GetSettingsQueryHandler>();
-        services.AddScoped<ICommandHandler<UpdateSettingsCommand, SettingsDto>, UpdateSettingsCommandHandler>();
 
-        services.AddScoped<ICommandHandler<HandoverShiftCommand, ShiftHandoverDto>, HandoverShiftCommandHandler>();
-        services.AddScoped<IQueryHandler<GetShiftsQuery, PagedResult<ShiftListItemDto>>, GetShiftsQueryHandler>();
-        services.AddScoped<IQueryHandler<GetShiftReceiversQuery, IReadOnlyList<ShiftReceiverDto>>, GetShiftReceiversQueryHandler>();
-        services.AddScoped<IQueryHandler<GetShiftTotalsQuery, ShiftTotalsDto>, GetShiftTotalsQueryHandler>();
 
-        services.AddScoped<ICommandHandler<CreateSalesReturnCommand, SalesReturnDto>, CreateSalesReturnCommandHandler>();
-        services.AddScoped<ICommandHandler<CreateGeneralReturnCommand, GeneralReturnDto>, CreateGeneralReturnCommandHandler>();
-        services.AddScoped<IQueryHandler<GetSalesReturnsQuery, PagedResult<SalesReturnSummaryDto>>, GetSalesReturnsQueryHandler>();
-        services.AddScoped<IQueryHandler<GetSalesReturnQuery, SalesReturnDto>, GetSalesReturnQueryHandler>();
-        services.AddScoped<IQueryHandler<GetGeneralReturnsQuery, PagedResult<GeneralReturnSummaryDto>>, GetGeneralReturnsQueryHandler>();
-        services.AddScoped<IQueryHandler<GetGeneralReturnQuery, GeneralReturnDto>, GetGeneralReturnQueryHandler>();
 
         // Reference data
         services.AddScoped<IQueryHandler<GetItemReferenceDataQuery, ItemReferenceDataDto>, GetItemReferenceDataQueryHandler>();

@@ -132,7 +132,6 @@ export function SalesHistoryPage() {
                   <th>الأصناف</th>
                   <th>الدفع</th>
                   <th>الإجمالي</th>
-                  <th>حالة الفاتورة</th>
                 </tr>
               </thead>
               <tbody>
@@ -145,7 +144,6 @@ export function SalesHistoryPage() {
                       <span className="badge badge--neutral">{sale.paymentTypeLabel}</span>
                     </td>
                     <td style={{ fontWeight: 600 }}>{sale.totalAmount.toFixed(2)} ج.م</td>
-                    <td className="muted">{sale.statusLabel ?? '—'}</td>
                   </tr>))}
               </tbody>
             </table>

@@ -28,22 +28,13 @@ public class SalesInvoice
     [Column("PaymentType")]
     public PaymentType PaymentType { get; set; }
 
-    [Column("Status")]
-    public SalesInvoiceStatus? Status { get; set; }
-
-    [Column("ShiftId")]
-    public int ShiftId { get; set; }
-
     [Column("user_id")]
     public int UserId { get; set; }
 
     [Column("branch_id")]
     public int BranchId { get; set; }
 
-    public Shift Shift { get; set; } = null!;
     public AppUser User { get; set; } = null!;
     public Branch Branch { get; set; } = null!;
     public ICollection<SalesInvoiceItem> Items { get; set; } = new List<SalesInvoiceItem>();
-    public ICollection<SalesReturn> SalesReturns { get; set; } = new List<SalesReturn>();
-    public ICollection<GeneralReturn> GeneralReturns { get; set; } = new List<GeneralReturn>();
 }

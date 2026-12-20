@@ -16,7 +16,7 @@ partial class PharmacyDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261220180413_RemovePatientWhatsAppAndOwnerModules";
+    public override string LastMigrationId => "20261220181704_DropReturnsShiftsReportsAndAlerts";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -135,36 +135,6 @@ partial class PharmacyDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("Branches");
             });
 
-        modelBuilder.Entity("Pharmacy.Domain.Entities.CashDrawerTransaction", b =>
-            {
-                var id = b.Property<int>("Id")
-                    .ValueGeneratedOnAdd()
-                    .HasColumnType("int")
-                    .HasColumnName("CashDrawerTransactionId");
-
-                SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
-
-                b.Property<decimal>("Amount")
-                    .HasColumnType("decimal(18,2)")
-                    .HasColumnName("Amount");
-
-                b.Property<int>("ShiftId")
-                    .HasColumnType("int")
-                    .HasColumnName("ShiftId");
-
-                b.Property<string>("Type")
-                    .IsRequired()
-                    .HasMaxLength(40)
-                    .HasColumnType("nvarchar(40)")
-                    .HasColumnName("Type");
-
-                b.HasKey("Id");
-
-                b.HasIndex("ShiftId");
-
-                b.ToTable("CashDrawerTransactions");
-            });
-
         modelBuilder.Entity("Pharmacy.Domain.Entities.Company", b =>
             {
                 var id = b.Property<int>("Id")
@@ -238,183 +208,6 @@ partial class PharmacyDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("Employees");
             });
 
-        modelBuilder.Entity("Pharmacy.Domain.Entities.GeneralReturn", b =>
-            {
-                var id = b.Property<int>("Id")
-                    .ValueGeneratedOnAdd()
-                    .HasColumnType("int")
-                    .HasColumnName("GeneralReturnId");
-
-                SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
-
-                b.Property<DateTime>("Date")
-                    .HasColumnType("datetime2")
-                    .HasColumnName("Date");
-
-                b.Property<int?>("ExchangeInvoiceId")
-                    .HasColumnType("int")
-                    .HasColumnName("ExchangeInvoiceId");
-
-                b.Property<decimal>("NetBalance")
-                    .HasColumnType("decimal(18,2)")
-                    .HasColumnName("NetBalance");
-
-                b.Property<bool>("Settled")
-                    .HasColumnType("bit")
-                    .HasColumnName("Settled");
-
-                b.Property<int>("ShiftId")
-                    .HasColumnType("int")
-                    .HasColumnName("ShiftId");
-
-                b.Property<int>("UserId")
-                    .HasColumnType("int")
-                    .HasColumnName("UserId");
-
-                b.HasKey("Id");
-
-                b.HasIndex("ExchangeInvoiceId");
-
-                b.HasIndex("ShiftId");
-
-                b.HasIndex("UserId");
-
-                b.ToTable("GeneralReturns");
-            });
-
-        modelBuilder.Entity("Pharmacy.Domain.Entities.GeneralReturnItem", b =>
-            {
-                var id = b.Property<int>("Id")
-                    .ValueGeneratedOnAdd()
-                    .HasColumnType("int")
-                    .HasColumnName("GeneralReturnItemId");
-
-                SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
-
-                b.Property<decimal>("CostPerUnit")
-                    .HasColumnType("decimal(18,4)")
-                    .HasColumnName("CostPerUnit");
-
-                b.Property<decimal>("DiscountPercent")
-                    .HasColumnType("decimal(9,2)")
-                    .HasColumnName("DiscountPercent");
-
-                b.Property<DateTime>("ExpiryDate")
-                    .HasColumnType("datetime2")
-                    .HasColumnName("ExpiryDate");
-
-                b.Property<int>("GeneralReturnId")
-                    .HasColumnType("int")
-                    .HasColumnName("GeneralReturnId");
-
-                b.Property<int>("ItemId")
-                    .HasColumnType("int")
-                    .HasColumnName("ItemId");
-
-                b.Property<decimal>("Quantity")
-                    .HasColumnType("decimal(18,3)")
-                    .HasColumnName("Quantity");
-
-                b.Property<decimal>("RetailPrice")
-                    .HasColumnType("decimal(18,4)")
-                    .HasColumnName("RetailPrice");
-
-                b.Property<string>("Unit")
-                    .IsRequired()
-                    .HasMaxLength(40)
-                    .HasColumnType("nvarchar(40)")
-                    .HasColumnName("Unit");
-
-                b.HasKey("Id");
-
-                b.HasIndex("GeneralReturnId");
-
-                b.HasIndex("ItemId");
-
-                b.ToTable("GeneralReturnItems");
-            });
-
-        modelBuilder.Entity("Pharmacy.Domain.Entities.InventoryAlert", b =>
-            {
-                var id = b.Property<int>("Id")
-                    .ValueGeneratedOnAdd()
-                    .HasColumnType("int");
-
-                SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
-
-                b.Property<string>("Batch")
-                    .HasMaxLength(60)
-                    .HasColumnType("nvarchar(60)");
-
-                b.Property<int>("BranchId")
-                    .HasColumnType("int");
-
-                b.Property<string>("ConditionKey")
-                    .IsRequired()
-                    .HasMaxLength(100)
-                    .HasColumnType("nvarchar(100)");
-
-                b.Property<DateTime?>("Expiry")
-                    .HasColumnType("datetime2");
-
-                b.Property<int>("ItemId")
-                    .HasColumnType("int");
-
-                b.Property<string>("Kind")
-                    .IsRequired()
-                    .HasMaxLength(32)
-                    .HasColumnType("nvarchar(32)");
-
-                b.Property<int?>("MinimumQuantity")
-                    .HasColumnType("int");
-
-                b.Property<decimal>("Quantity")
-                    .HasColumnType("decimal(18,3)");
-
-                b.Property<DateTime>("RaisedAt")
-                    .HasColumnType("datetime2");
-
-                b.Property<DateTime?>("ResolvedAt")
-                    .HasColumnType("datetime2");
-
-                b.Property<int?>("StockId")
-                    .HasColumnType("int");
-
-                b.HasKey("Id");
-
-                b.HasIndex("BranchId");
-
-                b.HasIndex("ConditionKey")
-                    .IsUnique()
-                    .HasFilter("[ResolvedAt] IS NULL");
-
-                b.HasIndex("ItemId");
-
-                b.HasIndex("RaisedAt");
-
-                b.HasIndex("StockId");
-
-                b.ToTable("InventoryAlerts");
-            });
-
-        modelBuilder.Entity("Pharmacy.Domain.Entities.InventoryAlertRead", b =>
-            {
-                b.Property<int>("AlertId")
-                    .HasColumnType("int");
-
-                b.Property<int>("UserId")
-                    .HasColumnType("int");
-
-                b.Property<DateTime>("ReadAt")
-                    .HasColumnType("datetime2");
-
-                b.HasKey("AlertId", "UserId");
-
-                b.HasIndex("UserId");
-
-                b.ToTable("InventoryAlertReads");
-            });
-
         modelBuilder.Entity("Pharmacy.Domain.Entities.InventoryStock", b =>
             {
                 var id = b.Property<int>("Id")
@@ -441,10 +234,6 @@ partial class PharmacyDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("datetime2")
                     .HasColumnName("Exp_date");
 
-                b.Property<int?>("GeneralReturnItemId")
-                    .HasColumnType("int")
-                    .HasColumnName("GeneralReturnItemId");
-
                 b.Property<int>("ItemId")
                     .HasColumnType("int")
                     .HasColumnName("ItemId");
@@ -463,10 +252,6 @@ partial class PharmacyDbContextModelSnapshot : ModelSnapshot
                 b.HasIndex("BranchId");
 
                 b.HasIndex("ExpDate");
-
-                b.HasIndex("GeneralReturnItemId")
-                    .IsUnique()
-                    .HasFilter("[GeneralReturnItemId] IS NOT NULL");
 
                 b.HasIndex("PurchaseInvoiceItemId");
 
@@ -666,10 +451,8 @@ partial class PharmacyDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("nvarchar(1000)")
                     .HasColumnName("notes");
 
-                b.Property<string>("Status")
-                    .IsRequired()
-                    .HasMaxLength(40)
-                    .HasColumnType("nvarchar(40)")
+                b.Property<int>("Status")
+                    .HasColumnType("int")
                     .HasColumnName("status");
 
                 b.Property<decimal>("SubTotal")
@@ -808,15 +591,6 @@ partial class PharmacyDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("nvarchar(40)")
                     .HasColumnName("PaymentType");
 
-                b.Property<int>("ShiftId")
-                    .HasColumnType("int")
-                    .HasColumnName("ShiftId");
-
-                b.Property<string>("Status")
-                    .HasMaxLength(40)
-                    .HasColumnType("nvarchar(40)")
-                    .HasColumnName("Status");
-
                 b.Property<decimal>("TotalAmount")
                     .HasColumnType("decimal(18,2)")
                     .HasColumnName("total_amount");
@@ -831,8 +605,6 @@ partial class PharmacyDbContextModelSnapshot : ModelSnapshot
 
                 b.HasIndex("InvoiceNo")
                     .IsUnique();
-
-                b.HasIndex("ShiftId");
 
                 b.HasIndex("UserId");
 
@@ -910,94 +682,6 @@ partial class PharmacyDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("SalesInvoiceItemStocks");
             });
 
-        modelBuilder.Entity("Pharmacy.Domain.Entities.SalesReturn", b =>
-            {
-                var id = b.Property<int>("Id")
-                    .ValueGeneratedOnAdd()
-                    .HasColumnType("int")
-                    .HasColumnName("SalesReturnId");
-
-                SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
-
-                b.Property<decimal?>("CashRefund")
-                    .HasColumnType("decimal(18,2)")
-                    .HasColumnName("CashRefund");
-
-                b.Property<DateTime>("Date")
-                    .HasColumnType("datetime2")
-                    .HasColumnName("Date");
-
-                b.Property<int>("OriginalInvoiceId")
-                    .HasColumnType("int")
-                    .HasColumnName("OriginalInvoiceId");
-
-                b.Property<decimal>("RefundAmount")
-                    .HasColumnType("decimal(18,2)")
-                    .HasColumnName("RefundAmount");
-
-                b.Property<int>("ShiftId")
-                    .HasColumnType("int")
-                    .HasColumnName("ShiftId");
-
-                b.Property<int>("UserId")
-                    .HasColumnType("int")
-                    .HasColumnName("UserId");
-
-                b.HasKey("Id");
-
-                b.HasIndex("OriginalInvoiceId");
-
-                b.HasIndex("ShiftId");
-
-                b.HasIndex("UserId");
-
-                b.ToTable("SalesReturns");
-            });
-
-        modelBuilder.Entity("Pharmacy.Domain.Entities.SalesReturnItem", b =>
-            {
-                var id = b.Property<int>("Id")
-                    .ValueGeneratedOnAdd()
-                    .HasColumnType("int")
-                    .HasColumnName("SalesReturnItemId");
-
-                SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
-
-                b.Property<decimal>("Quantity")
-                    .HasColumnType("decimal(18,3)")
-                    .HasColumnName("Quantity");
-
-                b.Property<decimal>("RefundAmount")
-                    .HasColumnType("decimal(18,2)")
-                    .HasColumnName("RefundAmount");
-
-                b.Property<bool>("Restocked")
-                    .HasColumnType("bit")
-                    .HasColumnName("Restocked");
-
-                b.Property<int>("SalesInvoiceItemId")
-                    .HasColumnType("int")
-                    .HasColumnName("SalesInvoiceItemId");
-
-                b.Property<int>("SalesReturnId")
-                    .HasColumnType("int")
-                    .HasColumnName("SalesReturnId");
-
-                b.Property<int>("StockId")
-                    .HasColumnType("int")
-                    .HasColumnName("StockId");
-
-                b.HasKey("Id");
-
-                b.HasIndex("SalesInvoiceItemId");
-
-                b.HasIndex("SalesReturnId");
-
-                b.HasIndex("StockId");
-
-                b.ToTable("SalesReturnItems");
-            });
-
         modelBuilder.Entity("Pharmacy.Domain.Entities.Setting", b =>
             {
                 b.Property<string>("Key")
@@ -1013,56 +697,6 @@ partial class PharmacyDbContextModelSnapshot : ModelSnapshot
                 b.HasKey("Key");
 
                 b.ToTable("Settings");
-            });
-
-        modelBuilder.Entity("Pharmacy.Domain.Entities.Shift", b =>
-            {
-                var id = b.Property<int>("Id")
-                    .ValueGeneratedOnAdd()
-                    .HasColumnType("int")
-                    .HasColumnName("ShiftId");
-
-                SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
-
-                b.Property<DateTime?>("ClosedAt")
-                    .HasColumnType("datetime2")
-                    .HasColumnName("ClosedAt");
-
-                b.Property<decimal?>("CountedCash")
-                    .HasColumnType("decimal(18,2)")
-                    .HasColumnName("CountedCash");
-
-                b.Property<decimal?>("Difference")
-                    .HasColumnType("decimal(18,2)")
-                    .HasColumnName("Difference");
-
-                b.Property<decimal?>("ExpectedCash")
-                    .HasColumnType("decimal(18,2)")
-                    .HasColumnName("ExpectedCash");
-
-                b.Property<int?>("HandedOverTo")
-                    .HasColumnType("int")
-                    .HasColumnName("HandedOverTo");
-
-                b.Property<DateTime>("OpenedAt")
-                    .HasColumnType("datetime2")
-                    .HasColumnName("OpenedAt");
-
-                b.Property<int>("OpenedBy")
-                    .HasColumnType("int")
-                    .HasColumnName("OpenedBy");
-
-                b.Property<decimal>("OpeningCash")
-                    .HasColumnType("decimal(18,2)")
-                    .HasColumnName("OpeningCash");
-
-                b.HasKey("Id");
-
-                b.HasIndex("HandedOverTo");
-
-                b.HasIndex("OpenedBy");
-
-                b.ToTable("Shifts");
             });
 
         modelBuilder.Entity("Pharmacy.Domain.Entities.StockAdjustment", b =>
@@ -1233,17 +867,6 @@ partial class PharmacyDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("Employee");
             });
 
-        modelBuilder.Entity("Pharmacy.Domain.Entities.CashDrawerTransaction", b =>
-            {
-                b.HasOne("Pharmacy.Domain.Entities.Shift", "Shift")
-                    .WithMany("Transactions")
-                    .HasForeignKey("ShiftId")
-                    .OnDelete(DeleteBehavior.Cascade)
-                    .IsRequired();
-
-                b.Navigation("Shift");
-            });
-
         modelBuilder.Entity("Pharmacy.Domain.Entities.Employee", b =>
             {
                 b.HasOne("Pharmacy.Domain.Entities.Branch", "Branch")
@@ -1254,92 +877,6 @@ partial class PharmacyDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("Branch");
             });
 
-        modelBuilder.Entity("Pharmacy.Domain.Entities.GeneralReturn", b =>
-            {
-                b.HasOne("Pharmacy.Domain.Entities.SalesInvoice", "ExchangeInvoice")
-                    .WithMany("GeneralReturns")
-                    .HasForeignKey("ExchangeInvoiceId")
-                    .OnDelete(DeleteBehavior.Restrict);
-
-                b.HasOne("Pharmacy.Domain.Entities.Shift", "Shift")
-                    .WithMany("GeneralReturns")
-                    .HasForeignKey("ShiftId")
-                    .OnDelete(DeleteBehavior.Restrict)
-                    .IsRequired();
-
-                b.HasOne("Pharmacy.Domain.Entities.AppUser", "User")
-                    .WithMany("GeneralReturns")
-                    .HasForeignKey("UserId")
-                    .OnDelete(DeleteBehavior.Restrict)
-                    .IsRequired();
-
-                b.Navigation("ExchangeInvoice");
-
-                b.Navigation("Shift");
-
-                b.Navigation("User");
-            });
-
-        modelBuilder.Entity("Pharmacy.Domain.Entities.GeneralReturnItem", b =>
-            {
-                b.HasOne("Pharmacy.Domain.Entities.GeneralReturn", "GeneralReturn")
-                    .WithMany("Items")
-                    .HasForeignKey("GeneralReturnId")
-                    .OnDelete(DeleteBehavior.Cascade)
-                    .IsRequired();
-
-                b.HasOne("Pharmacy.Domain.Entities.Item", "Item")
-                    .WithMany("GeneralReturnItems")
-                    .HasForeignKey("ItemId")
-                    .OnDelete(DeleteBehavior.Restrict)
-                    .IsRequired();
-
-                b.Navigation("GeneralReturn");
-
-                b.Navigation("Item");
-            });
-
-        modelBuilder.Entity("Pharmacy.Domain.Entities.InventoryAlert", b =>
-            {
-                b.HasOne("Pharmacy.Domain.Entities.Branch", "Branch")
-                    .WithMany()
-                    .HasForeignKey("BranchId")
-                    .OnDelete(DeleteBehavior.Restrict)
-                    .IsRequired();
-
-                b.HasOne("Pharmacy.Domain.Entities.Item", "Item")
-                    .WithMany()
-                    .HasForeignKey("ItemId")
-                    .OnDelete(DeleteBehavior.Restrict)
-                    .IsRequired();
-
-                b.HasOne("Pharmacy.Domain.Entities.InventoryStock", null)
-                    .WithMany()
-                    .HasForeignKey("StockId")
-                    .OnDelete(DeleteBehavior.Restrict);
-
-                b.Navigation("Branch");
-
-                b.Navigation("Item");
-            });
-
-        modelBuilder.Entity("Pharmacy.Domain.Entities.InventoryAlertRead", b =>
-            {
-                b.HasOne("Pharmacy.Domain.Entities.InventoryAlert", "Alert")
-                    .WithMany("Reads")
-                    .HasForeignKey("AlertId")
-                    .OnDelete(DeleteBehavior.Cascade)
-                    .IsRequired();
-
-                b.HasOne("Pharmacy.Domain.Entities.AppUser", null)
-                    .WithMany()
-                    .HasForeignKey("UserId")
-                    .OnDelete(DeleteBehavior.Restrict)
-                    .IsRequired();
-
-                b.Navigation("Alert");
-            });
-
         modelBuilder.Entity("Pharmacy.Domain.Entities.InventoryStock", b =>
             {
                 b.HasOne("Pharmacy.Domain.Entities.Branch", "Branch")
@@ -1347,11 +884,6 @@ partial class PharmacyDbContextModelSnapshot : ModelSnapshot
                     .HasForeignKey("BranchId")
                     .OnDelete(DeleteBehavior.Restrict)
                     .IsRequired();
-
-                b.HasOne("Pharmacy.Domain.Entities.GeneralReturnItem", "GeneralReturnItem")
-                    .WithOne("Stock")
-                    .HasForeignKey("Pharmacy.Domain.Entities.InventoryStock", "GeneralReturnItemId")
-                    .OnDelete(DeleteBehavior.Restrict);
 
                 b.HasOne("Pharmacy.Domain.Entities.Item", "Item")
                     .WithMany("Stocks")
@@ -1365,8 +897,6 @@ partial class PharmacyDbContextModelSnapshot : ModelSnapshot
                     .OnDelete(DeleteBehavior.Restrict);
 
                 b.Navigation("Branch");
-
-                b.Navigation("GeneralReturnItem");
 
                 b.Navigation("Item");
 
@@ -1456,12 +986,6 @@ partial class PharmacyDbContextModelSnapshot : ModelSnapshot
                     .OnDelete(DeleteBehavior.Restrict)
                     .IsRequired();
 
-                b.HasOne("Pharmacy.Domain.Entities.Shift", "Shift")
-                    .WithMany("SalesInvoices")
-                    .HasForeignKey("ShiftId")
-                    .OnDelete(DeleteBehavior.Restrict)
-                    .IsRequired();
-
                 b.HasOne("Pharmacy.Domain.Entities.AppUser", "User")
                     .WithMany("SalesInvoices")
                     .HasForeignKey("UserId")
@@ -1469,8 +993,6 @@ partial class PharmacyDbContextModelSnapshot : ModelSnapshot
                     .IsRequired();
 
                 b.Navigation("Branch");
-
-                b.Navigation("Shift");
 
                 b.Navigation("User");
             });
@@ -1511,78 +1033,6 @@ partial class PharmacyDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("InventoryStock");
 
                 b.Navigation("SalesInvoiceItem");
-            });
-
-        modelBuilder.Entity("Pharmacy.Domain.Entities.SalesReturn", b =>
-            {
-                b.HasOne("Pharmacy.Domain.Entities.SalesInvoice", "OriginalInvoice")
-                    .WithMany("SalesReturns")
-                    .HasForeignKey("OriginalInvoiceId")
-                    .OnDelete(DeleteBehavior.Restrict)
-                    .IsRequired();
-
-                b.HasOne("Pharmacy.Domain.Entities.Shift", "Shift")
-                    .WithMany("SalesReturns")
-                    .HasForeignKey("ShiftId")
-                    .OnDelete(DeleteBehavior.Restrict)
-                    .IsRequired();
-
-                b.HasOne("Pharmacy.Domain.Entities.AppUser", "User")
-                    .WithMany("SalesReturns")
-                    .HasForeignKey("UserId")
-                    .OnDelete(DeleteBehavior.Restrict)
-                    .IsRequired();
-
-                b.Navigation("OriginalInvoice");
-
-                b.Navigation("Shift");
-
-                b.Navigation("User");
-            });
-
-        modelBuilder.Entity("Pharmacy.Domain.Entities.SalesReturnItem", b =>
-            {
-                b.HasOne("Pharmacy.Domain.Entities.SalesInvoiceItem", "SalesInvoiceItem")
-                    .WithMany("SalesReturnItems")
-                    .HasForeignKey("SalesInvoiceItemId")
-                    .OnDelete(DeleteBehavior.Restrict)
-                    .IsRequired();
-
-                b.HasOne("Pharmacy.Domain.Entities.SalesReturn", "SalesReturn")
-                    .WithMany("Items")
-                    .HasForeignKey("SalesReturnId")
-                    .OnDelete(DeleteBehavior.Cascade)
-                    .IsRequired();
-
-                b.HasOne("Pharmacy.Domain.Entities.InventoryStock", "Stock")
-                    .WithMany("SalesReturnItems")
-                    .HasForeignKey("StockId")
-                    .OnDelete(DeleteBehavior.Restrict)
-                    .IsRequired();
-
-                b.Navigation("SalesInvoiceItem");
-
-                b.Navigation("SalesReturn");
-
-                b.Navigation("Stock");
-            });
-
-        modelBuilder.Entity("Pharmacy.Domain.Entities.Shift", b =>
-            {
-                b.HasOne("Pharmacy.Domain.Entities.AppUser", "HandedOverToUser")
-                    .WithMany()
-                    .HasForeignKey("HandedOverTo")
-                    .OnDelete(DeleteBehavior.Restrict);
-
-                b.HasOne("Pharmacy.Domain.Entities.AppUser", "OpenedByUser")
-                    .WithMany()
-                    .HasForeignKey("OpenedBy")
-                    .OnDelete(DeleteBehavior.Restrict)
-                    .IsRequired();
-
-                b.Navigation("HandedOverToUser");
-
-                b.Navigation("OpenedByUser");
             });
 
         modelBuilder.Entity("Pharmacy.Domain.Entities.StockAdjustment", b =>
@@ -1649,15 +1099,11 @@ partial class PharmacyDbContextModelSnapshot : ModelSnapshot
 
         modelBuilder.Entity("Pharmacy.Domain.Entities.AppUser", b =>
             {
-                b.Navigation("GeneralReturns");
-
                 b.Navigation("Permissions");
 
                 b.Navigation("PurchaseInvoices");
 
                 b.Navigation("SalesInvoices");
-
-                b.Navigation("SalesReturns");
             });
 
         modelBuilder.Entity("Pharmacy.Domain.Entities.Branch", b =>
@@ -1681,33 +1127,14 @@ partial class PharmacyDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("User");
             });
 
-        modelBuilder.Entity("Pharmacy.Domain.Entities.GeneralReturn", b =>
-            {
-                b.Navigation("Items");
-            });
-
-        modelBuilder.Entity("Pharmacy.Domain.Entities.GeneralReturnItem", b =>
-            {
-                b.Navigation("Stock");
-            });
-
-        modelBuilder.Entity("Pharmacy.Domain.Entities.InventoryAlert", b =>
-            {
-                b.Navigation("Reads");
-            });
-
         modelBuilder.Entity("Pharmacy.Domain.Entities.InventoryStock", b =>
             {
                 b.Navigation("SalesAllocations");
-
-                b.Navigation("SalesReturnItems");
             });
 
         modelBuilder.Entity("Pharmacy.Domain.Entities.Item", b =>
             {
                 b.Navigation("ActiveIngredients");
-
-                b.Navigation("GeneralReturnItems");
 
                 b.Navigation("PurchaseItems");
 
@@ -1733,34 +1160,12 @@ partial class PharmacyDbContextModelSnapshot : ModelSnapshot
 
         modelBuilder.Entity("Pharmacy.Domain.Entities.SalesInvoice", b =>
             {
-                b.Navigation("GeneralReturns");
-
                 b.Navigation("Items");
-
-                b.Navigation("SalesReturns");
             });
 
         modelBuilder.Entity("Pharmacy.Domain.Entities.SalesInvoiceItem", b =>
             {
-                b.Navigation("SalesReturnItems");
-
                 b.Navigation("StockAllocations");
-            });
-
-        modelBuilder.Entity("Pharmacy.Domain.Entities.SalesReturn", b =>
-            {
-                b.Navigation("Items");
-            });
-
-        modelBuilder.Entity("Pharmacy.Domain.Entities.Shift", b =>
-            {
-                b.Navigation("GeneralReturns");
-
-                b.Navigation("SalesInvoices");
-
-                b.Navigation("SalesReturns");
-
-                b.Navigation("Transactions");
             });
 
         modelBuilder.Entity("Pharmacy.Domain.Entities.Supplier", b =>

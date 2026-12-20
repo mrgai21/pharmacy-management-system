@@ -16,7 +16,5 @@ public sealed record ItemReferenceDataDto(
     IReadOnlyList<EnumOption> Roles,
     IReadOnlyList<EnumOption> PaymentTypes,
     IReadOnlyList<EnumOption> PurchaseInvoiceStatuses,
-    IReadOnlyList<EnumOption> SalesInvoiceStatuses,
     IReadOnlyList<EnumOption> DoseUnits,
-    IReadOnlyList<EnumOption> CashDrawerTransactionTypes,
     IReadOnlyList<BranchOption> Branches);

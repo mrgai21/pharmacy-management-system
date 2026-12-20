@@ -46,18 +46,13 @@ public static class DependencyInjection
         }
 
         services.AddScoped<IItemRepository, ItemRepository>();
-        services.AddScoped<IInventoryAlertRepository, InventoryAlertRepository>();
         services.AddScoped<IInventoryStockRepository, InventoryStockRepository>();
         services.AddScoped<IUserRepository, UserRepository>();
         services.AddScoped<IReferenceDataRepository, ReferenceDataRepository>();
-        services.AddScoped<IShiftRepository, ShiftRepository>();
         services.AddScoped<ISalesRepository, SalesRepository>();
         services.AddScoped<ISettingsRepository, SettingsRepository>();
-        services.AddScoped<IDashboardRepository, DashboardRepository>();
         services.AddScoped<IPurchaseRepository, PurchaseRepository>();
         services.AddScoped<ISupplierRepository, SupplierRepository>();
-        services.AddScoped<IReturnRepository, ReturnRepository>();
-        services.AddScoped<IReportRepository, ReportRepository>();
         services.AddScoped<IUnitOfWork, UnitOfWork>();
 
         services.Configure<FileStorageSettings>(configuration.GetSection(FileStorageSettings.SectionName));

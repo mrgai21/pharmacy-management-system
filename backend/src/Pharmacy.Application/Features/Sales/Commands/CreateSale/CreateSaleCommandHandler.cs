@@ -13,7 +13,6 @@ public sealed class CreateSaleCommandHandler : ICommandHandler<CreateSaleCommand
     private const int MaxLines = 100;
 
     private readonly ISalesRepository _sales;
-    private readonly IShiftRepository _shifts;
     private readonly IItemRepository _items;
     private readonly IInventoryStockRepository _stock;
     private readonly IUserRepository _users;
@@ -25,7 +24,6 @@ public sealed class CreateSaleCommandHandler : ICommandHandler<CreateSaleCommand
 
     public CreateSaleCommandHandler(
         ISalesRepository sales,
-        IShiftRepository shifts,
         IItemRepository items,
         IInventoryStockRepository stock,
         IUserRepository users,
@@ -36,7 +34,6 @@ public sealed class CreateSaleCommandHandler : ICommandHandler<CreateSaleCommand
         IDateTimeProvider clock)
     {
         _sales = sales;
-        _shifts = shifts;
         _items = items;
         _stock = stock;
         _users = users;
@@ -59,13 +56,6 @@ public sealed class CreateSaleCommandHandler : ICommandHandler<CreateSaleCommand
         if (user is null || !user.IsActive)
         {
             return Error.Unauthorized("حساب المستخدم غير متاح.");
-        }
-
-        var shift = await _shifts.GetOpenShiftForUserAsync(userId, cancellationToken);
-
-        if (shift is null)
-        {
-            return Error.Validation("shift", "لا توجد وردية مفتوحة. افتح وردية أولاً ثم أعد المحاولة.");
         }
 
         if (command.Lines.Count == 0)
@@ -208,8 +198,6 @@ public sealed class CreateSaleCommandHandler : ICommandHandler<CreateSaleCommand
             TotalAmount = total,
             Discount = discountTotal,
             PaymentType = command.PaymentType,
-            Status = SalesInvoiceStatus.Completed,
-            ShiftId = shift.Id,
             UserId = userId,
             BranchId = branchId
         };
@@ -239,17 +227,6 @@ public sealed class CreateSaleCommandHandler : ICommandHandler<CreateSaleCommand
         }
 
         _sales.Add(invoice);
-
-        // Only cash lands in the drawer; a card sale settles through the bank, not the till.
-        if (command.PaymentType == PaymentType.Cash && paidAmount is { } cashTaken)
-        {
-            _shifts.AddCashDrawerTransaction(new CashDrawerTransaction
-            {
-                ShiftId = shift.Id,
-                Type = CashDrawerTransactionType.Sale,
-                Amount = total
-            });
-        }
 
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 

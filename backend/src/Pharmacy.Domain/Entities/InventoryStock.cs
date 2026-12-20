@@ -24,8 +24,6 @@ public class InventoryStock
     [Column("PurchaseInvoiceItemId")]
     public int? PurchaseInvoiceItemId { get; set; }
 
-    [Column("GeneralReturnItemId")]
-    public int? GeneralReturnItemId { get; set; }
 
     [Column("batch")]
     [MaxLength(60)]
@@ -43,7 +41,5 @@ public class InventoryStock
     public Item Item { get; set; } = null!;
     public Branch Branch { get; set; } = null!;
     public PurchaseInvoiceItem? PurchaseInvoiceItem { get; set; }
-    public GeneralReturnItem? GeneralReturnItem { get; set; }
     public ICollection<SalesInvoiceItemStock> SalesAllocations { get; set; } = new List<SalesInvoiceItemStock>();
-    public ICollection<SalesReturnItem> SalesReturnItems { get; set; } = new List<SalesReturnItem>();
 }

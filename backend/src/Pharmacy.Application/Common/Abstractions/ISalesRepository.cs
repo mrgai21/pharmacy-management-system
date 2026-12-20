@@ -30,8 +30,7 @@ public sealed record SalesListRow(
     PaymentType PaymentType,
     decimal TotalAmount,
     decimal Discount,
-    int ItemCount,
-    SalesInvoiceStatus? Status);
+    int ItemCount);
 
 /// <summary>Persistence for sales invoices.</summary>
 public interface ISalesRepository

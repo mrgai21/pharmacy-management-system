@@ -3,23 +3,24 @@
 Graduation project (October 6 University, Faculty of Information Systems and Computer Science,
 academic year 2026–2027).
 
-This branch is the pharmacy's core: **selling, purchasing, and knowing the medicine stock**. Nothing
-else is in it. The patient side, the reminders and WhatsApp bridge, the herbal reference, the owner's
-online dashboard, the activity log and the trade-in screen are not part of this branch and no screen,
-endpoint, entity or setting exists for them.
+This branch is four things: **login, the purchase invoice, the sales invoice, and stock**. Nothing else
+is in it. Returns, shifts and the cash drawer, reports, the activity log, settings screens, alerts,
+the patient side, the reminders and WhatsApp bridge, the herbal reference and the owner's online
+dashboard are not part of this branch and no screen, endpoint or entity exists for them.
 
 ## What it does
 
-- **Selling.** A point of sale that takes a barcode scan or a name search, prices an item by the unit
-  it is sold in, takes first-expiry-first-out from the batches, and refuses a sale the stock cannot
-  cover. Cash, visa or delivery; the change is worked out at the till. Every sale belongs to an open
-  shift, and cash sales land in the cash drawer.
-- **Purchasing.** Suppliers with balances, purchase invoices as drafts, posting them (which creates
-  the batches and moves the stock), purchase prices, supplier payments, and returns to the supplier.
+Four things, nothing else:
+
+- **Login.** Users with roles and per-screen permissions; a token in the header on every request.
+- **The sales invoice.** A point of sale that takes a barcode scan or a name search, prices the item
+  by the unit it is sold in, takes the stock first-expiry-first-out from the batches, refuses a sale
+  the stock cannot cover, and prints a receipt. Cash, visa or delivery. **No shift and no cash drawer:
+  a sale completes on its own.**
+- **The purchase invoice.** Suppliers, the invoice as a draft, posting it (which creates the batches
+  and moves the stock), purchase prices and supplier payments.
 - **Stock.** Items with their units and barcodes, the batches on the shelf with expiry dates, stock
-  adjustments and reconciliation, low-stock and expiry alerts, and the stock reports.
-- Around them: login with roles and per-screen permissions, the shift and its handover, sales
-  returns, and the sales / purchases / stock reports.
+  adjustments, and the stock screens that list the medicines and their quantities.
 
 ## Layout
 

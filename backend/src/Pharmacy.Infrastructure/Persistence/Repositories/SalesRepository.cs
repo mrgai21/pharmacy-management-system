@@ -46,8 +46,6 @@ public sealed class SalesRepository : ISalesRepository
             .Include(invoice => invoice.Items)
                 .ThenInclude(item => item.StockAllocations)
                     .ThenInclude(allocation => allocation.InventoryStock)
-            .Include(invoice => invoice.Items)
-                .ThenInclude(item => item.SalesReturnItems)
             .FirstOrDefaultAsync(invoice => invoice.Id == id, cancellationToken);
 
     public async Task<PagedResult<SalesListRow>> SearchAsync(
@@ -73,8 +71,7 @@ public sealed class SalesRepository : ISalesRepository
                 invoice.PaymentType,
                 invoice.TotalAmount,
                 invoice.Discount,
-                invoice.Items.Count,
-                invoice.Status))
+                invoice.Items.Count))
             .ToListAsync(cancellationToken);
 
         return new PagedResult<SalesListRow>(rows, criteria.Page, criteria.PageSize, total);

@@ -78,20 +78,8 @@ export const api = {
         method: 'POST', body: JSON.stringify(input)
     }),
     stockAdjustments: (id, page = 1) => request(`/api/inventory/stock/${id}/adjustments?page=${page}`),
-    inventoryAlerts: (page, unreadOnly) => request(`/api/inventory/alerts?page=${page}&unreadOnly=${unreadOnly}`),
-    markInventoryAlertRead: (id) => request(`/api/inventory/alerts/${id}/read`, { method: 'PUT' }),
-    reorderSuggestions: () => request('/api/inventory/reorder-suggestions'),
     inventoryStock: (includeExpired) => request(`/api/inventory/stock?includeExpired=${includeExpired}&pageSize=100`),
     referenceData: () => request('/api/reference-data/items'),
-    currentShift: () => request('/api/shifts/current'),
-    openShift: (openingCash) => request('/api/shifts/open', {
-        method: 'POST',
-        body: JSON.stringify({ openingCash })
-    }),
-    closeShift: (shiftId, countedCash) => request(`/api/shifts/${shiftId}/close`, {
-        method: 'POST',
-        body: JSON.stringify({ countedCash })
-    }),
     salePrice: (itemId) => request(`/api/sales/price/${itemId}`),
     itemByBarcode: (barcode) => request(`/api/items/barcode/${encodeURIComponent(barcode)}`),
     createSale: (body) => request('/api/sales', {
@@ -125,12 +113,6 @@ export const api = {
             query.set('search', params.search);
         return request(`/api/sales/summary?${query}`);
     },
-    dashboard: () => request('/api/dashboard'),
-    settings: () => request('/api/settings'),
-    updateSettings: (input) => request('/api/settings', {
-        method: 'PUT',
-        body: JSON.stringify(input)
-    }),
     suppliers: () => request('/api/suppliers'),
     supplierBalances: () => request('/api/suppliers/balances'),
     supplierPayments: (id) => request(`/api/suppliers/${id}/payments`),
@@ -186,59 +168,4 @@ export const api = {
         method: 'POST',
         body: JSON.stringify({ newPassword })
     }),
-    salesReturns: (params) => {
-        const query = new URLSearchParams();
-        if (params.search)
-            query.set('search', params.search);
-        query.set('page', String(params.page ?? 1));
-        query.set('pageSize', String(params.pageSize ?? 10));
-        return request(`/api/returns/sales?${query}`);
-    },
-    salesReturn: (id) => request(`/api/returns/sales/${id}`),
-    createSalesReturn: (input) => request('/api/returns/sales', {
-        method: 'POST',
-        body: JSON.stringify(input)
-    }),
-    generalReturns: (params) => {
-        const query = new URLSearchParams();
-        if (params.search)
-            query.set('search', params.search);
-        query.set('page', String(params.page ?? 1));
-        query.set('pageSize', String(params.pageSize ?? 10));
-        return request(`/api/returns/general?${query}`);
-    },
-    generalReturn: (id) => request(`/api/returns/general/${id}`),
-    createGeneralReturn: (input) => request('/api/returns/general', {
-        method: 'POST',
-        body: JSON.stringify(input)
-    }),
-    shifts: (params) => {
-        const query = new URLSearchParams();
-        query.set('page', String(params.page ?? 1));
-        query.set('pageSize', String(params.pageSize ?? 10));
-        return request(`/api/shifts?${query}`);
-    },
-    shiftReceivers: () => request('/api/shifts/receivers'),
-    shiftTotals: (id) => request(`/api/shifts/${id}/totals`),
-    handoverShift: (id, countedCash, toUserId) => request(`/api/shifts/${id}/handover`, {
-        method: 'POST',
-        body: JSON.stringify({ countedCash, toUserId })
-    }),
-    salesReport: (params) => {
-        const query = new URLSearchParams();
-        if (params.from)
-            query.set('from', params.from);
-        if (params.to)
-            query.set('to', params.to);
-        return request(`/api/reports/sales?${query}`);
-    },
-    purchasesReport: (params) => {
-        const query = new URLSearchParams();
-        if (params.from)
-            query.set('from', params.from);
-        if (params.to)
-            query.set('to', params.to);
-        return request(`/api/reports/purchases?${query}`);
-    },
-    stockReport: () => request('/api/reports/stock'),
 };

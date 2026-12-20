@@ -3,7 +3,6 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Pharmacy.Application.Common.Abstractions;
-using Pharmacy.Application.Features.Returns;
 using Pharmacy.Domain.Entities;
 using Pharmacy.Domain.Enums;
 
@@ -108,9 +107,9 @@ public static class DatabaseSeeder
         var users = new[]
         {
             NewUser("admin", hasher.Hash(configuration["Seed:AdminPassword"] ?? "Admin@12345"), UserRole.Administrator, employees[0], 100m, permissionEntities),
-            NewUser("pharmacist", hasher.Hash(configuration["Seed:PharmacistPassword"] ?? "Pharmacist@123"), UserRole.Pharmacist, employees[1], 10m, permissionEntities.Where(p => p.Key is "items.read" or "items.create" or "items.update" or "inventory.read" or "inventory.adjust" or "purchases.create" or "sales.create" or "sales.return" or "reports.view")),
-            NewUser("cashier", hasher.Hash(configuration["Seed:CashierPassword"] ?? "Cashier@123"), UserRole.Cashier, employees[2], 5m, permissionEntities.Where(p => p.Key is "items.read" or "sales.create" or "sales.return")),
-            NewUser("supervisor", hasher.Hash(configuration["Seed:SupervisorPassword"] ?? "Supervisor@123"), UserRole.Supervisor, employees[3], 25m, permissionEntities.Where(p => p.Key is "items.read" or "inventory.read" or "inventory.adjust" or "reports.view")),
+            NewUser("pharmacist", hasher.Hash(configuration["Seed:PharmacistPassword"] ?? "Pharmacist@123"), UserRole.Pharmacist, employees[1], 10m, permissionEntities.Where(p => p.Key is "items.read" or "items.create" or "items.update" or "inventory.read" or "inventory.adjust" or "purchases.create" or "sales.create")),
+            NewUser("cashier", hasher.Hash(configuration["Seed:CashierPassword"] ?? "Cashier@123"), UserRole.Cashier, employees[2], 5m, permissionEntities.Where(p => p.Key is "items.read" or "sales.create")),
+            NewUser("supervisor", hasher.Hash(configuration["Seed:SupervisorPassword"] ?? "Supervisor@123"), UserRole.Supervisor, employees[3], 25m, permissionEntities.Where(p => p.Key is "items.read" or "inventory.read" or "inventory.adjust")),
             NewUser("pharmacist2", hasher.Hash(configuration["Seed:PharmacistPassword"] ?? "Pharmacist@123"), UserRole.Pharmacist, employees[4], 10m, permissionEntities.Where(p => p.Key is "items.read" or "inventory.read" or "sales.create"))
         };
         db.AppUsers.AddRange(users);
@@ -288,37 +287,7 @@ public static class DatabaseSeeder
         db.SupplierPayments.AddRange(payments);
         await db.SaveChangesAsync(cancellationToken);
 
-        // ---------------------------------------------------------------- shifts
-
         var cashier = users[2];
-        var pharmacist = users[1];
-
-        var shifts = new List<Shift>();
-
-        foreach (var daysAgo in new[] { 13, 12, 11, 9, 8, 7, 6, 5, 4, 3, 2, 1 })
-        {
-            var opened = today.AddDays(-daysAgo).AddHours(9);
-            var closed = opened.AddHours(11);
-            shifts.Add(new Shift
-            {
-                OpenedBy = cashier.Id,
-                OpenedAt = opened,
-                OpeningCash = 300m,
-                ClosedAt = closed,
-                HandedOverTo = pharmacist.Id
-            });
-        }
-
-        var todayShift = new Shift
-        {
-            OpenedBy = cashier.Id,
-            OpenedAt = today.AddHours(9),
-            OpeningCash = 300m
-        };
-
-        shifts.Add(todayShift);
-        db.Shifts.AddRange(shifts);
-        await db.SaveChangesAsync(cancellationToken);
 
         // ---------------------------------------------------------------- sales with their allocations
 
@@ -328,18 +297,17 @@ public static class DatabaseSeeder
             .ToDictionary(group => group.Key, group => group.OrderBy(stock => stock.ExpDate).ToList());
 
         var invoices = new List<SalesInvoice>();
-        var drawerMovements = new List<CashDrawerTransaction>();
 
-        foreach (var shift in shifts)
+        foreach (var daysAgo in new[] { 13, 12, 11, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0 })
         {
-            var day = shift.OpenedAt.Date;
-            var salesToday = day == today ? 4 : random.Next(2, 6);
+            var day = today.AddDays(-daysAgo);
+            var salesToday = daysAgo == 0 ? 4 : random.Next(2, 6);
             var sequence = 0;
 
             for (var s = 0; s < salesToday; s++)
             {
                 sequence++;
-                var saleTime = shift.OpenedAt.AddMinutes(25 * sequence + random.Next(0, 20));
+                var saleTime = day.AddHours(9).AddMinutes(25 * sequence + random.Next(0, 20));
                 var lineCount = random.Next(1, 4);
                 var usedItems = new HashSet<string>();
 
@@ -353,8 +321,6 @@ public static class DatabaseSeeder
                         <= 8 => PaymentType.Visa,
                         _ => PaymentType.Visa
                     },
-                    Status = SalesInvoiceStatus.Completed,
-                    ShiftId = shift.Id,
                     UserId = cashier.Id,
                     BranchId = mainBranch.Id
                 };
@@ -437,123 +403,11 @@ public static class DatabaseSeeder
 
                 invoices.Add(invoice);
 
-                if (invoice.PaymentType == PaymentType.Cash)
-                {
-                    drawerMovements.Add(new CashDrawerTransaction
-                    {
-                        ShiftId = shift.Id,
-                        Type = CashDrawerTransactionType.Sale,
-                        Amount = invoice.TotalAmount
-                    });
-                }
             }
         }
-
-        // A few expenses taken out of the drawer, so the shift summary is not just sales.
-        drawerMovements.Add(new CashDrawerTransaction { ShiftId = shifts[^1].Id, Type = CashDrawerTransactionType.Expense, Amount = 45m });
-        drawerMovements.Add(new CashDrawerTransaction { ShiftId = shifts[^2].Id, Type = CashDrawerTransactionType.Expense, Amount = 60m });
 
         db.SalesInvoices.AddRange(invoices);
-        db.CashDrawerTransactions.AddRange(drawerMovements);
         await db.SaveChangesAsync(cancellationToken);
-
-        // Close every shift except today's: expected cash is opening cash plus cash sales minus expenses.
-        foreach (var shift in shifts.Where(shift => shift.ClosedAt is not null))
-        {
-            var cashSales = invoices.Where(invoice => invoice.ShiftId == shift.Id && invoice.PaymentType == PaymentType.Cash).Sum(invoice => invoice.TotalAmount);
-            var expenses = drawerMovements.Where(movement => movement.ShiftId == shift.Id && movement.Type == CashDrawerTransactionType.Expense).Sum(movement => movement.Amount);
-
-            shift.ExpectedCash = shift.OpeningCash + cashSales - expenses;
-            shift.CountedCash = shift.ExpectedCash + (shift == shifts[^2] ? -5m : 0m);
-            shift.Difference = shift.CountedCash - shift.ExpectedCash;
-        }
-
-        // ---------------------------------------------------------------- returns
-
-        // Two sales returns and one return taken without an invoice, so the returns screen has data.
-        var returnsSource = invoices
-            .Where(invoice => invoice.PaymentType == PaymentType.Cash && invoice.Items.Count > 0)
-            .OrderByDescending(invoice => invoice.InvoiceDate)
-            .Take(2)
-            .ToList();
-
-        var salesReturns = new List<SalesReturn>();
-
-        foreach (var invoice in returnsSource)
-        {
-            var line = invoice.Items.First();
-            var factor = line.Item.GetBaseUnitFactor(line.SelectedUnit) ?? 1m;
-            var returnQuantity = Math.Min(line.Quantity, 1m);
-            var allocation = line.StockAllocations.FirstOrDefault();
-
-            if (allocation is null || returnQuantity <= 0)
-            {
-                continue;
-            }
-
-            var returnedBase = Math.Min(allocation.DedicatedQuantity, returnQuantity * factor);
-            var invoiceLines = invoice.Items.OrderBy(item => item.Id).ToList();
-            var shares = RefundAllocation.AllocateInvoiceDiscount(
-                Math.Max(0m, invoice.Discount - invoiceLines.Sum(item => item.Discount)),
-                invoiceLines.Select(item => item.Subtotal).ToList());
-            var paidForLine = RefundAllocation.PaidForLine(line.Subtotal, shares[invoiceLines.IndexOf(line)]);
-            var refund = RefundAllocation.RefundForReturn(paidForLine, line.Quantity * factor, 0m, returnedBase);
-
-            salesReturns.Add(new SalesReturn
-            {
-                OriginalInvoiceId = invoice.Id,
-                Date = invoice.InvoiceDate.AddHours(2),
-                UserId = cashier.Id,
-                ShiftId = invoice.ShiftId,
-                RefundAmount = refund,
-                CashRefund = refund,
-                Items =
-                {
-                    new SalesReturnItem
-                    {
-                        SalesInvoiceItemId = line.Id,
-                        StockId = allocation.InventoryStockId,
-                        Quantity = returnedBase,
-                        Restocked = true,
-                        RefundAmount = refund
-                    }
-                }
-            });
-
-            invoice.Status = invoice.Items.Count == 1 ? SalesInvoiceStatus.Returned : SalesInvoiceStatus.PartiallyReturned;
-        }
-
-        db.SalesReturns.AddRange(salesReturns);
-
-        var generalReturn = new GeneralReturn
-        {
-            Date = today.AddDays(-2).AddHours(13),
-            UserId = pharmacist.Id,
-            ShiftId = shifts[^3].Id,
-            NetBalance = 34.00m,
-            Settled = true,
-            Items =
-            {
-                new GeneralReturnItem
-                {
-                    ItemId = items[5].Id,
-                    Unit = ItemUnit.Box,
-                    Quantity = 2,
-                    RetailPrice = 40m,
-                    DiscountPercent = 15m,
-                    CostPerUnit = 34m,
-                    ExpiryDate = today.AddMonths(9)
-                }
-            }
-        };
-
-        db.GeneralReturns.Add(generalReturn);
-        db.CashDrawerTransactions.Add(new CashDrawerTransaction
-        {
-            ShiftId = shifts[^3].Id,
-            Type = CashDrawerTransactionType.Refund,
-            Amount = 34.00m
-        });
 
         // ---------------------------------------------------------------- settings
 
@@ -570,8 +424,8 @@ public static class DatabaseSeeder
         await db.SaveChangesAsync(cancellationToken);
 
         logger.LogInformation(
-            "Seed complete: {Users} users, {Items} items, {Stocks} stock batches, {Shifts} shifts, {Invoices} sales.",
-            users.Length, items.Length, stocks.Count, shifts.Count, invoices.Count);
+            "Seed complete: {Users} users, {Items} items, {Stocks} stock batches, {Invoices} sales.",
+            users.Length, items.Length, stocks.Count, invoices.Count);
     }
 
     private sealed record MonographSeed(

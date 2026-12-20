@@ -36,5 +36,4 @@ public class SalesInvoiceItem
     public SalesInvoice SalesInvoice { get; set; } = null!;
     public Item Item { get; set; } = null!;
     public ICollection<SalesInvoiceItemStock> StockAllocations { get; set; } = new List<SalesInvoiceItemStock>();
-    public ICollection<SalesReturnItem> SalesReturnItems { get; set; } = new List<SalesReturnItem>();
 }

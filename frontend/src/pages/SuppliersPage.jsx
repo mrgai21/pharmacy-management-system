@@ -136,7 +136,7 @@ export function SuppliersPage() {
                   <button type="button" className="link-button" disabled={busy} onClick={() => openHistory(row.supplierId, row.name)}>كشف الدفعات</button></td>
               </tr>)}</tbody>
             </table></div>
-            <p className="muted">الدفعة بتتسجل في حساب المورد، ومش بتتخصم من درج الوردية.</p>
+            <p className="muted">الدفعة بتتسجل في حساب المورد.</p>
           </>}
         </div>
 
