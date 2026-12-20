@@ -19,7 +19,9 @@ public static class FinancialSnapshotBuilder
         DrawerFigures drawer,
         IReadOnlyList<FinancialPoint> salesByDay,
         IReadOnlyList<FinancialPoint> topItems,
-        IReadOnlyList<FinancialPoint> topSuppliers) =>
+        IReadOnlyList<FinancialPoint> topSuppliers,
+        IReadOnlyList<FinancialOperation> operations,
+        IReadOnlyList<FinancialStockLine> stock) =>
         new(
             branchName,
             generatedAtUtc,
@@ -43,7 +45,9 @@ public static class FinancialSnapshotBuilder
             drawer.ShiftCount,
             salesByDay,
             topItems,
-            topSuppliers);
+            topSuppliers,
+            operations,
+            stock);
 
     public sealed record SalesFigures(
         int Count,
@@ -61,6 +65,19 @@ public static class FinancialSnapshotBuilder
         int SuppliersOwedCount);
 
     public sealed record DrawerFigures(decimal Expected, decimal Counted, int ShiftCount);
+
+    /// <summary>The word the owner reads for each kind of movement.</summary>
+    public static string OperationLabel(string kind) => kind switch
+    {
+        "sale" => "بيع",
+        "purchase" => "شراء",
+        "return" => "مرتجع",
+        "shift" => "وردية",
+        _ => kind
+    };
+
+    /// <summary>A line is low when the shelf is at or under the item's own minimum.</summary>
+    public static bool IsLow(decimal quantity, decimal minStockLevel) => quantity <= minStockLevel;
 
     /// <summary>
     /// The drawer over a period: what the closed shifts should have held and what was counted, plus the

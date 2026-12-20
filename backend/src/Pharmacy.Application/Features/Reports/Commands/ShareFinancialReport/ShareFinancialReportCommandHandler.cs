@@ -53,6 +53,9 @@ public sealed class ShareFinancialReportCommandHandler
         var balances = await _suppliers.GetBalancesAsync(cancellationToken);
         var owed = balances.Where(row => row.PurchasesTotal - row.PaymentsTotal > 0m).ToList();
 
+        var operations = await _reports.GetOperationsAsync(from, exclusiveTo, 60, cancellationToken);
+        var stockLines = await _reports.GetStockLinesAsync(200, cancellationToken);
+
         var closedShifts = await _shifts.GetClosedAsync(from, exclusiveTo, cancellationToken);
         var openShift = _currentUser.UserId is int userId
             ? await _shifts.GetOpenShiftForUserAsync(userId, cancellationToken)
@@ -90,6 +93,24 @@ public sealed class ShareFinancialReportCommandHandler
             purchasesBySupplier
                 .Take(10)
                 .Select(row => new FinancialPoint(row.Name, row.Total))
+                .ToList(),
+            operations
+                .Select(row => new FinancialOperation(
+                    row.Kind,
+                    FinancialSnapshotBuilder.OperationLabel(row.Kind),
+                    row.Reference,
+                    row.At,
+                    row.Description,
+                    row.Amount,
+                    row.Status))
+                .ToList(),
+            stockLines
+                .Select(row => new FinancialStockLine(
+                    row.Code,
+                    row.ItemNameAr,
+                    row.Quantity,
+                    row.NearestExpiry,
+                    FinancialSnapshotBuilder.IsLow(row.Quantity, row.MinStockLevel)))
                 .ToList());
 
         var result = await _sharer.ShareAsync(snapshot, cancellationToken);

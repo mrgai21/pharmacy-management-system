@@ -58,7 +58,25 @@ public sealed class WhatsAppBridgeReportSharer : IFinancialReportSharer
             shiftCount = snapshot.ShiftCount,
             salesByDay = snapshot.SalesByDay.Select(point => new { label = point.Label, amount = point.Amount, quantity = point.Quantity }),
             topItems = snapshot.TopItems.Select(point => new { label = point.Label, amount = point.Amount, quantity = point.Quantity }),
-            topSuppliers = snapshot.TopSuppliers.Select(point => new { label = point.Label, amount = point.Amount, quantity = point.Quantity })
+            topSuppliers = snapshot.TopSuppliers.Select(point => new { label = point.Label, amount = point.Amount, quantity = point.Quantity }),
+            operations = snapshot.Operations.Select(row => new
+            {
+                kind = row.Kind,
+                kindLabel = row.KindLabel,
+                reference = row.Reference,
+                at = row.At,
+                description = row.Description,
+                amount = row.Amount,
+                status = row.Status
+            }),
+            stock = snapshot.Stock.Select(row => new
+            {
+                code = row.Code,
+                name = row.Name,
+                quantity = row.Quantity,
+                expiry = row.Expiry,
+                low = row.Low
+            })
         };
 
         using var request = new HttpRequestMessage(HttpMethod.Post, "/api/reports/snapshots")
@@ -95,6 +113,52 @@ public sealed class WhatsAppBridgeReportSharer : IFinancialReportSharer
         {
             _logger.LogWarning(exception, "The bridge did not answer the financial upload.");
             return new FinancialShareResult(false, null, "خدمة التقارير الأونلاين لا تستجيب.");
+        }
+    }
+
+    public async Task<OwnerAccountResult> SetOwnerAccountAsync(
+        string userName,
+        string password,
+        CancellationToken cancellationToken)
+    {
+        if (string.IsNullOrWhiteSpace(_settings.ApiKey))
+        {
+            return new OwnerAccountResult(false, "مفتاح الربط بالخدمة الأونلاين غير مضبوط في الإعدادات.");
+        }
+
+        using var request = new HttpRequestMessage(HttpMethod.Post, "/api/owner/password")
+        {
+            Content = JsonContent.Create(new { userName, password })
+        };
+
+        request.Headers.Add(KeyHeader, _settings.ApiKey);
+
+        try
+        {
+            using var response = await _http.SendAsync(request, cancellationToken);
+
+            if (response.IsSuccessStatusCode)
+            {
+                return new OwnerAccountResult(true, "تم إنشاء حساب صاحب الصيدلية. يقدر يدخل بيه من الموبايل على صفحة التقارير.");
+            }
+
+            var text = await response.Content.ReadAsStringAsync(cancellationToken);
+
+            _logger.LogWarning(
+                "The bridge refused the owner account: {Status} {Body}",
+                (int)response.StatusCode,
+                text);
+
+            return new OwnerAccountResult(
+                false,
+                (int)response.StatusCode == 401
+                    ? "مفتاح الربط غير صحيح، فرفضت الخدمة إنشاء الحساب."
+                    : $"الخدمة رفضت إنشاء الحساب ({(int)response.StatusCode}).");
+        }
+        catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException)
+        {
+            _logger.LogWarning(exception, "The bridge did not answer the owner account request.");
+            return new OwnerAccountResult(false, "خدمة التقارير الأونلاين لا تستجيب.");
         }
     }
 

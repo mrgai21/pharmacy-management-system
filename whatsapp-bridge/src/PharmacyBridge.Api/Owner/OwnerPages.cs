@@ -47,14 +47,14 @@ public static class OwnerPages
 :root { --navy: #0b2545; --navy-2: #12335c; --page: #f4f6fa; --card: #fff; --text: #1b2a41; --muted: #6b7a90;
   --line: #e3e7ee; --green: #2f7a4d; --red: #c0392b; }
 * { box-sizing: border-box; }
-body { margin: 0; font-family: 'Cairo', 'Segoe UI', system-ui, sans-serif; background: var(--page); color: var(--text); }
+body { margin: 0; overflow-x: hidden; font-family: 'Cairo', 'Segoe UI', system-ui, sans-serif; background: var(--page); color: var(--text); }
 header { background: var(--navy); color: #fff; padding: 18px 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 header h1 { font-size: 17px; margin: 0; font-weight: 700; }
 header .sub { font-size: 12px; opacity: .75; }
 header form { margin: 0; }
 header button { background: rgba(255,255,255,.12); color: #fff; border: 0; border-radius: 999px; padding: 9px 18px; font: inherit; font-size: 13px; cursor: pointer; }
-main { max-width: 860px; margin: 0 auto; padding: 16px; display: grid; gap: 14px; }
-.card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 16px; box-shadow: 0 8px 24px rgba(11,37,69,.05); }
+main { max-width: 860px; margin: 0 auto; padding: 16px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 16px; box-shadow: 0 8px 24px rgba(11,37,69,.05); min-width: 0; }
 .card h2 { font-size: 15px; margin: 0 0 12px; color: var(--navy); }
 .grid { display: grid; gap: 12px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .kpi { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 14px; }
@@ -67,7 +67,7 @@ table { width: 100%; border-collapse: collapse; font-size: 13px; }
 th, td { text-align: right; padding: 9px 6px; border-bottom: 1px solid var(--line); }
 th { color: var(--muted); font-weight: 600; font-size: 12px; }
 td.num { font-weight: 700; white-space: nowrap; }
-.scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; max-width: 100%; }
 .bars { display: grid; grid-auto-flow: column; gap: 6px; align-items: end; height: 120px; overflow-x: auto; }
 .bar { display: grid; grid-template-rows: 1fr auto; justify-items: center; gap: 4px; min-width: 26px; }
 .bar__fill { width: 100%; background: linear-gradient(180deg, #1b4a7a, #0b2545); border-radius: 6px 6px 0 0; min-height: 3px; align-self: end; }
@@ -92,7 +92,7 @@ button.primary { background: var(--navy); color: #fff; border: 0; border-radius:
     <h1>صيدلية النور — التقارير المالية</h1>
     <div class="sub">نسخة أونلاين من أرقام الصيدلية</div>
   </div>
-  {(signedIn ? "<form method=\"post\" action=\"/owner/logout\"><button type=\"submit\">خروج</button></form>" : "")}
+  __AUTH__
 </header>
 <main>
 __BODY__
@@ -167,6 +167,51 @@ __BODY__
         builder.AppendLine(Row("عدد الورديات", Number(payload.ShiftCount)));
         builder.AppendLine("</tbody></table></div>");
         builder.AppendLine("</section>");
+
+        if (payload.Operations.Count > 0)
+        {
+            builder.AppendLine("<section class=\"card\">");
+            builder.AppendLine("<h2>آخر العمليات</h2>");
+            builder.AppendLine("<div class=\"scroll\"><table><thead><tr><th>التاريخ</th><th>النوع</th><th>البيان</th><th>المبلغ</th></tr></thead><tbody>");
+
+            foreach (var operation in payload.Operations)
+            {
+                var badge = operation.Kind switch
+                {
+                    "sale" => "badge--sale",
+                    "purchase" => "badge--buy",
+                    "return" => "badge--back",
+                    _ => "badge--shift"
+                };
+
+                var label = string.IsNullOrWhiteSpace(operation.KindLabel) ? operation.Kind : operation.KindLabel;
+
+                builder.AppendLine($"<tr><td class=\"muted\">{Stamp(operation.At)}</td><td><span class=\"badge {badge}\">{Html(label)}</span></td><td>{Html(operation.Description)}</td><td class=\"num\">{Money(operation.Amount)}</td></tr>");
+            }
+
+            builder.AppendLine("</tbody></table></div>");
+            builder.AppendLine("</section>");
+        }
+
+        if (payload.Stock.Count > 0)
+        {
+            builder.AppendLine("<section class=\"card\">");
+            builder.AppendLine("<h2>الأدوية في المخزن</h2>");
+            builder.AppendLine("<div class=\"scroll\"><table><thead><tr><th>الصنف</th><th>الكمية</th><th>أقرب صلاحية</th></tr></thead><tbody>");
+
+            foreach (var line in payload.Stock)
+            {
+                var expiry = line.Expiry is null ? "—" : Stamp(line.Expiry.Value);
+                var soon = line.Expiry is not null && line.Expiry.Value <= DateTime.UtcNow.AddDays(60);
+                var marks = (line.Low ? "<span class=\"badge badge--low\">قريب يخلص</span>" : string.Empty) +
+                            (soon ? " <span class=\"badge badge--soon\">قرب ينتهي</span>" : string.Empty);
+
+                builder.AppendLine($"<tr><td>{Html(line.Name)} {marks}</td><td>{Number(line.Quantity)}</td><td class=\"muted\">{Html(expiry)}</td></tr>");
+            }
+
+            builder.AppendLine("</tbody></table></div>");
+            builder.AppendLine("</section>");
+        }
 
         if (payload.SalesByDay.Count > 0)
         {

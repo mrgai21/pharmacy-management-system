@@ -23,6 +23,8 @@ public sealed class FinancialSnapshotBuilderTests
             drawer,
             [],
             [],
+            [],
+            [],
             []);
 
     [Fact]
@@ -60,6 +62,24 @@ public sealed class FinancialSnapshotBuilderTests
         Assert.Equal(300m, drawer.Expected);
         Assert.Equal(300m, drawer.Counted);
         Assert.Equal(0m, drawer.Expected - drawer.Counted);
+    }
+
+    [Theory]
+    [InlineData("sale", "بيع")]
+    [InlineData("purchase", "شراء")]
+    [InlineData("return", "مرتجع")]
+    [InlineData("shift", "وردية")]
+    public void Every_kind_of_movement_has_a_word_the_owner_reads(string kind, string label)
+    {
+        Assert.Equal(label, FinancialSnapshotBuilder.OperationLabel(kind));
+    }
+
+    [Fact]
+    public void A_line_at_or_under_its_minimum_is_low()
+    {
+        Assert.True(FinancialSnapshotBuilder.IsLow(10m, 10m));
+        Assert.True(FinancialSnapshotBuilder.IsLow(4m, 10m));
+        Assert.False(FinancialSnapshotBuilder.IsLow(11m, 10m));
     }
 
     [Fact]

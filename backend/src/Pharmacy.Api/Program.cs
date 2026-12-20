@@ -19,6 +19,11 @@ builder.Services.AddInfrastructure(builder.Configuration);
 
 builder.Services.AddHostedService<InventoryAlertWorker>();
 
+// The owner's online copy keeps itself current, the way a messaging app does, whenever there is a line.
+builder.Services.Configure<Pharmacy.Api.BackgroundServices.OwnerSyncSettings>(
+    builder.Configuration.GetSection(Pharmacy.Api.BackgroundServices.OwnerSyncSettings.SectionName));
+builder.Services.AddHostedService<Pharmacy.Api.BackgroundServices.OwnerReportSyncWorker>();
+
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<ICurrentUser, CurrentUserService>();
 

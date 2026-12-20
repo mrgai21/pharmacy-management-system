@@ -284,6 +284,10 @@ export const api = {
         return request(`/api/reports/purchases?${query}`);
     },
     stockReport: () => request('/api/reports/stock'),
+    setOwnerAccount: (userName, password) => request('/api/reports/owner-account', {
+        method: 'POST',
+        body: JSON.stringify({ userName, password })
+    }),
     shareFinancialReport: (days) => request(`/api/reports/share${days ? `?days=${days}` : ''}`, { method: 'POST' }),
     audit: (params) => {
         const query = new URLSearchParams();

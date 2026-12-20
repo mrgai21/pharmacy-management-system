@@ -35,6 +35,23 @@ public sealed record ReportSupplierRow(string Name, int Count, decimal Total);
 
 public sealed record ItemPurchaseLine(string ItemNameAr, decimal Quantity, decimal Cost);
 
+/// <summary>One thing that happened in the pharmacy, as the owner reads it: what, when, how much.</summary>
+public sealed record ReportOperationRow(
+    string Kind,
+    string Reference,
+    DateTime At,
+    string Description,
+    decimal Amount,
+    string? Status);
+
+/// <summary>One medicine on the shelf, with the batch that expires first.</summary>
+public sealed record ReportStockLineRow(
+    string Code,
+    string ItemNameAr,
+    decimal Quantity,
+    DateTime? NearestExpiry,
+    decimal MinStockLevel);
+
 public sealed record StockReport(
     int ItemsCount,
     decimal StockValue,
@@ -81,6 +98,14 @@ public interface IReportRepository
         DateTime from,
         DateTime to,
         CancellationToken cancellationToken);
+
+    Task<IReadOnlyList<ReportOperationRow>> GetOperationsAsync(
+        DateTime from,
+        DateTime to,
+        int take,
+        CancellationToken cancellationToken);
+
+    Task<IReadOnlyList<ReportStockLineRow>> GetStockLinesAsync(int take, CancellationToken cancellationToken);
 
     Task<IReadOnlyList<ItemPurchaseLine>> GetPurchaseItemLinesAsync(
         DateTime from,

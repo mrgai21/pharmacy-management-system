@@ -12,6 +12,38 @@ public sealed class ReportPoint
     public decimal Quantity { get; set; }
 }
 
+/// <summary>One movement in the pharmacy: a sale, a purchase, a return or a shift.</summary>
+public sealed class ReportOperation
+{
+    public string Kind { get; set; } = string.Empty;
+
+    public string KindLabel { get; set; } = string.Empty;
+
+    public string Reference { get; set; } = string.Empty;
+
+    public DateTime At { get; set; }
+
+    public string Description { get; set; } = string.Empty;
+
+    public decimal Amount { get; set; }
+
+    public string? Status { get; set; }
+}
+
+/// <summary>One medicine on the shelf, with the batch that expires first.</summary>
+public sealed class ReportStockLine
+{
+    public string Code { get; set; } = string.Empty;
+
+    public string Name { get; set; } = string.Empty;
+
+    public decimal Quantity { get; set; }
+
+    public DateTime? Expiry { get; set; }
+
+    public bool Low { get; set; }
+}
+
 /// <summary>
 /// The financial copy the pharmacy system uploads. Flat on purpose: every figure is a number the
 /// pharmacy already computes, and a missing one arrives as zero rather than breaking the upload.
@@ -64,6 +96,10 @@ public sealed class ReportSnapshotRequest
     public List<ReportPoint> TopItems { get; set; } = [];
 
     public List<ReportPoint> TopSuppliers { get; set; } = [];
+
+    public List<ReportOperation> Operations { get; set; } = [];
+
+    public List<ReportStockLine> Stock { get; set; } = [];
 }
 
 /// <summary>What the pharmacy gets back after an upload.</summary>
