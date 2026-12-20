@@ -13,7 +13,7 @@ export function LoginPage() {
     const [submitting, setSubmitting] = useState(false);
     const [attempted, setAttempted] = useState(false);
     if (ready && user) {
-        return <Navigate to="/dashboard" replace/>;
+        return <Navigate to="/pos" replace/>;
     }
     async function onSubmit(event) {
         event.preventDefault();
@@ -26,7 +26,7 @@ export function LoginPage() {
         setSubmitting(true);
         try {
             await signIn(userName.trim(), password);
-            navigate('/dashboard', { replace: true });
+            navigate('/pos', { replace: true });
         }
         catch (exception) {
             setError(exception instanceof ApiError

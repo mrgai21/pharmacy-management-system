@@ -1,4 +1,5 @@
-const API_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:5199';
+// The API's http profile listens on 5251 (backend/src/Pharmacy.Api/Properties/launchSettings.json).
+const API_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:5251';
 const TOKEN_KEY = 'pharmacy.accessToken';
 export class ApiError extends Error {
     status;
